@@ -21,8 +21,8 @@ export function TotalThcCalculator() {
         inputMode="decimal" value={thc} onChange={event => setThc(event.target.value)}/></label>
     </div>
     <div className="total-thc-result" role="status" aria-live="polite">
-      <div><small>Potential total THC</small><div><strong>{result === null ? '—' : formatNumber(result, 3)}{result === null ? '' : '%'}</strong></div></div>
-      <div><small>THC equivalent per gram</small><div><strong>{result === null ? '—' : formatNumber(result * 10, 2)}{result === null ? '' : ' mg/g'}</strong></div></div>
+      <div><small>Potential total THC</small><div><strong>{result === null ? '–' : formatNumber(result, 3)}{result === null ? '' : '%'}</strong></div></div>
+      <div><small>THC equivalent per gram</small><div><strong>{result === null ? '–' : formatNumber(result * 10, 2)}{result === null ? '' : ' mg/g'}</strong></div></div>
     </div>
     {error ? <p className="total-thc-error" role="alert">{error}</p> : null}
     <p className="total-thc-note">THC + THCa × {CONVERSION_RATIO.toFixed(5)} on a shared percentage basis. Values describe potential THC-equivalent mass before incomplete conversion or recovery losses.</p>

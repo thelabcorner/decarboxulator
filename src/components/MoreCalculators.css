@@ -102,7 +102,7 @@
   border: 1px solid var(--border);
 }
 
-/* Dense V4 studio workbenches — the V3 builders rebuilt as controls, not article cards. */
+/* Dense V4 studio workbenches; the V3 builders rebuilt as controls, not article cards. */
 .studio-builder-title { display:flex;justify-content:space-between;gap:0.65rem;align-items:center; }
 .studio-builder-list { display:grid;gap:0.5rem; }
 .studio-builder-row { display:grid;gap:0.48rem;padding:0.7rem;border:1px solid var(--border);border-radius:7px;background:var(--panel-inset);min-width:0; }
@@ -129,6 +129,44 @@
 .tracker-table-wrap .readings-table {white-space:nowrap;min-width:580px;}
 .tracker-table-wrap .readings-table th {text-align:right;}
 .tracker-table-wrap .readings-table th:first-child {text-align:left;}
+/* Pre-decarb production bill of materials. Visible on both calculator and breakdown. */
+.cartridge-bom {min-width:0;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--panel-inset);}
+.cartridge-bom-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;padding:10px 11px;border-bottom:1px solid var(--border-subtle);}
+.cartridge-bom-heading strong {font-size:11px;font-weight:700;color:var(--strong);}
+.cartridge-bom-heading > span {font-size:9.5px;color:var(--muted);}
+.cartridge-bom-list {margin:0;padding:2px 11px;}
+.cartridge-bom-subtotals {display:grid;gap:0;padding:3px 11px;border-top:1px solid var(--border-subtle);}
+.cartridge-bom-subtotal {display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;padding:6px 0;color:var(--muted);font-size:10px;line-height:1.35;}
+.cartridge-bom-subtotal strong {flex:0 0 auto;white-space:nowrap;color:var(--strong);font-size:12px;font-weight:690;font-variant-numeric:tabular-nums;}
+.cartridge-bom-subtotal small {font-size:10px;font-weight:520;color:var(--muted);}
+.cartridge-bom-subtotal[data-stage="pre-terpene-start"] {margin-inline:-11px;padding:9px 11px;background:var(--selected);color:var(--strong);font-weight:660;}
+.cartridge-bom-subtotal[data-stage="pre-terpene-start"] strong {color:var(--accent-ink);font-size:14px;font-weight:750;}
+.cartridge-bom-process {padding:10px 11px 9px;border-top:1px solid var(--border);}
+.cartridge-bom-process-title {font-size:10px;font-weight:690;color:var(--strong);line-height:1.35;margin-bottom:5px;}
+.cartridge-bom-process-list {display:grid;gap:0;margin:0;}
+.cartridge-bom-process-list > div {display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;min-width:0;border-bottom:1px solid var(--border-subtle);}
+.cartridge-bom-process-list > div:last-child {border-bottom:0;}
+.cartridge-bom-process-list dt {font-size:10px;line-height:1.35;color:var(--muted);}
+.cartridge-bom-process-list dd {margin:0;white-space:nowrap;font-size:11px;line-height:1.3;color:var(--strong);font-weight:690;}
+.cartridge-bom-process-final dt {font-weight:690;color:var(--strong);}
+.cartridge-bom-process-final dd {font-size:13px;font-weight:740;color:var(--accent-ink);}
+.cartridge-bom-row {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border-subtle);min-width:0;}
+.cartridge-bom-row:last-child {border-bottom:0;}
+.cartridge-bom-row dt {display:flex;gap:8px;align-items:baseline;min-width:0;color:var(--strong);font-size:11px;font-weight:625;}
+.cartridge-bom-row dt i {display:block;align-self:center;flex:0 0 7px;width:7px;height:7px;border-radius:2px;}
+.cartridge-bom-row dt span {display:flex;flex-direction:column;min-width:0;gap:2px;}
+.cartridge-bom-row dt small {font-size:9px;font-weight:480;color:var(--muted);line-height:1.25;}
+.cartridge-bom-row dd {margin:0;white-space:nowrap;color:var(--strong);font-size:13px;font-weight:720;letter-spacing:-.2px;}
+.cartridge-bom-row dd small,.cartridge-bom-total small {color:var(--muted);font-size:10px;font-weight:540;}
+.cartridge-bom-total {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);}
+.cartridge-bom-total strong {font-size:12px;font-weight:720;color:var(--strong);white-space:nowrap;}
+.calculator-app-overview .cartridge-bom {border:0;border-radius:0;border-bottom:1px solid var(--border-subtle);}
+.calculator-app-overview .cartridge-bom-heading {padding:10px 12px;}
+.calculator-app-overview .cartridge-bom-list {padding:2px 12px;}
+.calculator-app-overview .cartridge-bom-subtotals {padding:3px 12px;}
+.calculator-app-overview .cartridge-bom-subtotal[data-stage="pre-terpene-start"] {margin-inline:-12px;padding-inline:12px;}
+.calculator-app-overview .cartridge-bom-total {padding:9px 12px;}
+.cartridge-bom[data-compact="true"] .cartridge-bom-row {padding:6px 0;}
 @media(max-width:480px) {
   .studio-builder-row {padding:0.58rem;}
   .studio-builder-fields {gap:0.45rem;}

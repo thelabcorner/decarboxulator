@@ -56,7 +56,7 @@ for (const width of widths) {
       await page.getByRole('button',{name:'Simulate 50% apparent conversion'}).click();
       check(await textEquals(output,'50.0%'),width+' '+theme+' half conversion preset');
       await loss.fill('2');
-      check(await textEquals(output,'—'),width+' '+theme+' invalid over-loss no invented progress');
+      check(await textEquals(output,'–'),width+' '+theme+' invalid over-loss no invented progress');
       check(await visible(page.getByRole('alert')),width+' '+theme+' invalid over-loss explained');
       check(await hasCount(page.getByRole('progressbar'),0),width+' '+theme+' invalid progress hidden');
       await acid.fill('0');

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Activity, AlertCircle, ArrowRight, Check, ChevronDown, Clock3, FlaskConical, Info, Pause, Play, RotateCcw, Save, Settings2, SlidersHorizontal } from 'lucide-react';
 import { NumberField } from './NumberField';
 import { Selector } from './ui';
+import { CannabinoidSelector } from './CannabinoidSelector';
+import { cannabinoidChemistry, DEFAULT_ACID_CANNABINOID, isAcidCannabinoid, type AcidCannabinoid } from '../lib/cannabinoids';
 import { formatNumber, parseAmount, type TrackerConfig, type TrackerSetup, type TrackerSnapshot } from '../lib/decarb';
 import { FRESH_TRACKER_FIELDS, type TrackerSession } from '../lib/trackerSessions';
 import { useTrackerSessions } from '../lib/useTrackerSessions';
@@ -35,6 +37,8 @@ export function TrackerDashboard({
 }: Props) {
   const [showBaseline, setShowBaseline] = useState(false);
   const fields = session?.fields ?? FRESH_TRACKER_FIELDS;
+  const acidId: AcidCannabinoid = isAcidCannabinoid(fields.cannabinoid) ? fields.cannabinoid : DEFAULT_ACID_CANNABINOID;
+  const chemistry = cannabinoidChemistry(acidId);
   const acid = parseAmount(fields.thca);
   const start = parseAmount(fields.startWeight);
   const current = parseAmount(fields.current);
@@ -52,7 +56,7 @@ export function TrackerDashboard({
   const status = session?.status ?? 'draft';
   const quick = mode === 'baseline';
   const canRecord = isTracking && current.value !== null && current.value > 0 && readingCount < MAX_TRACKER_READINGS;
-  const currentPercent = shown ? formatNumber(shown.completion,1) : '—';
+  const currentPercent = shown ? formatNumber(shown.completion,1) : '–';
   const fiftyWeight = setup ? setup.initialTotalG-setup.expectedCo2LossG*0.5 : null;
   const theoreticalEnd = setup ? setup.initialTotalG-setup.expectedCo2LossG : null;
 
@@ -86,10 +90,11 @@ export function TrackerDashboard({
               <button type="button" aria-pressed={!quick}
                 onClick={()=>ws.setField('trackerMode',mode==='percentage'?'percentage':'manual')}>Detailed</button>
             </div>
+            <CannabinoidSelector value={acidId} onChange={value=>ws.setField('cannabinoid',value)} disabled={locked} context="tracker"/>
             {quick ? <>
               <div className="tracker-dashboard-fields">
-                <NumberField id="tracker-thca" label="THCa mass" suffix="g" value={fields.thca}
-                  hint="THCa content, not container weight"
+                <NumberField id="tracker-thca" label={chemistry.acid+' mass'} suffix="g" value={fields.thca}
+                  hint={chemistry.acid+' content, not container weight'}
                   error={fields.thca.trim()?acid.error:null} onChange={value=>ws.setField('thca',value)}/>
                 <NumberField id="tracker-start-weight" label="Starting scale weight" suffix="g" value={fields.startWeight}
                   hint="Container + lid + sample"
@@ -98,7 +103,7 @@ export function TrackerDashboard({
               </div>
               {acid.value !== null && start.value !== null && start.value < acid.value &&
                 <p role="alert" className="tracker-dashboard-validation"><AlertCircle size={15}/>
-                  Starting scale weight cannot be less than THCa mass.</p>}
+                  Starting scale weight cannot be less than {chemistry.acid} mass.</p>}
               <div className="tracker-dashboard-guidance">
                 <Info size={15} strokeWidth={1.7} aria-hidden="true"/>
                 <span>Use the actual scale weight. Don't subtract the container.</span>
@@ -106,7 +111,7 @@ export function TrackerDashboard({
             </> : <>
               <Selector label="Material definition" value={mode}
                 onChange={value=>ws.setField('trackerMode',value)}
-                options={[{value:'manual',label:'Known masses'},{value:'percentage',label:'Lab THCa %'}]}/>
+                options={[{value:'manual',label:'Known masses'},{value:'percentage',label:'Lab '+chemistry.acid+' %'}]}/>
               {mode==='manual' ? <div className="tracker-dashboard-fields">
                 <NumberField id="tracker-tare" label="Empty container + lid" suffix="g"
                   value={fields.tare} onChange={value=>ws.setField('tare',value)}
@@ -126,7 +131,7 @@ export function TrackerDashboard({
                 <NumberField id="tracker-total-content" label="Total sample mass" suffix="g"
                   value={fields.totalContent} onChange={value=>ws.setField('totalContent',value)}
                   error={fields.totalContent.trim()?sample.error:null}/>
-                <NumberField id="tracker-acid-pct" label="THCa in sample" suffix="%"
+                <NumberField id="tracker-acid-pct" label={chemistry.acid+' in sample'} suffix="%"
                   value={fields.acidPercent} onChange={setAcidPercent} max={100}
                   error={fields.acidPercent.trim()?acidPct.error:null}/>
                 {fields.autoBalance==='no' && <NumberField id="tracker-other-pct" label="Other material" suffix="%"
@@ -193,16 +198,16 @@ export function TrackerDashboard({
           <div className="tracker-dashboard-entry-bottom">
             {locked && <div className="tracker-dashboard-baseline-summary">
               <span>Session baseline</span>
-              <strong>{cfg?formatNumber(cfg.thcaG,3)+' g THCa':'—'} <i>·</i> {setup?formatNumber(setup.initialTotalG,3)+' g starting scale':'—'}</strong>
+              <strong>{cfg?formatNumber(cfg.thcaG,3)+' g '+chemistry.acid:'–'} <i>·</i> {setup?formatNumber(setup.initialTotalG,3)+' g starting scale':'–'}</strong>
               <button type="button" onClick={()=>setShowBaseline(!showBaseline)} aria-expanded={showBaseline}
                 aria-label={showBaseline?'Hide baseline details':'Show baseline details'}>
                 <ChevronDown size={15}/>
               </button>
             </div>}
             {locked && showBaseline && <div className="tracker-dashboard-baseline-readout">
-              {mode==='baseline' ? <><span>THCa: {fields.thca} g</span><span>Starting scale: {fields.startWeight} g</span></> :
-                <><span>Container tare: {fields.tare} g</span><span>THCa: {cfg?.thcaG ?? '—'} g</span>
-                  <span>Other material: {cfg?.otherG ?? '—'} g</span></>}
+              {mode==='baseline' ? <><span>{chemistry.acid}: {fields.thca} g</span><span>Starting scale: {fields.startWeight} g</span></> :
+                <><span>Container tare: {fields.tare} g</span><span>{chemistry.acid}: {cfg?.thcaG ?? '–'} g</span>
+                  <span>Other material: {cfg?.otherG ?? '–'} g</span></>}
               <span>This baseline cannot be edited after tracking starts.</span>
             </div>}
             <details className="tracker-dashboard-optional tracker-dashboard-session-details">
@@ -231,7 +236,7 @@ export function TrackerDashboard({
           <div className="tracker-dashboard-model-header">
             <div className="tracker-dashboard-model-title">
               <Activity size={17} strokeWidth={1.75} aria-hidden="true"/>
-              <h2>Live model</h2>
+              <h2>{chemistry.acid} → {chemistry.neutral} model</h2>
             </div>
             <span className="tracker-dashboard-model-state" data-state={preview?'preview':shown?'measured':outside?'invalid':'awaiting'}>
               {preview?'Preview':shown?'Calculated':outside?'Out of range':setup?'Ready':'Needs setup'}
@@ -257,20 +262,20 @@ export function TrackerDashboard({
           <div className="tracker-dashboard-model-metrics">
             <div>
               <span>Starting weight</span>
-              <strong>{setup?formatNumber(setup.initialTotalG,4):'—'} <small>{setup?'g':''}</small></strong>
+              <strong>{setup?formatNumber(setup.initialTotalG,4):'–'} <small>{setup?'g':''}</small></strong>
             </div>
             <div>
               <span>Max. CO2 loss</span>
-              <strong>{setup?formatNumber(setup.expectedCo2LossG,4):'—'} <small>{setup?'g':''}</small></strong>
+              <strong>{setup?formatNumber(setup.expectedCo2LossG,4):'–'} <small>{setup?'g':''}</small></strong>
             </div>
             <div>
               <span>50% reference</span>
-              <strong>{fiftyWeight===null?'—':formatNumber(fiftyWeight,4)} <small>{fiftyWeight===null?'':'g'}</small></strong>
+              <strong>{fiftyWeight===null?'–':formatNumber(fiftyWeight,4)} <small>{fiftyWeight===null?'':'g'}</small></strong>
             </div>
             <div>
               <span>{preview?'Entered weight':'Latest saved weight'}</span>
               <strong>{preview&&current.value!==null?formatNumber(current.value,4):
-                latestWeightG===null?'—':formatNumber(latestWeightG,4)} <small>{preview||latestWeightG!==null?'g':''}</small></strong>
+                latestWeightG===null?'–':formatNumber(latestWeightG,4)} <small>{preview||latestWeightG!==null?'g':''}</small></strong>
             </div>
           </div>
           {setup && theoreticalEnd !== null && <div className="tracker-dashboard-model-bound">

@@ -8,7 +8,9 @@ const origin = (process.env.VITE_SITE_URL || 'https://dcxr.thedabcorner.site/').
 const required = [
   '', 'tools/thca-to-thc/', 'tools/thc-to-thca/', 'tools/batch-yield/', 'tools/thca-percentage/',
   'tools/edible-dosage/', 'tools/max-pressure/', 'tools/decarb-tracker/',
-  'tools/cartridge-formulation/', 'learn/decarboxylation-math/',
+  'tools/cartridge-formulation/', 'tools/extract-formulation/',
+  'tools/pressure-tracker/', 'tools/scale-resolution/', 'tools/gauge-resolution/',
+  'learn/decarboxylation-math/',
   'learn/thca-mass-loss/', 'learn/total-thc-formula/',
   'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/', 'faq/',
 ];
@@ -165,7 +167,11 @@ for(const file of files) {
       html.includes('Model parameters') && html.includes('MODELED GAUGE PRESSURE') &&
       html.includes('id="pressure-temp"') && html.includes('id="pressure-vol"') &&
       html.includes('id="pressure-thca"');
-    assert(/class="[^"]*calculator-grid/.test(html) || appWorkbench || calculatorWorkbench || pressureWorkbench,
+    const pressureTracker=route==='tools/pressure-tracker/' &&
+      /class="[^"]*pressure-tracker-workbench/.test(html) &&
+      html.includes('pressure-tracker-progress') &&
+      html.includes('pressure-tracker-method');
+    assert(/class="[^"]*calculator-grid/.test(html) || appWorkbench || calculatorWorkbench || pressureWorkbench || pressureTracker,
       `${route}: primary calculator absent from prerendered HTML`);
   }
   const expectedToolQuestion = {
@@ -177,7 +183,9 @@ for(const file of files) {
     assert(html.includes(expectedToolQuestion), `${route}: missing visible tool-specific reference questions`);
   }
   if(route==='tools/thc-to-thca/') {
-    assert(/<h1[^>]*>[^<]*THC to THCa/.test(html), 'Reverse entry needs its own server-rendered heading');
+    assert(/<h1[^>]*>[^<]*THC (?:to|→) THCa/.test(html) &&
+      html.includes('This is not a reverse chemical reaction'),
+      'Inverse route needs a distinct SSR heading with explicit non-reaction semantics');
     assert(html.includes('Target THC mass'), 'Reverse entry must SSR the inverse calculator mode');
   }
   console.log('PASS',route || '/');

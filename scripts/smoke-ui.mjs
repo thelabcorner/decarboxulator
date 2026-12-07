@@ -75,7 +75,7 @@ for (const viewport of sizes) {
       const result = await page.locator('.calculator-app-kpi-value').innerText();
       if (!result.includes('21.93')) { failed++; console.error('FAIL conversion interaction:', result); }
        else console.log('PASS conversion input and live output', result.replace(/\n/g, ' '));
-        await page.locator('.segmented-control').first().getByRole('button',{name:'THC → THCa'}).click();
+        await page.locator('.conversion-direction > button').nth(1).click();
         await page.waitForURL('**/tools/thc-to-thca?*');
         await page.waitForFunction(expected => {
           const actual = Number.parseFloat((document.querySelector('.calculator-app-kpi-value')?.textContent || '').replace(/,/g,''));
@@ -154,7 +154,7 @@ for (const viewport of sizes) {
        else console.log('PASS batch calculation', batchResult.replace(/\n/g, ' '));
 
        await page.getByRole('button', {name: 'Bookmark calculation'}).click();
-       await page.locator('.workspace-toolbar').getByRole('button', {name: 'Saved calculations'}).click();
+       await page.locator('.workspace-toolbar').getByRole('button', {name: 'Saved library'}).click();
        await page.locator('.saved-library-dialog').waitFor({state:'visible'});
        const libraryCount = await page.locator('.saved-library-row').count();
        if (!libraryCount) {failed++; console.error('FAIL saved library did not show the calculation');}

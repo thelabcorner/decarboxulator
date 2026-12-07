@@ -95,14 +95,14 @@ export function ProgressMassLossExample() {
           <div className="progress-example-value">
             <div className="progress-example-caption"><Activity size={13} aria-hidden="true"/> Apparent conversion</div>
             <output htmlFor={id + '-acid ' + id + '-loss'} aria-live="polite" aria-atomic="true">
-              {completion === null ? '—' : completion.toFixed(1) + '%'}
+              {completion === null ? '–' : completion.toFixed(1) + '%'}
             </output>
             <p>Observed mass loss ÷ maximum possible CO2 loss</p>
           </div>
           <div className="progress-example-facts">
-            <div><span>Maximum CO2 at 100%</span><strong>{expectedLoss === null ? '—' : formatNumber(expectedLoss, 4) + ' g'}</strong></div>
-            <div><span>Observed loss</span><strong>{loss.value === null ? '—' : formatNumber(loss.value, 4) + ' g'}</strong></div>
-            <div><span>Modeled THCa remaining</span><strong>{withinModel === null ? '—' : formatNumber(withinModel.remainingThcaG, 4) + ' g'}</strong></div>
+            <div><span>Maximum CO2 at 100%</span><strong>{expectedLoss === null ? '–' : formatNumber(expectedLoss, 4) + ' g'}</strong></div>
+            <div><span>Observed loss</span><strong>{loss.value === null ? '–' : formatNumber(loss.value, 4) + ' g'}</strong></div>
+            <div><span>Modeled THCa remaining</span><strong>{withinModel === null ? '–' : formatNumber(withinModel.remainingThcaG, 4) + ' g'}</strong></div>
           </div>
         </div>
         {completion !== null && <div className="progress-example-scale"

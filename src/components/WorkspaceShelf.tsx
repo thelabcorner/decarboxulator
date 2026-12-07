@@ -51,7 +51,8 @@ export function WorkspaceShelf({ onClose, onOpenLibrary }: WorkspaceShelfProps) 
             </Link>
             {record.automatic && <button type="button" className="workspace-shelf-detail workspace-shelf-bookmark"
               title={'Bookmark ' + record.name} aria-label={'Bookmark ' + record.name}
-              onClick={() => setBookmarkFailure(saveCalculation(record.tool, record.result, record.url) ? null : record.id)}>
+              onClick={() => void saveCalculation(record.tool, record.result, record.url)
+                .then(ok => setBookmarkFailure(ok ? null : record.id))}>
               <BookmarkPlus size={14} aria-hidden="true"/>
             </button>}
             <button type="button" className="workspace-shelf-detail" title={'Inspect ' + record.name}

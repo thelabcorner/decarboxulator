@@ -11,6 +11,7 @@ const fixtures = [
   {route:'/tools/thca-percentage/',field:'#analyzer-start',next:'52'},
   {route:'/tools/edible-dosage/',field:'#edible-servings',next:'20'},
   {route:'/tools/cartridge-formulation/',field:'#cart-count',next:'20'},
+  {route:'/tools/extract-formulation/',field:'#cart-count',next:'20'},
 ];
 const browsers = [['Chromium',chromium],['WebKit',webkit]];
 const viewports = [
@@ -40,6 +41,14 @@ try {
           // Network-idle can precede React hydration in slow WebKit runs.
           // Never type before the event handlers have had time to attach.
           await page.waitForTimeout(130);
+          if (fixture.route.includes('cartridge-formulation')||fixture.route.includes('extract-formulation')) {
+            const target=studio.getByRole('button',{name:'Required input'});
+            if(await target.getAttribute('aria-pressed')!=='true')await target.click();
+            // Both routes intentionally share the saved recipe; normalize just
+            // the QA baseline before testing 0% -> nonzero transfer loss.
+            if(await page.locator('#cart-transfer-loss').inputValue()!=='0')
+              await page.locator('#cart-transfer-loss').fill('0');
+          }
           const nav=studio.getByRole('tablist');
           const calculate=nav.getByRole('tab',{name:'Calculator'});
           const breakdown=nav.getByRole('tab',{name:'Breakdown'});
@@ -86,6 +95,108 @@ try {
             label+' tab switching preserves inputs and calculated output');
           const inputFont=await page.locator(fixture.field).evaluate(el=>getComputedStyle(el).fontSize);
           check(viewport.width>760 || parseFloat(inputFont)>=16,label+' no mobile Safari input zoom');
+          if (fixture.route==='/tools/cartridge-formulation/'||fixture.route==='/tools/extract-formulation/') {
+            const isExtract=fixture.route.includes('/extract-');
+            const companion=page.locator('.conversion-companion a');
+            check(await companion.count()===1,label+' has a counterpart route link');
+            check((await companion.getAttribute('href'))?.includes(isExtract?'cartridge-formulation':'extract-formulation'),
+              label+' counterpart route resolves to the correct formulation mode');
+            check(await page.locator('h1').innerText()=== (isExtract?'Extract formulation':'Cartridge formulation'),
+              label+' mode-specific page heading');
+            check(await page.locator('#cart-transfer-loss').inputValue()==='0',label+' transfer-loss field supports zero baseline');
+            // Exercise a real multi-component input bill of materials, not merely its math helper.
+            await studio.getByRole('button',{name:'Mixed cannabinoids'}).click();
+            const weighOut=studio.locator('.calculator-app-overview .cartridge-bom');
+            check(await weighOut.count()===1,label+' weigh-out visible on calculator tab');
+            const startingLabels=await weighOut.locator('.cartridge-bom-row dt').allInnerTexts();
+            for (const ingredient of ['THCA','CBD','Terpenes']) {
+              check(startingLabels.some(text=>text.split('\n')[0]===ingredient),
+                label+' starting batch includes '+ingredient,startingLabels);
+            }
+            const before=await weighOut.evaluate(root=>{
+              const number=text=>Number((text||'').replace(/[^0-9.-]/g,''));
+              const masses=[...root.querySelectorAll('.cartridge-bom-row dd')].map(el=>number(el.textContent));
+              return {masses,sum:masses.reduce((a,b)=>a+b,0),
+                total:number(root.querySelector('.cartridge-bom-total strong')?.textContent)};
+            });
+            check(before.masses.length===4&&Math.abs(before.sum-before.total)<0.003,
+              label+' batch masses reconcile to the starting total',before);
+            const summary=await weighOut.evaluate(root=>{
+              const value=stage=>Number(root.querySelector('[data-stage="'+stage+'"] strong')?.textContent.replace(/[^0-9.-]/g,''));
+              return {cannabinoids:value('cannabinoids'),beforeTerpenes:value('pre-terpene-start'),
+                terpenes:value('terpenes'),gross:value('gross-start')};
+            });
+            check(Math.abs(summary.cannabinoids-summary.beforeTerpenes)<0.001
+              &&Math.abs(summary.beforeTerpenes+summary.terpenes-summary.gross)<0.002,
+              label+' pre-terpene charge plus terpene addition equals gross starting weight',summary);
+            const liveMetrics=await studio.locator('.calculator-app-stats').innerText();
+            check(liveMetrics.includes('Starting without terpenes')
+              &&liveMetrics.includes('Terpenes to add'),label+' stage totals visible without switching tabs');
+            const fromCalculator=await weighOut.locator('.cartridge-bom-row dd').allTextContents();
+            await breakdown.click();
+            const detail=studio.locator('.calculator-app-details .cartridge-bom');
+            check(await detail.count()===1,label+' weigh-out visible on breakdown tab');
+            const fromDetail=await detail.locator('.cartridge-bom-row dd').allTextContents();
+            check(JSON.stringify(fromDetail)===JSON.stringify(fromCalculator),
+              label+' both tabs use identical starting quantities');
+            const staged=await detail.evaluate(root=>{
+              const value=stage=>{
+                const node=root.querySelector('[data-stage="'+stage+'"]');
+                const text=node?.querySelector('strong,dd')?.textContent||'';
+                return Number(text.replace(/[^0-9.-]/g,''));
+              };
+              return {gross:value('gross-start'),before:value('pre-terpene-start'),
+                terp:value('terpenes'),loss:value('co2'),
+                after:value('pre-terpene-finished'),final:value('final')};
+            });
+            check(Math.abs(staged.before-staged.loss-staged.after)<0.003
+              &&Math.abs(staged.after+staged.terp-staged.final)<0.003,
+              label+' theoretical staged mass balance closes within display rounding',staged);
+            const compactGeometry=await page.evaluate(()=>({
+              scroll:document.documentElement.scrollWidth,width:innerWidth,
+            }));
+            check(compactGeometry.scroll<=compactGeometry.width+1,
+              label+' staged breakdown avoids horizontal overflow',compactGeometry);
+            const finishedHeader=await studio.locator('.formula-box .small-label').textContent();
+            check(finishedHeader?.includes('Gross finished batch total'),
+              label+' starting and finished batch totals are explicitly distinguished',finishedHeader);
+            await calculate.click();
+            const initialStarting=Number((await studio.locator('.calculator-app-kpi-value').innerText()).replace(/[^0-9.-]/g,''));
+            await page.locator('#cart-transfer-loss').fill('7.5');
+            await page.waitForFunction(before=>{
+              const text=document.querySelector('.calculator-app-kpi-value')?.textContent||'';
+              return Number(text.replace(/[^0-9.-]/g,''))>before+0.001;
+            },initialStarting,{timeout:8000});
+            check(Number((await studio.locator('.calculator-app-kpi-value').innerText()).replace(/[^0-9.-]/g,''))>initialStarting,
+              label+' transfer loss increases required starting mass');
+            await breakdown.click();
+            const lossSummary=await studio.locator('.calculator-app-details .cartridge-bom').evaluate(root=>{
+              const value=stage=>Number((root.querySelector('[data-stage="'+stage+'"] strong,[data-stage="'+stage+'"] dd')?.textContent||'').replace(/[^0-9.-]/g,''));
+              return {gross:value('final'),loss:value('transfer-loss'),recovered:value('recoverable')};
+            });
+            check(Math.abs(lossSummary.gross-lossSummary.loss-lossSummary.recovered)<0.003&&lossSummary.loss>0,
+              label+' transfer loss reconciles pre-transfer gross and recoverable net',lossSummary);
+            await calculate.click();
+            await studio.getByRole('button',{name:'Available batch'}).click();
+            check(await studio.locator('.calculator-app-overview .cartridge-bom').count()===1,
+              label+' available-batch mode retains weigh-out table');
+            await breakdown.click();
+            check(await studio.locator('.calculator-app-details .cartridge-bom').count()===1,
+              label+' available-batch mode retains breakdown weigh-out');
+            check(await studio.locator('.calculator-app-details [data-stage="pre-terpene-finished"]').count()===1,
+              label+' available-batch mode retains post-decarb pre-terpene subtotal');
+            await companion.click();
+            await page.waitForFunction(target=>location.pathname.includes(target),
+              isExtract?'cartridge-formulation':'extract-formulation',{timeout:8000});
+            await page.waitForFunction(expected=>document.querySelector('h1')?.textContent?.trim()===expected,
+              isExtract?'Cartridge formulation':'Extract formulation',{timeout:8000});
+            check(await page.locator('h1').innerText()===(isExtract?'Cartridge formulation':'Extract formulation'),
+              label+' counterpart route is navigable without a duplicate calculator engine');
+            await page.waitForFunction(()=>document.querySelector('#cart-transfer-loss')?.value==='7.5',
+              null,{timeout:8000});
+            check(await page.locator('#cart-transfer-loss').inputValue()==='7.5',
+              label+' both formulation entry routes preserve the same saved transfer-loss assumptions');
+          }
           if(fixture.route==='/tools/max-pressure/') {
             await nav.getByRole('tab',{name:'Heatmap'}).click();
             check(await studio.locator('.heatmap-table').count()===1,
@@ -129,6 +240,51 @@ try {
         const newVol=await page.locator('#pressure-vol').inputValue();
         check(oldTemp!==newTemp||oldVol!==newVol,
           pressureLabel+' selected scenario updates actual calculator fields');
+        // Vacuum and atmospheric baselines must be discoverable without opening
+        // the advanced assumptions disclosure. The field must propagate to the
+        // gauge KPI and all 49 independent pressure scenario evaluations.
+        const startPressure=pressure.locator('#pressure-start-pressure');
+        const ambientPressure=pressure.locator('#pressure-ambient');
+        const startPresets=pressure.getByRole('group',{name:'Initial pressure examples'});
+        const atmPreset=startPresets.getByRole('button',{name:'At ambient'});
+        const vacuumPreset=startPresets.getByRole('button',{name:/50% ambient/});
+        check(await startPressure.isVisible()&&await ambientPressure.isVisible(),
+          pressureLabel+' initial PSIA and reference ambient are top-level editable fields');
+        await atmPreset.click();
+        const ambientValue=Number(await ambientPressure.inputValue());
+        const atmosphereGauge=Number((await gauge.innerText()).replace(/[^0-9.-]/g,''));
+        const initialCo2=await pressure.locator('.pressure-kpi-secondary>div').nth(1).innerText();
+        check(Math.abs(Number(await startPressure.inputValue())-ambientValue)<0.0001,
+          pressureLabel+' atmospheric preset matches current ambient');
+        await vacuumPreset.click();
+        const vacuumGauge=Number((await gauge.innerText()).replace(/[^0-9.-]/g,''));
+        const vacuumValue=Number(await startPressure.inputValue());
+        check(Math.abs(vacuumValue-ambientValue/2)<0.0001&&vacuumGauge<atmosphereGauge,
+          pressureLabel+' vacuum preset lowers trapped-gas and total pressure',
+          {vacuumValue,ambientValue,vacuumGauge,atmosphereGauge});
+        check(await pressure.locator('.pressure-starting-heading [data-condition="vacuum"]').count()===1,
+          pressureLabel+' explains selected initial condition as vacuum');
+        check(await pressure.locator('.pressure-kpi-secondary>div').nth(1).innerText()===initialCo2,
+          pressureLabel+' initial vacuum does not change stoichiometric CO2 pressure');
+        check(await pressure.locator('.pressure-starting-readout').innerText()!=='' &&
+          await pressure.locator('.pressure-map-cell').count()===49,
+          pressureLabel+' vacuum model retains 49 calculated cells and dual pressure readout');
+        await pressure.getByRole('group',{name:'Initial pressure units'})
+          .getByRole('button',{name:/Gauge \/ vacuum/}).click();
+        const signedGauge=Number(await startPressure.inputValue());
+        check(Math.abs(signedGauge-(vacuumValue-ambientValue))<0.0001&&signedGauge<0,
+          pressureLabel+' unit switch preserves physical pressure as negative PSIG',
+          {vacuumValue,signedGauge,ambientValue});
+        check(Math.abs(Number((await gauge.innerText()).replace(/[^0-9.-]/g,''))-vacuumGauge)<0.11,
+          pressureLabel+' absolute/gauge input conversion preserves modeled output');
+        await startPressure.fill(String(-ambientValue-1));
+        check(await startPressure.getAttribute('aria-invalid')==='true'&&
+          await pressure.locator('.pressure-field-empty').count()===1,
+          pressureLabel+' rejects negative absolute pressure rather than drawing invalid cells');
+        await atmPreset.click();
+        check(await startPressure.getAttribute('aria-invalid')==='false'&&
+          await pressure.locator('.pressure-map-cell').count()===49,
+          pressureLabel+' atmospheric shortcut recovers from invalid vacuum entry');
         const pressureGeometry=await page.evaluate(()=>{
           const stage=document.querySelector('.workspace-stage')?.getBoundingClientRect();
           const panel=document.querySelector('.pressure-workbench')?.getBoundingClientRect();

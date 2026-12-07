@@ -41,7 +41,7 @@ for(const width of widths) {
      await expect(page.locator('.tracker-dashboard-figure-value')).toHaveAttribute('data-empty','true');
      await expect(page.getByRole('progressbar',{name:'Apparent weight-loss progress'})).toHaveCount(0);
      await expect(page.locator('.tracker-dashboard')).toContainText('Session setup');
-     await expect(page.locator('.tracker-dashboard')).toContainText('Live model');
+     await expect(page.locator('.tracker-dashboard-model-title')).toContainText('THCa → THC model');
      await expect(page.locator('.tracker-dashboard-fields .field-error')).toHaveCount(0);
    });
    await page.locator('#tracker-thca').fill('10');
@@ -100,7 +100,7 @@ for(const width of widths) {
    await page.locator('.tracker-save-label[data-state="saved"]').waitFor({timeout:15000});
    await check(label+' impossible latest mass cannot reuse an old progress estimate',async()=>{
      await expect(page.locator('.tracker-dashboard-model-state')).toHaveText('Out of range');
-     await expect(page.locator('.tracker-dashboard-figure-value output')).toHaveText('—');
+     await expect(page.locator('.tracker-dashboard-figure-value output')).toHaveText('–');
      await expect(page.getByRole('progressbar',{name:'Apparent weight-loss progress'})).toHaveCount(0);
      assert.equal((await getSession(page)).readings.length,2);
    });

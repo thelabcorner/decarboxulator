@@ -1,15 +1,20 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, Clock3, Download,
   FileDown, FileUp, FolderOpen, Heart, Pencil, RotateCcw, Search,
   Tag, Trash2, X,
 } from 'lucide-react';
 import {
-  clearCalculationHistory, exportCalculationLibrary, filterCalculations,
-  importCalculationLibrary, MAX_CALCULATIONS, removeCalculation, restoreCalculation,
+  clearCalculationHistory, filterCalculations,
+  MAX_CALCULATIONS, removeCalculation, restoreCalculations,
   updateCalculation, useCalculationHistory,
   type CalculationSort, type SavedCalculation,
 } from '../lib/history';
+import { calculationLibraryCounts } from '../lib/history';
+import { cloneUnifiedRun, deleteUnifiedRun, encodeUnifiedLibrary, importUnifiedLibrary,
+  readUnifiedLibrary, setUnifiedRunStatus } from '../lib/unifiedLibrary';
+import type { TrackerSession } from '../lib/trackerSessions';
+import { RunLibraryInspector, RunLibraryRow } from './UnifiedRunLibrary';
 import { useDialogFocus } from '../lib/useDialogFocus';
 import { ScrollView } from './ScrollView';
 import { CompactSelect } from './CompactSelect';
@@ -20,12 +25,16 @@ function dateLabel(timestamp: number) {
     year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   }).format(timestamp);
 }
-function downloadLibrary() {
-  const blob = new Blob([exportCalculationLibrary()], { type: 'application/json;charset=utf-8' });
+async function downloadLibrary() {
+  await calculationLibraryCounts(); // Complete legacy migration before snapshotting both record stores.
+  const content=encodeUnifiedLibrary(await readUnifiedLibrary());
+  if(new TextEncoder().encode(content).byteLength>64*1024*1024)
+    throw new Error('The full backup exceeds 64 MB. Export tracker runs separately.');
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'decarboxulator-calculations-' + new Date().toISOString().slice(0, 10) + '.json';
+  anchor.download = 'decarboxulator-library-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -53,7 +62,7 @@ function LibraryRow({ record, active, onInspect }: {
 function Inspector({ record, onClose, onRemove, onUpdate, message }: {
   record: SavedCalculation; onClose: () => void;
   onRemove: (record: SavedCalculation) => void;
-  onUpdate: (record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) => void;
+  onUpdate: (record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) => Promise<boolean>;
   message: (text: string) => void;
 }) {
   const [name, setName] = useState(record.name);
@@ -62,10 +71,9 @@ function Inspector({ record, onClose, onRemove, onUpdate, message }: {
   const [editing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  function commitEdit() {
+  async function commitEdit() {
     if (!name.trim()) { message('Enter a name before saving.'); return; }
-    onUpdate(record, { name, note, tags: tags.split(',') });
-    setEditing(false);
+    if(await onUpdate(record, { name, note, tags: tags.split(',') })) setEditing(false);
   }
   return <div className="saved-library-inspector">
     <div className="saved-library-inspector-toolbar">
@@ -92,7 +100,7 @@ function Inspector({ record, onClose, onRemove, onUpdate, message }: {
           <Pencil size={13}/> Edit
         </button> : null}
       </div>
-      {editing ? <form className="saved-library-edit" onSubmit={event => {event.preventDefault(); commitEdit();}}>
+      {editing ? <form className="saved-library-edit" onSubmit={event => {event.preventDefault();void commitEdit();}}>
         <label htmlFor="library-record-name">Name</label>
         <input id="library-record-name" value={name} maxLength={100} onChange={e => setName(e.target.value)} required/>
         <label htmlFor="library-record-tags">Tags <small>Comma separated, up to 10</small></label>
@@ -139,43 +147,111 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
   const [confirmClear, setConfirmClear] = useState(false);
   const [removed, setRemoved] = useState<SavedCalculation[]>([]);
   const [notice, setNotice] = useState('');
+  const [runs,setRuns] = useState<TrackerSession[]>([]);
+  const [scope,setScope] = useState<'all'|'calculations'|'runs'>('all');
+  const [selectedRunId,setSelectedRunId] = useState<string|null>(null);
+  const [limit,setLimit] = useState(160);
+
+  useEffect(()=>{
+    if(!open)return;
+    let disposed=false;
+    const refresh=()=>{
+      void readUnifiedLibrary().then(snapshot=>{
+        if(!disposed)setRuns(snapshot.sessions);
+      }).catch(error=>{
+        if(!disposed)setNotice(error instanceof Error?error.message:'Could not read tracker runs.');
+      });
+    };
+    refresh();
+    window.addEventListener('decarboxulator:library-changed',refresh);
+    let channel:BroadcastChannel|null=null;
+    try {
+      channel=new BroadcastChannel('decarboxulator-v4:library');
+      channel.onmessage=refresh;
+    }catch{/* Browser does not support BroadcastChannel */}
+    return ()=>{
+      disposed=true;
+      window.removeEventListener('decarboxulator:library-changed',refresh);
+      channel?.close();
+    };
+  },[open]);
 
 
   const toolNames = useMemo(() => [...new Set(entries.map(entry => entry.tool))].sort(), [entries]);
   const visible = useMemo(() => filterCalculations(entries, {query, tool, sort}),
     [entries, query, tool, sort]);
   const selected = entries.find(entry => entry.id === selectedId) ?? null;
-
-  function update(record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) {
-    setNotice(updateCalculation(record.id, patch) ? 'Changes saved.' : 'Could not save changes on this device.');
+  const selectedRun = runs.find(run=>run.id===selectedRunId)??null;
+  const visibleItems=useMemo(()=>{
+    const q=query.trim().toLowerCase();
+    const calculations=(scope==='runs'?[]:visible).map(record=>({
+      type:'calculation' as const,id:record.id,name:record.name,tool:record.tool,
+      updatedAt:record.updatedAt,record,
+    }));
+    const sessions=(scope==='calculations'||tool!=='all'?[]:runs)
+      .filter(run=>!q||[run.title,run.notes,run.status,run.fields.cannabinoid??'THCa']
+        .some(value=>value.toLowerCase().includes(q)))
+      .map(record=>({type:'run' as const,id:record.id,name:record.title,tool:'Tracker',
+        updatedAt:record.updatedAt,record}));
+    const items=[...calculations,...sessions];
+    items.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name)
+      :sort==='tool'?a.tool.localeCompare(b.tool)||b.updatedAt-a.updatedAt
+        :sort==='oldest'?a.updatedAt-b.updatedAt:b.updatedAt-a.updatedAt);
+    return items;
+  },[visible,runs,scope,tool,query,sort]);
+  async function runAction(operation:'clone'|'delete'|'complete'|'reopen',id:string) {
+    try {
+      if(operation==='delete') await deleteUnifiedRun(id);
+      else if(operation==='clone') {
+        const result=await cloneUnifiedRun(id);
+        setSelectedRunId(result.sessions[0]?.id??id);
+      } else await setUnifiedRunStatus(id,operation==='complete'?'completed':'paused');
+      const next=await readUnifiedLibrary();
+      setRuns(next.sessions);
+      if(operation==='delete'){setSelectedRunId(null);setShowDetail(false);}
+      setNotice(operation==='delete'?'Run deleted.':operation==='clone'
+        ?'Setup copied into a separate run.':'Run status updated.');
+    }catch(error){
+      setNotice(error instanceof Error?error.message:'Unable to change this run.');
+    }
   }
-  function remove(record: SavedCalculation) {
-    if (removeCalculation(record.id)) {
+
+  async function update(record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) {
+    const succeeded=await updateCalculation(record.id,patch);
+    setNotice(succeeded ? 'Changes saved.' : 'Could not save changes on this device.');
+    return succeeded;
+  }
+  async function remove(record: SavedCalculation) {
+    if (await removeCalculation(record.id)) {
       setRemoved(prev => [record, ...prev]);
       setNotice('Calculation deleted. Undo is available.');
       setShowDetail(false);
       setSelectedId(null);
     } else setNotice('Could not delete this calculation.');
   }
-  function clear() {
+  async function clear() {
     const backup = [...entries];
-    if (clearCalculationHistory()) {
+    if (await clearCalculationHistory()) {
       setRemoved(backup);
       setNotice(backup.length + ' calculations deleted. Undo is available.');
       setShowDetail(false); setSelectedId(null); setConfirmClear(false);
     } else setNotice('Could not clear the library.');
   }
-  function undo() {
-    const ok = removed.map(record => restoreCalculation(record)).every(Boolean);
+  async function undo() {
+    // Restore as one IndexedDB transaction, rather than racing separate writes.
+    const ok = await restoreCalculations(removed);
     if (ok) {setRemoved([]); setNotice('Calculations restored.');}
     else setNotice('Some records could not be restored; export your library before retrying.');
   }
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      if (file.size > 2 * 1024 * 1024) throw new Error('Choose a JSON file smaller than 2 MB.');
-      const added = importCalculationLibrary(await file.text());
-      setNotice(added ? added + ' calculations imported.' : 'No new calculations to import.');
+      if (file.size > 64 * 1024 * 1024) throw new Error('Choose a JSON file smaller than 64 MB.');
+      const result = await importUnifiedLibrary(await file.text());
+      setRuns((await readUnifiedLibrary()).sessions);
+      setNotice(result.calculations||result.sessions
+        ?result.calculations+' calculations and '+result.sessions+' runs imported.'
+        :'No new records to import.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Import failed.');
     } finally {
@@ -190,24 +266,24 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
       role="dialog" aria-modal="true" aria-labelledby="saved-library-title">
       <div className="saved-library-header">
         <div><span className="saved-library-kicker"><FolderOpen size={13}/> Workspace / Library</span>
-          <h2 id="saved-library-title">Saved calculations</h2>
-          <p>{entries.length} of {MAX_CALCULATIONS} records stored on this device</p>
+          <h2 id="saved-library-title">Saved library</h2>
+          <p>{(entries.length+runs.length).toLocaleString()} of {MAX_CALCULATIONS.toLocaleString()} records · {entries.length} calculations · {runs.length} runs</p>
         </div>
         <button className="saved-library-icon-button" data-dialog-initial type="button"
-          aria-label="Close saved calculations" onClick={onClose}><X size={17}/></button>
+           aria-label="Close saved library" onClick={onClose}><X size={17}/></button>
       </div>
       <div className="saved-library-actions">
-        <button type="button" className="saved-library-small" onClick={() => {
-          try {downloadLibrary();setNotice('Library exported to a JSON file.');}
-          catch {setNotice('Export unavailable in this browser.');}
-        }} disabled={!entries.length}><FileDown size={14}/> Export</button>
+        <button type="button" className="saved-library-small" onClick={() => void downloadLibrary()
+          .then(()=>setNotice('Complete library exported.'))
+          .catch(error=>setNotice(error instanceof Error?error.message:'Export unavailable.'))}
+          disabled={!entries.length&&!runs.length}><FileDown size={14}/> Export all</button>
         <button type="button" className="saved-library-small" onClick={() => importRef.current?.click()}>
           <FileUp size={14}/> Import</button>
         <input hidden ref={importRef} type="file" tabIndex={-1} accept=".json,application/json"
-          aria-label="Import saved calculations from JSON" onChange={e => void importFile(e.target.files?.[0])}/>
+          aria-label="Import saved library from JSON" onChange={e => void importFile(e.target.files?.[0])}/>
         <span className="saved-library-actions-spacer"/>
         <button type="button" className="saved-library-small" disabled={!entries.length}
-          onClick={() => setConfirmClear(value => !value)}><Trash2 size={14}/> Clear</button>
+          onClick={() => setConfirmClear(value => !value)}><Trash2 size={14}/> Clear calculations</button>
       </div>
       {confirmClear && <div className="saved-library-clear-confirm" role="group" aria-label="Confirm clear library">
         <span>Delete all {entries.length} saved calculations?</span>
@@ -220,35 +296,58 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
       <div className="saved-library-body">
         <section className="saved-library-list-pane" aria-label="Calculation records">
           <div className="saved-library-filters">
+            <div className="saved-library-scopes" role="group" aria-label="Saved record type">
+              {([
+                ['all','All',entries.length+runs.length],
+                ['calculations','Calculations',entries.length],
+                ['runs','Tracker runs',runs.length],
+              ] as const).map(([value,label,count])=><button type="button" key={value}
+                aria-label={value==='all'?'All records':value==='runs'?'Tracker runs':'Calculations'}
+                aria-pressed={scope===value}
+                onClick={()=>{setScope(value);setSelectedId(null);setSelectedRunId(null);setLimit(160);setShowDetail(false);}}>
+                {label} <small>{count}</small>
+              </button>)}
+            </div>
             <label className="saved-library-search"><Search size={15}/>
-              <span className="sr-only">Search calculations</span>
-              <input type="search" placeholder="Search results, names, notes…" value={query} onChange={e=>setQuery(e.target.value)}/>
+              <span className="sr-only">Search saved records</span>
+              <input type="search" placeholder="Search saved work…" value={query} onChange={e=>{setQuery(e.target.value);setLimit(160);}}/>
             </label>
             <div className="saved-library-filter-row">
-              <CompactSelect ariaLabel="Filter by calculator" value={tool} onChange={setTool}
-                options={[{value:'all',label:'All calculators'},...toolNames.map(name=>({value:name,label:name}))]}/>
-              <CompactSelect ariaLabel="Sort calculations" value={sort} onChange={setSort}
+              {scope!=='runs'&&<CompactSelect ariaLabel="Filter by calculator" value={tool} onChange={setTool}
+                 options={[{value:'all',label:'All calculators'},...toolNames.map(name=>({value:name,label:name}))]}/>}
+              <CompactSelect ariaLabel="Sort saved records" value={sort} onChange={setSort}
                 options={[{value:'recent',label:'Recent'},{value:'oldest',label:'Oldest'},
                   {value:'name',label:'Name'},{value:'tool',label:'Tool'}]}/>
             </div>
           </div>
-          <div className="saved-library-results-label">{visible.length} {visible.length === 1 ? 'calculation' : 'calculations'}</div>
-          <ScrollView className="saved-library-list" viewportLabel="Saved calculations list">
-            {visible.length ? visible.map(record=><LibraryRow key={record.id} record={record} active={selectedId === record.id}
-               onInspect={() => {setSelectedId(record.id);setShowDetail(true);}}/>) :
-              <div className="saved-library-empty">
-                <Bookmark size={24} strokeWidth={1.2}/>
-                <strong>{entries.length ? 'No matching calculations' : 'Your library is empty'}</strong>
-                <p>{entries.length ? 'Adjust your filters or search.' : 'Save any calculator result to keep its inputs and revisit it here.'}</p>
-                 {entries.length ? <button type="button" onClick={()=>{setQuery('');setTool('all');}}>Reset filters</button> : null}
-              </div>}
-          </ScrollView>
-        </section>
-        {selected && <Inspector key={selected.id} record={selected}
-          onClose={()=>setShowDetail(false)} onUpdate={update} onRemove={remove} message={setNotice}/>}
-        {!selected && <div className="saved-library-no-selection">
-          <Bookmark size={26} strokeWidth={1.2}/>
-          <strong>Select a calculation</strong><p>Inspect, label, and reopen saved inputs without leaving the studio.</p>
+           <div className="saved-library-results-label">{visibleItems.length} {visibleItems.length===1?'record':'records'}</div>
+           <ScrollView className="saved-library-list" viewportLabel="Saved records list">
+             {visibleItems.length ? <>
+               {visibleItems.slice(0,limit).map(item=>item.type==='calculation'
+                 ? <LibraryRow key={'c:'+item.id} record={item.record} active={selectedId===item.id}
+                    onInspect={()=>{setSelectedId(item.id);setSelectedRunId(null);setShowDetail(true);}}/>
+                 : <RunLibraryRow key={'r:'+item.id} run={item.record} active={selectedRunId===item.id}
+                    onInspect={()=>{setSelectedRunId(item.id);setSelectedId(null);setShowDetail(true);}}/>)}
+               {visibleItems.length>limit&&<button type="button" className="saved-library-show-more"
+                 onClick={()=>setLimit(n=>n+160)}>
+                 Show next {Math.min(160,visibleItems.length-limit)} records
+               </button>}
+             </> :
+               <div className="saved-library-empty">
+                 <Bookmark size={24} strokeWidth={1.2}/>
+                 <strong>{entries.length+runs.length ? 'No matching records' : 'Your library is empty'}</strong>
+                 <p>{entries.length+runs.length ? 'Adjust your filters or search.' : 'Save any calculator result or create a tracker run to revisit it here.'}</p>
+                  {entries.length+runs.length ? <button type="button" onClick={()=>{setQuery('');setTool('all');setScope('all');}}>Reset filters</button> : null}
+               </div>}
+           </ScrollView>
+         </section>
+         {selected && <Inspector key={selected.id} record={selected}
+           onClose={()=>setShowDetail(false)} onUpdate={update} onRemove={remove} message={setNotice}/>}
+         {selectedRun && <RunLibraryInspector key={selectedRun.id} run={selectedRun}
+           onClose={()=>setShowDetail(false)} onAction={runAction} message={setNotice}/>}
+         {!selected && !selectedRun && <div className="saved-library-no-selection">
+           <Bookmark size={26} strokeWidth={1.2}/>
+           <strong>Select a saved record</strong><p>Inspect calculations and recorded runs without leaving the studio.</p>
         </div>}
       </div>
       <div className="saved-library-footer"><Heart size={12}/> Stored locally, not synced to an account <span><Download size={12}/> Export a backup</span></div>

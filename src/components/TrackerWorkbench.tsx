@@ -4,6 +4,7 @@ import { ScrollView } from './ScrollView';
 import { Metric, Metrics, Notice, Panel, Unavailable } from './ui';
 import { useTrackerSessions } from '../lib/useTrackerSessions';
 import { FRESH_TRACKER_FIELDS, canCreateTrackerSession } from '../lib/trackerSessions';
+import { cannabinoidChemistry, DEFAULT_ACID_CANNABINOID, isAcidCannabinoid, type AcidCannabinoid } from '../lib/cannabinoids';
 import { TrackerSessionLibrary } from './TrackerSessionLibrary';
 import { formatNumber, parseAmount, trackerSetup, trackerSnapshot, type TrackerConfig } from '../lib/decarb';
 import { MAX_TRACKER_READINGS, type TrackerReading } from '../lib/workspacePayload';
@@ -17,18 +18,18 @@ import { TrackerDashboard } from './TrackerDashboard';
 
 const EMPTY_READINGS: TrackerReading[] = [];
 function smallTime(hours: number | null) {
-  if (hours === null || !Number.isFinite(hours) || hours < 0) return '—';
+  if (hours === null || !Number.isFinite(hours) || hours < 0) return '–';
   const minutes = Math.round(hours*60);
   return minutes >= 60 ? `${Math.floor(minutes/60)}h ${minutes%60}m` : `${minutes}m`;
 }
-function SeriesChart({points, mode, expectedLoss}: {points:TrackerPoint[];mode:TrackerGraph;expectedLoss:number}) {
+function SeriesChart({points, mode, expectedLoss, acidLabel, neutralLabel}: {points:TrackerPoint[];mode:TrackerGraph;expectedLoss:number;acidLabel:string;neutralLabel:string}) {
   if (!points.length) return <Unavailable>Record a measurement to start the chart.</Unavailable>;
   const first = points[0].timestamp, end = points.at(-1)!.timestamp;
   const columns: Array<{label:string;color:string;values:number[]}> = mode === 'completion'
     ? [{label:'Completion',color:'var(--accent)',values:points.map(p=>p.snapshot.completion)}] :
     mode === 'composition'
-    ? [{label:'THCa %',color:'var(--accent)',values:points.map(p=>p.snapshot.thcaPct)},
-       {label:'THC %',color:'#579bcc',values:points.map(p=>p.snapshot.thcPct)}] :
+    ? [{label:acidLabel+' %',color:'var(--accent)',values:points.map(p=>p.snapshot.thcaPct)},
+       {label:neutralLabel+' %',color:'#579bcc',values:points.map(p=>p.snapshot.thcPct)}] :
     mode === 'loss'
     ? [{label:'CO2-only inferred loss (g)',color:'var(--accent)',values:points.map(p=>p.snapshot.weightLossG)},
        {label:'Expected maximum (g)',color:'#a18e5a',values:points.map(()=>expectedLoss)}] :
@@ -70,9 +71,22 @@ export function TrackerWorkbench() {
   const ws = useTrackerSessions();
   const session=ws.active;
   const {tare,thca,other,current,trackerMode,startWeight,totalContent,acidPercent,
-    otherPercent,scaleResolution,measurementTempC,measurementNote} = session?.fields ?? FRESH_TRACKER_FIELDS;
+    otherPercent,scaleResolution,measurementTempC,measurementNote,cannabinoid} = session?.fields ?? FRESH_TRACKER_FIELDS;
+  const validCannabinoid: AcidCannabinoid = isAcidCannabinoid(cannabinoid) ? cannabinoid : DEFAULT_ACID_CANNABINOID;
+  const chem=cannabinoidChemistry(validCannabinoid);
   const startedAt=session?.startedAt??0;
   const [libraryOpen,setLibraryOpen]=useState(false);
+  const lastLinkedRun=useRef<string|null>(null);
+
+  useEffect(()=>{
+    if(!ws.ready || typeof window==='undefined')return;
+    const requested=new URLSearchParams(window.location.search).get('session');
+    if(!requested||requested===lastLinkedRun.current)return;
+    if(!ws.sessions.some(item=>item.id===requested))return;
+    lastLinkedRun.current=requested;
+    ws.selectSession(requested);
+    setTab('dashboard');
+  },[ws.ready,ws.sessions,ws.selectSession]);
 
   const [tab,setTab]=useState<'dashboard'|'analysis'|'records'>('dashboard');
   const userSelectedTab=useRef(false);
@@ -108,20 +122,20 @@ export function TrackerWorkbench() {
   const cfg: TrackerConfig | null = useMemo(()=>{
     if (mode==='baseline') {
       return numbers.start.value===null || numbers.thca.value===null ? null :
-        trackerConfigFromScale(numbers.start.value,numbers.thca.value);
+        trackerConfigFromScale(numbers.start.value,numbers.thca.value,validCannabinoid);
     }
     const t=numbers.tare.value;
     if(t===null) return null;
     if (mode==='percentage') {
       if(numbers.total.value===null||numbers.acid.value===null||numbers.otherPercent.value===null) return null;
-      return trackerConfigFromPercent(t,numbers.total.value,numbers.acid.value,numbers.otherPercent.value);
+      return trackerConfigFromPercent(t,numbers.total.value,numbers.acid.value,numbers.otherPercent.value,validCannabinoid);
     }
     if(numbers.thca.value===null||numbers.other.value===null) return null;
-    return validatedTrackerConfig({tareG:t,thcaG:numbers.thca.value,otherG:numbers.other.value});
+    return validatedTrackerConfig({tareG:t,thcaG:numbers.thca.value,otherG:numbers.other.value,cannabinoid:validCannabinoid});
   // A new live weight/temperature/note must NOT re-create the entire historical
   // point series or restart bootstrap fitting while a technician is typing.
   },[mode,numbers.start.value,numbers.tare.value,numbers.total.value,numbers.acid.value,
-    numbers.otherPercent.value,numbers.thca.value,numbers.other.value]);
+    numbers.otherPercent.value,numbers.thca.value,numbers.other.value,validCannabinoid]);
   const setup=useMemo(()=>cfg?trackerSetup(cfg):null,[cfg]);
   const points=useMemo(()=>cfg?restoreTrackerPoints(storedReadings,cfg):[],[cfg,storedReadings]);
   const allMeasurements=useMemo(()=>storedReadings.map(reading=>({
@@ -170,7 +184,7 @@ export function TrackerWorkbench() {
           <span><span className="tracker-status-dot" data-status={session?.status??'draft'} aria-hidden="true"/>
             <b title={session?.title}>{session?.title??'Loading session…'}</b><i/>
             {session?.status==='completed'?'Ended':session?.status==='running'?'Recording':session?.status==='paused'?'Paused':'Ready'}
-            <i/>{session?.readings.length??0} readings</span>
+            <i/>{chem.acid} → {chem.neutral}<i/>{session?.readings.length??0} readings</span>
         </div>
       </div>
       <div className="tracker-runbar-actions">
@@ -183,7 +197,7 @@ export function TrackerWorkbench() {
           disabled={!ws.ready} title="Review tracker sessions"><Archive size={14}/> Sessions ({ws.sessions.length})</button>
         <button type="button" className="tracker-mini-button tracker-mini-button-primary" onClick={()=>{
           ws.newSession();setTab('dashboard');
-        }} disabled={!ws.ready||!canCreateTrackerSession(ws.sessions.length)}>
+        }} disabled={!ws.ready||!canCreateTrackerSession(ws.sessions.length,ws.calculationCount)}>
           <Plus size={14}/> New run</button>
       </div>
     </header>
@@ -259,15 +273,15 @@ export function TrackerWorkbench() {
         </div>
          {mode==='baseline'&&view==='composition'
            ? <Unavailable>Composition percentages require detailed sample and container measurements. Quick setup tracks mass-loss progress only.</Unavailable>
-           :setup&&view!=='completion'?<SeriesChart points={points} mode={view} expectedLoss={setup.expectedCo2LossG}/>:
+           :setup&&view!=='completion'?<SeriesChart points={points} mode={view} expectedLoss={setup.expectedCo2LossG} acidLabel={chem.acid} neutralLabel={chem.neutral}/>:
            view==='completion'?<p className="kinetic-secondary-note">Measured apparent conversion and the conditional kinetic fit appear in the main graph above.</p>:
             <Unavailable>Configure the starting sample to view readings.</Unavailable>}
          {mode==='baseline'&&<Notice>Quick setup uses the entire starting scale weight as the reference. It cannot report THCa or THC percentages of the contents without separating the container and other material. Those percentages are intentionally excluded from CSV exports.</Notice>}
         <Metrics>
           <Metric label="Elapsed" value={smallTime(analytics?.elapsedHours??durationH)}/>
           <Metric label="Readings (raw)" value={storedReadings.length}/>
-          <Metric label="Average THC formation" value={analytics?.avgThcRateGph==null?'—':formatNumber(analytics.avgThcRateGph,4)} suffix="g/h"/>
-          <Metric label="Latest interval rate" value={analytics?.intervalThcRateGph==null?'—':formatNumber(analytics.intervalThcRateGph,4)} suffix="g/h"/>
+          <Metric label="Average THC formation" value={analytics?.avgThcRateGph==null?'–':formatNumber(analytics.avgThcRateGph,4)} suffix="g/h"/>
+          <Metric label="Latest interval rate" value={analytics?.intervalThcRateGph==null?'–':formatNumber(analytics.intervalThcRateGph,4)} suffix="g/h"/>
           <Metric label="Latest interval" value={smallTime(analytics?.lastIntervalHours??null)}/>
           <Metric label="Linear ETA (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}/>
         </Metrics>
@@ -298,11 +312,11 @@ export function TrackerWorkbench() {
             <td>{i+1}</td>
             <td>{new Date(point.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
             <td>{formatNumber(point.weightG,4)} g</td>
-             <td>{setup?formatNumber(setup.initialTotalG-point.weightG,4)+' g':'—'}</td>
+             <td>{setup?formatNumber(setup.initialTotalG-point.weightG,4)+' g':'–'}</td>
              <td>{point.snapshot?formatNumber(point.snapshot.completion,2)+'%':
                <span className="tracker-invalid-reading">Outside model</span>}</td>
-             <td>{point.temperatureC==null?'—':formatNumber(point.temperatureC,1)}</td>
-             <td title={point.note??''} className="tracker-note-cell">{point.note||'—'}</td>
+             <td>{point.temperatureC==null?'–':formatNumber(point.temperatureC,1)}</td>
+             <td title={point.note??''} className="tracker-note-cell">{point.note||'–'}</td>
              <td><button type="button" className="text-button" aria-label={`Remove reading ${i+1}`}
                disabled={session?.status==='completed'}
                title={session?.status==='completed'?'Reopen the completed run to edit readings':'Delete this measurement'}

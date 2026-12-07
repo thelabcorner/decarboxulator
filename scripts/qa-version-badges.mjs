@@ -11,6 +11,7 @@ if (!browser) throw new Error('Chrome or Edge is required to verify calculator b
 
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:42061';
 const sizes = [320, 375, 430, 768, 1440];
+const expectedToolCount = 12; // 8 existing calculators + 4 preview tools.
 mkdirSync('artifacts', { recursive: true });
 
 try {
@@ -49,7 +50,7 @@ try {
             totalWidth: document.documentElement.scrollWidth,
           };
         });
-        assert.equal(state.badges.length, 8, `Navigation tool count at ${width}/${theme}`);
+        assert.equal(state.badges.length, expectedToolCount, `Navigation tool count at ${width}/${theme}`);
         assert(state.badges.every(b => b && b.text === 'v4' && b.inside && b.visible && b.width >= 22.9 && Math.abs(b.height - 17) < 0.1),
           `Badge bounds at ${width}/${theme}: ${JSON.stringify(state.badges)}`);
         assert(state.badges.every(b => !/mono|consolas|courier/i.test(b.font)));
@@ -59,7 +60,7 @@ try {
         assert(state.totalWidth <= width + 1, `Horizontal viewport overflow at ${width}/${theme}`);
         // The redesigned studio opens navigation as an overlay up to 1120px.
         // Open it before querying an accessible link hidden in the collapsed rail.
-        if (width <= 1120) await page.getByRole('button', {name:'Browse calculators'}).click();
+        if (width > 760 && width <= 1120) await page.getByRole('button', {name:'Browse calculators'}).click();
         // The badge is visual metadata, not part of the link's accessible name.
         // Visibility updates after React commits the overlay state; querying
         // synchronously races the first frame of its CSS visibility transition.
@@ -69,11 +70,11 @@ try {
         if (width === 375 && theme === 'dark') {
           await page.screenshot({path:'artifacts/qa-version-badges-mobile.png'});
         }
-        assert.equal(await page.locator('.workbench-tool-directory .calculator-version-badge').count(), 8);
+        assert.equal(await page.locator('.workbench-tool-directory .calculator-version-badge').count(), expectedToolCount);
         await page.locator('.rail-bottom [aria-label="Search calculators"]').click();
         await page.getByRole('dialog', {name:'Find a calculator'}).waitFor({state:'visible'});
-        assert.equal(await page.locator('.tool-search-result .calculator-version-badge').count(), 8);
-        console.log('PASS', width, theme, '8 badges in sidebar, directory and search, no overflow');
+        assert.equal(await page.locator('.tool-search-result .calculator-version-badge').count(), expectedToolCount);
+        console.log('PASS', width, theme, expectedToolCount+' badges in sidebar, directory and search, no overflow');
       } finally { await context.close(); }
     }
   }

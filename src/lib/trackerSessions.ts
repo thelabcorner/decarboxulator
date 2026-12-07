@@ -1,4 +1,6 @@
 import { parseTrackerReadings, validWorkspaceValue, type TrackerReading } from './workspacePayload';
+import { DEFAULT_ACID_CANNABINOID, isAcidCannabinoid } from './cannabinoids';
+import { openRecordDatabase, RECORD_LIBRARY_LIMIT, notifyLibraryChange } from './recordLibrary';
 
 /** Each laboratory run is its own independent, versioned record. */
 export const TRACKER_DEFAULTS = {
@@ -6,6 +8,7 @@ export const TRACKER_DEFAULTS = {
   trackerMode: 'manual', totalContent: '30', acidPercent: '85',
   otherPercent: '15', autoBalance: 'yes', scaleResolution: '0.01',
   measurementTempC: '', measurementNote: '', startWeight: '',
+  cannabinoid: DEFAULT_ACID_CANNABINOID,
 } as const;
 export type TrackerFields = { -readonly [K in keyof typeof TRACKER_DEFAULTS]: string };
 /** Do not create plausible-looking lab values for a run the user has not measured.
@@ -31,10 +34,9 @@ export interface TrackerSession {
 }
 export interface TrackerCollection { activeId: string; sessions: TrackerSession[] }
 
-const DB_NAME = 'decarboxulator-v4-tracker';
 export const LEGACY_TRACKER_KEY = 'decarboxulator-v4:workspace:tracker';
 const STATUS: TrackerStatus[] = ['draft', 'running', 'paused', 'completed'];
-const MAX_SESSIONS = 500;
+export const MAX_SESSIONS = RECORD_LIBRARY_LIMIT;
 
 export function newTrackerSession(now = Date.now()): TrackerSession {
   return {
@@ -64,7 +66,12 @@ export function parseTrackerSession(raw: unknown): TrackerSession | null {
   for (const key of Object.keys(fields) as (keyof TrackerFields)[]) {
     const value = r.fields[key];
     // New per-reading optional fields preserve v1 archive compatibility.
-    if (value === undefined && (key==='measurementTempC'||key==='measurementNote'||key==='startWeight')) continue;
+    if (value === undefined && (key==='measurementTempC'||key==='measurementNote'||key==='startWeight'||key==='cannabinoid')) continue;
+    if (key==='cannabinoid') {
+      if (!isAcidCannabinoid(value)) return null;
+      fields[key]=value;
+      continue;
+    }
     if (typeof value !== 'string') return null;
     if (key==='measurementNote') {
       if (value.length>300) return null;
@@ -75,7 +82,7 @@ export function parseTrackerSession(raw: unknown): TrackerSession | null {
     // Draft numeric inputs can be temporarily empty / incomplete during
     // typing. Rejecting the entire *saved run* on reload would lose readings
     // merely because the user left a measurement input blank or typed "1e".
-    const editableNumeric = !['unit','trackerMode','autoBalance'].includes(key);
+    const editableNumeric = !['unit','trackerMode','autoBalance','cannabinoid'].includes(key);
     const editingValue = editableNumeric && value.length <= 40 && /^[0-9eE.+-]*$/.test(value);
     if (!valid && !editingValue) return null;
     fields[key] = value;
@@ -134,24 +141,7 @@ export function migrateLegacyTracker(raw: string | null, now = Date.now()): Trac
   return s;
 }
 
-export function openTrackerDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve,reject) => {
-    if (!('indexedDB' in globalThis)) return reject(new Error('IndexedDB unavailable'));
-    const request = indexedDB.open(DB_NAME,1);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions',{keyPath:'id'});
-      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta',{keyPath:'key'});
-    };
-    request.onerror = () => reject(request.error ?? new Error('Could not open local database'));
-    request.onblocked = () => reject(new Error('Close other tabs using the older tracker database'));
-    request.onsuccess = () => {
-      const db = request.result;
-      db.onversionchange = () => db.close();
-      resolve(db);
-    };
-  });
-}
+export const openTrackerDatabase = openRecordDatabase;
 
 export function readTrackerCollection(db: IDBDatabase): Promise<TrackerCollection> {
   return new Promise((resolve,reject) => {
@@ -175,19 +165,44 @@ export function readTrackerCollection(db: IDBDatabase): Promise<TrackerCollectio
 /** Session edits + active pointer commit together: never create a split state. */
 export function writeTrackerDelta(
   db: IDBDatabase, changes: TrackerSession[], removed: string[], activeId: string,
+  expected?: ReadonlyMap<string,TrackerSession>,
 ): Promise<void> {
   return new Promise((resolve,reject) => {
     let tx: IDBTransaction;
+    let conflict:Error|null=null;
     try {
-      tx=db.transaction(['sessions','meta'],'readwrite',{durability:'strict'});
+      tx=db.transaction(['sessions','meta','calculations'],'readwrite',{durability:'strict'});
       const store=tx.objectStore('sessions');
+      if(expected){
+        for(const id of new Set([...changes.map(s=>s.id),...removed])){
+          const request=store.get(id);
+          request.onsuccess=()=>{
+            const recorded=request.result??null;
+            const previously=expected.get(id)??null;
+            if(JSON.stringify(recorded)!==JSON.stringify(previously)){
+              conflict=new Error('This tracker run changed in another tab. No changes were overwritten. Export your unsaved run before reloading to reconcile.');
+              tx.abort();
+            }
+          };
+        }
+      }
       for (const s of changes) store.put(s);
       for (const id of removed) store.delete(id);
       tx.objectStore('meta').put({key:'activeId',value:activeId});
+      // Capacity is checked by the database after the changes, not by a
+      // potentially stale React array. Abort atomically on overflow.
+      const sessionCount=store.count();
+      const calculationCount=tx.objectStore('calculations').count();
+      let counted=0;
+      const check=()=>{
+        if(++counted===2&&sessionCount.result+calculationCount.result>RECORD_LIBRARY_LIMIT)tx.abort();
+      };
+      sessionCount.onsuccess=check;
+      calculationCount.onsuccess=check;
     } catch (e) { reject(e); return; }
-    tx.oncomplete=()=>resolve();
-    tx.onerror=()=>reject(tx.error ?? new Error('Could not save tracker session'));
-    tx.onabort=()=>reject(tx.error ?? new Error('Tracker save aborted'));
+    tx.oncomplete=()=>{notifyLibraryChange();resolve();};
+    tx.onerror=()=>reject(conflict??tx.error??new Error('Could not save tracker session'));
+    tx.onabort=()=>reject(conflict??new Error('Tracker save aborted. The shared 25,565-entry limit or browser storage capacity may have been reached.'));
   });
 }
 
@@ -196,10 +211,11 @@ export async function initializeTrackerCollection(db: IDBDatabase, legacy: strin
   // initialize concurrently; a separate getAll() then put() creates duplicate
   // first drafts. One readwrite transaction serializes the decision with put.
   return new Promise((resolve,reject) => {
-    const tx=db.transaction(['sessions','meta'],'readwrite',{durability:'strict'});
+    const tx=db.transaction(['sessions','meta','calculations'],'readwrite',{durability:'strict'});
     const store=tx.objectStore('sessions');
     const request=store.getAll();
     const activeRequest=tx.objectStore('meta').get('activeId');
+    const calculationCount=tx.objectStore('calculations').count();
     let created: TrackerSession | null = null;
     let invalid=false;
     request.onsuccess=()=>{
@@ -211,9 +227,12 @@ export async function initializeTrackerCollection(db: IDBDatabase, legacy: strin
       }
       const existing=entries as TrackerSession[];
       if (!existing.length) {
-        created=migrateLegacyTracker(legacy) ?? newTrackerSession();
-        store.put(created);
-        tx.objectStore('meta').put({key:'activeId',value:created.id});
+        calculationCount.onsuccess=()=>{
+          if(calculationCount.result>=RECORD_LIBRARY_LIMIT)return;
+          created=migrateLegacyTracker(legacy) ?? newTrackerSession();
+          store.put(created);
+          tx.objectStore('meta').put({key:'activeId',value:created.id});
+        };
       }
     };
     tx.oncomplete=()=>{
@@ -249,4 +268,4 @@ export function trackerCollectionDelta(previous: TrackerCollection, current: Tra
   };
 }
 
-export function canCreateTrackerSession(length: number) { return length < MAX_SESSIONS; }
+export function canCreateTrackerSession(length: number, calculationCount=0) { return length+calculationCount < MAX_SESSIONS; }

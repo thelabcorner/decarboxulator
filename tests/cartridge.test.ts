@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { calculateCartridge, consolidateCompounds } from '../src/lib/cartridge';
+import { calculateCartridge, calculateCartridgeFromInput, consolidateCompounds, consolidateStartingCompounds, summarizeCartridgeStages } from '../src/lib/cartridge';
 import { CONVERSION_RATIO, CO2_RATIO, trackerSetup, trackerSnapshot } from '../src/lib/decarb';
+import { validWorkspaceValue } from '../src/lib/workspacePayload';
 
 describe('cartridge formulation', () => {
   it('returns null for invalid inputs', () => {
@@ -96,6 +97,154 @@ describe('cartridge formulation', () => {
     const map = consolidateCompounds(result!.compounds);
     expect(map.get('THC')!.pct).toBeCloseTo(100, 8);
     expect(map.size).toBe(1);
+  });
+  it('supplies pre-decarb batch inputs alongside finished output for eight cartridges', () => {
+    const result=calculateCartridge([
+      {type:'THCa',parts:80},{type:'CBD',parts:22},{type:'Terpenes',parts:5},
+    ],8,1.05,'convert')!;
+    const input=consolidateStartingCompounds(result.compounds);
+    const output=consolidateCompounds(result.compounds);
+    expect(result.totalFinalWeightG).toBeCloseTo(8.4,10);
+    expect(result.effectiveCarts).toBe(8);
+    expect(input.get('THCa')).toBeCloseTo(result.thcaInputG,10);
+    expect(input.get('THCa')!).toBeGreaterThan(result.thcFromThcaG);
+    expect(output.has('THCa')).toBe(false);
+    expect(output.get('THC')!.weightG).toBeCloseTo(result.thcFromThcaG,10);
+    expect(input.get('CBD')).toBeCloseTo(output.get('CBD')!.weightG,10);
+    expect(input.get('Terpenes')).toBeCloseTo(output.get('Terpenes')!.weightG,10);
+    expect([...input.values()].reduce((s,v)=>s+v,0)).toBeCloseTo(result.totalInputWeightG,10);
+    expect(result.totalInputWeightG-result.totalFinalWeightG)
+      .toBeCloseTo(result.thcaInputG-result.thcFromThcaG,10);
+  });
+  it('consolidates duplicate starting acids in available and retain modes', () => {
+    const rows=[{type:'THCa' as const,parts:30},{type:'THCa' as const,parts:50},{type:'CBD' as const,parts:20}];
+    for (const mode of ['convert','retain'] as const) {
+      const result=calculateCartridgeFromInput(rows,10,1,mode)!;
+      const input=consolidateStartingCompounds(result.compounds);
+      expect(input.size).toBe(2);
+      expect(input.get('THCa')).toBeCloseTo(8,10);
+      expect(input.get('CBD')).toBeCloseTo(2,10);
+      expect([...input.values()].reduce((s,v)=>s+v,0)).toBeCloseTo(10,10);
+      expect(consolidateCompounds(result.compounds).has('THCa')).toBe(mode==='retain');
+    }
+  });
+  it('separates a technician cannabinoid-first batch into pre-terpene and final stages', () => {
+    const result=calculateCartridge([
+      {type:'THCa',parts:80},{type:'CBD',parts:22},{type:'Terpenes',parts:5},
+    ],8,1.05,'convert')!;
+    const stages=summarizeCartridgeStages(result.compounds);
+    expect(stages.startingCannabinoidsG).toBeCloseTo(8.816787018,8);
+    expect(stages.startingOtherG).toBe(0);
+    expect(stages.preTerpeneStartingG).toBeCloseTo(8.816787018,8);
+    expect(stages.terpeneAdditionG).toBeCloseTo(0.432195442,8);
+    expect(stages.grossStartingG).toBeCloseTo(result.totalInputWeightG,10);
+    expect(stages.co2ReleasedG).toBeCloseTo(0.84898246,8);
+    expect(stages.finishedCannabinoidsG).toBeCloseTo(7.967804558,8);
+    expect(stages.preTerpeneFinishedG).toBeCloseTo(8.4-stages.terpeneAdditionG,10);
+    expect(stages.finalBlendG).toBeCloseTo(8.4,10);
+  });
+  it('tracks multiple acid types, preexisting neutrals, terpenes, and Other separately', () => {
+    const rows=[
+      {type:'THCa' as const,parts:25},{type:'THCa' as const,parts:5},
+      {type:'CBDa' as const,parts:20},{type:'CBD' as const,parts:20},
+      {type:'Terpenes' as const,parts:10},{type:'Other' as const,parts:20},
+    ];
+    for (const treatment of ['convert','retain'] as const) {
+      for (const result of [
+        calculateCartridge(rows,12,0.5,treatment)!,
+        calculateCartridgeFromInput(rows,15,0.5,treatment)!,
+      ]) {
+        const s=summarizeCartridgeStages(result.compounds);
+        const acidLoss=result.compounds.reduce((mass,c)=>mass+c.inputWeightG-c.finalWeightG,0);
+        expect(s.startingCannabinoidsG).toBeCloseTo(result.totalInputWeightG*0.7,9);
+        expect(s.startingOtherG).toBeCloseTo(result.totalInputWeightG*0.2,9);
+        expect(s.terpeneAdditionG).toBeCloseTo(result.totalInputWeightG*0.1,9);
+        expect(s.preTerpeneStartingG).toBeCloseTo(s.startingCannabinoidsG+s.startingOtherG,10);
+        expect(s.grossStartingG).toBeCloseTo(result.totalInputWeightG,10);
+        expect(s.co2ReleasedG).toBeCloseTo(acidLoss,10);
+        expect(s.finishedCannabinoidsG+s.co2ReleasedG).toBeCloseTo(s.startingCannabinoidsG,10);
+        expect(s.preTerpeneFinishedG).toBeCloseTo(result.totalFinalWeightG-s.terpeneAdditionG,10);
+        expect(s.finalBlendG).toBeCloseTo(result.totalFinalWeightG,10);
+        expect(s.co2ReleasedG===0).toBe(treatment==='retain');
+      }
+    }
+  });
+  it('handles zero-terpene, terpene-only, Other-only and no-acid recipes', () => {
+    const recipes=[
+      [{type:'THCa' as const,parts:100}],
+      [{type:'Terpenes' as const,parts:100}],
+      [{type:'Other' as const,parts:100}],
+      [{type:'CBD' as const,parts:60},{type:'Terpenes' as const,parts:40}],
+      [{type:'THC' as const,parts:40},{type:'CBD' as const,parts:60}],
+    ];
+    for (const recipe of recipes) {
+      for (const treatment of ['convert','retain'] as const) {
+        const result=calculateCartridge(recipe,8,1.05,treatment)!;
+        const s=summarizeCartridgeStages(result.compounds);
+        expect(s.grossStartingG).toBeCloseTo(result.totalInputWeightG,10);
+        expect(s.finalBlendG).toBeCloseTo(result.totalFinalWeightG,10);
+        expect(s.preTerpeneStartingG+s.terpeneAdditionG).toBeCloseTo(s.grossStartingG,10);
+        expect(s.preTerpeneFinishedG+s.terpeneAdditionG).toBeCloseTo(s.finalBlendG,10);
+        expect(s.startingCannabinoidsG+s.startingOtherG).toBeCloseTo(s.preTerpeneStartingG,10);
+        if (!recipe.some(row=>row.type==='THCa')||treatment==='retain') {
+          expect(s.co2ReleasedG).toBeCloseTo(0,10);
+        }
+      }
+    }
+  });
+  it('backsolves target fills through independent stoichiometric and transfer losses', () => {
+    const rows=[{type:'THCa' as const,parts:80},{type:'CBD' as const,parts:22},{type:'Terpenes' as const,parts:5}];
+    const baseline=calculateCartridge(rows,8,1.05,'convert')!;
+    const result=calculateCartridge(rows,8,1.05,'convert',5)!;
+    expect(result.transferLossPercent).toBe(5);
+    expect(result.totalInputWeightG).toBeCloseTo(baseline.totalInputWeightG/0.95,10);
+    expect(result.totalFinalWeightG).toBeCloseTo(8.4/0.95,10);
+    expect(result.transferLossG).toBeCloseTo(result.totalFinalWeightG*0.05,10);
+    expect(result.recoverableWeightG).toBeCloseTo(8.4,10);
+    expect(result.effectiveCarts).toBe(8);
+    const s=summarizeCartridgeStages(result.compounds);
+    expect(result.totalInputWeightG-result.totalFinalWeightG).toBeCloseTo(s.co2ReleasedG,10);
+    expect(s.grossStartingG).toBeCloseTo(result.totalInputWeightG,10);
+    expect(s.finalBlendG-result.transferLossG).toBeCloseTo(result.recoverableWeightG,10);
+    expect(s.preTerpeneStartingG+s.terpeneAdditionG).toBeCloseTo(s.grossStartingG,10);
+  });
+  it('subtracts transfer loss from available-batch yield and complete portions', () => {
+    const rows=[{type:'THCa' as const,parts:50},{type:'CBDa' as const,parts:25},
+      {type:'CBD' as const,parts:20},{type:'Terpenes' as const,parts:5}];
+    const baseline=calculateCartridgeFromInput(rows,10,1,'convert',0)!;
+    const lossy=calculateCartridgeFromInput(rows,10,1,'convert',13)!;
+    expect(lossy.totalInputWeightG).toBeCloseTo(10,10);
+    expect(lossy.totalFinalWeightG).toBeCloseTo(baseline.totalFinalWeightG,10);
+    expect(lossy.transferLossG).toBeCloseTo(lossy.totalFinalWeightG*0.13,10);
+    expect(lossy.recoverableWeightG).toBeCloseTo(lossy.totalFinalWeightG*0.87,10);
+    expect(lossy.effectiveCarts).toBe(Math.floor(lossy.recoverableWeightG+1e-10));
+    expect(lossy.effectiveCarts).toBeLessThanOrEqual(baseline.effectiveCarts);
+    lossy.acidBreakdown.forEach((entry,i)=>{
+      expect(entry.inputG).toBeCloseTo(baseline.acidBreakdown[i].inputG,10);
+      expect(entry.outputG).toBeCloseTo(baseline.acidBreakdown[i].outputG,10);
+    });
+    lossy.compounds.forEach((compound,i)=>{
+      expect(compound.inputWeightG).toBeCloseTo(baseline.compounds[i].inputWeightG,10);
+      expect(compound.finalWeightG).toBeCloseTo(baseline.compounds[i].finalWeightG,10);
+      expect(compound.finalPct).toBeCloseTo(baseline.compounds[i].finalPct,10);
+    });
+  });
+  it('preserves 0% behavior and rejects invalid transfer loss values', () => {
+    const rows=[{type:'CBD' as const,parts:85},{type:'Terpenes' as const,parts:15}];
+    expect(calculateCartridge(rows,10,1,'retain',0)).toEqual(calculateCartridge(rows,10,1,'retain'));
+    const lossy=calculateCartridge(rows,10,1,'retain',20)!;
+    expect(lossy.totalInputWeightG).toBeCloseTo(12.5,10);
+    expect(lossy.totalFinalWeightG).toBeCloseTo(12.5,10);
+    expect(lossy.recoverableWeightG).toBeCloseTo(10,10);
+    expect(lossy.transferLossG).toBeCloseTo(2.5,10);
+    for(const invalid of [100,-0.01,Infinity,NaN]) {
+      expect(calculateCartridge(rows,10,1,'retain',invalid)).toBeNull();
+      expect(calculateCartridgeFromInput(rows,10,1,'retain',invalid)).toBeNull();
+    }
+    expect(validWorkspaceValue('transferLoss','5.25','0')).toBe(true);
+    for(const invalid of ['100','-1','NaN','Infinity','99.999','']) {
+      expect(validWorkspaceValue('transferLoss',invalid,'0')).toBe(false);
+    }
   });
   it('converts THCa regardless of coexisting neutral THC', () => {
     const blend = [{type:'THC' as const,parts:50},{type:'THCa' as const,parts:50}];

@@ -1,13 +1,15 @@
 export type Faq = { question: string; answer: string };
-export type ToolId = 'conversion' | 'reverse-conversion' | 'batch' | 'analysis' | 'edibles' | 'pressure' | 'tracker' | 'cartridge';
+export type ToolId = 'conversion' | 'reverse-conversion' | 'batch' | 'analysis' | 'edibles' | 'pressure' | 'tracker' | 'pressure-tracker' | 'cartridge' | 'extract' | 'scale-resolution' | 'gauge-resolution';
 
 /** Indexable questions remain in SSR markup; native disclosures minimize workspace clutter. */
 export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
   conversion: [
     { question: 'How much THC can 1 gram of THCa theoretically produce?',
       answer: 'At complete conversion, 1 gram of pure THCa corresponds to about 0.877 grams of THC. The remaining mass is released as carbon dioxide. This is a stoichiometric ceiling, not a guaranteed measured yield.' },
-    { question: 'Why is the conversion factor 0.87723?',
-       answer: 'The bulk molar-mass ratio of THC (314.46 g/mol) to THCa (358.47 g/mol), consistent with PubChem and NRC reference materials, determines the theoretical retained mass after CO2 release.' },
+    { question: 'What is the THCa to THC conversion rate or 0.877 conversion factor?',
+      answer: 'For theoretical mass conversion at complete decarboxylation, multiply pure THCa mass by 314.46/358.47, or approximately 0.87723. This 87.723% retained-mass fraction reflects CO2 loss; it is not a measured chemical conversion efficiency or a rate over time. Actual reaction speed requires separate time-dependent data.' },
+    { question: 'How do I use the THCa to THC conversion formula in grams?',
+      answer: 'Theoretical THC grams = pure THCa grams × 0.87723. For 10 grams of pure THCa, the result is about 8.772 grams of THC and 1.228 grams of released CO2, assuming complete conversion and no other losses.' },
     { question: 'Does the reverse setting convert THC back into THCa?',
       answer: 'No. Reverse mode calculates the THCa starting mass equivalent to a desired THC output. It does not model an actual reverse reaction.' },
   ],
@@ -46,10 +48,16 @@ export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
       answer: 'CBN and CBD are different cannabinoids. Their input totals remain separate; neither contributes to THC-equivalent dose in this model and CBN is not included in CBD totals.' },
   ],
   pressure: [
+    { question: 'Can I estimate CO2 that stays dissolved in liquid?',
+      answer: 'Yes, as an optional Henry equilibrium model. Supply actual liquid volume and a solubility coefficient for the liquid at the modeled temperature. There is no valid universal coefficient for cannabinoid mixtures. The correction does not establish containment safety.' },
     { question: 'Does the pressure result include solvent or terpene vapor?',
-      answer: 'No. The model adds the pressure from heated trapped air and CO2 released by THCa. It omits vapor pressure, material displacement and changing gas volume, so the number is not a guaranteed maximum.' },
+      answer: 'No. The model adds pressure from initially trapped gas and decarboxylation CO2. It requires the actual free gas volume: the optional headspace estimator subtracts entered material and equipment displacement, but does not model changing headspace, thermal expansion, phase changes, solvent or terpene vapor. The result is not a guaranteed maximum.' },
+    { question: 'Should I enter vessel capacity or free gas headspace?',
+      answer: 'Use actual free gas headspace, not nominal vessel capacity. If unknown, select Estimate and enter the internal vessel capacity minus the material and other contents that truly displace gas. The mass/density method needs a defensible true displacement density; gas-connected pores in loosely packed solids are not automatically excluded from headspace.' },
     { question: 'Why are gauge and absolute pressure different?',
       answer: 'Absolute pressure is referenced to vacuum. Gauge pressure subtracts the assumed surrounding atmospheric pressure. The same gas state can therefore have two different numerical pressure readings.' },
+    { question: 'Can I start the vessel at atmospheric pressure or under vacuum?',
+      answer: 'Yes. The Initial sealed-gas pressure section accepts PSIA or signed PSIG relative to the entered outside ambient pressure. At ambient sets the sealed gas equal to the outside pressure; values below ambient PSIA, or negative PSIG, represent an initial vacuum. The 50% ambient preset is an illustration, not a prescribed setting. Only the initial gas inventory of a sealed vessel is modeled, not a pump maintaining vacuum throughout the process.' },
     { question: 'Can a jar be considered safe because the predicted pressure is low?',
       answer: 'No. The equation does not evaluate glass strength, closures, temperature gradients or failure modes. Ordinary jars are not pressure-rated processing equipment.' },
   ],
@@ -59,7 +67,27 @@ export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
     { question: 'Does a stable weight prove decarboxylation has finished?',
       answer: 'No. A mass-loss plateau can occur for reasons unrelated to cannabinoid conversion. Chemical analysis is needed to establish the remaining THCa and formed THC.' },
     { question: 'Where are tracker sessions saved?',
-      answer: 'Sessions are stored in this browser’s IndexedDB on this device. They are not linked to an account. Clearing site data can erase them, so export a backup before changing browsers or clearing storage.' },
+      answer: 'Tracker sessions and saved calculator results share one IndexedDB library on this device, with a combined limit of 25,565 entries. They are not linked to an account. Clearing site data can erase them, so use the library Export all command to save a portable backup.' },
+  ],
+  'pressure-tracker': [
+    { question: 'How can the model estimate CO2 partial pressure without a gas analyzer?',
+      answer: 'It assumes the initial headspace is CO2-free. In seal mode, initial trapped gas is temperature corrected; in vent mode its inventory is also reduced by each well-mixed vent retention fraction, (Pafter/Tafter)/(Pbefore/Tbefore). CO2 partial pressure is then the observed total absolute pressure minus the remaining trapped-gas contribution. Dissolution during the vent itself makes this approximation unreliable.' },
+    { question: 'Can a pressure reading determine decarboxylation completion?',
+      answer: 'It estimates apparent CO2-equivalent gas generation, not chemically verified conversion. The calculation removes the initial trapped-gas temperature contribution and, in vent mode, adds measured discharged gas. Unmeasured vapors, leaks, headspace changes and gas absorption break the idealized correspondence.' },
+    { question: 'What if I know the vessel size but not the headspace?',
+      answer: 'Switch Free gas headspace to Estimate and enter the vessel internal capacity plus material and equipment displacement, or enter sample mass and an actual displacement density. The result remains an approximation because usable gas volume may change with temperature, foam, fill level, gas-connected porosity, and apparatus internals.' },
+    { question: 'How can the tracker start below atmospheric pressure?',
+      answer: 'Select absolute PSIA and enter a value below local ambient, or select gauge PSIG and enter a negative reading. An initial vacuum is not zero pressure; all gas-law calculations use absolute pressure and Kelvin.' },
+    { question: 'Can I count vent releases instead of logging each one?',
+      answer: 'Counted mode multiplies a representative pressure-and-temperature-corrected event by the number of assumed identical cycles. This is less defensible than individually measured events and is only valid with demonstrably repeatable endpoints, no inflow, and negligible gas generation during each vent.' },
+  ],
+  'scale-resolution': [
+    {question:'Is balance readability the same as accuracy?', answer:'No. This tool bounds idealized rounding effects for two weight readings. Calibration, repeatability, drift, non-CO2 loss and chemical specificity are not covered.'},
+    {question:'How is the required scale increment calculated?', answer:'The maximum theoretical CO2 mass is starting material mass times acid fraction times the acid-specific CO2 mass ratio. Two independently rounded weight readings can differ by up to one display increment, so the largest acceptable increment is expected CO2 mass times the selected percentage-point tolerance divided by 100.'},
+  ],
+  'gauge-resolution': [
+    {question:'Does the gauge calculator determine a safe instrument range?', answer:'No. It calculates readout increment required for a selected apparent completion sensitivity, not pressure range, burst rating, accuracy or safe operation. Temperature, leaks and changing headspace are excluded.'},
+    {question:'Why does venting require a finer pressure readout?', answer:'Each vent adds two more pressure endpoints. Rounding error from their readings contributes to cumulative evolved-gas estimates. The finder adds a worst-case bound for the initial, current and counted before-and-after readings, while assuming the dry ideal-gas model.'},
   ],
   cartridge: [
     { question: 'Is target fill the starting mixture or the finished cartridge mass?',
@@ -68,6 +96,18 @@ export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
       answer: 'Parts set relative starting ingredient masses. Two parts THC and one part terpene describe a 2:1 starting-mass ratio, before any modeled THCa conversion loss.' },
     { question: 'Do the composition flags predict crystallization?',
       answer: 'No. The flags are qualitative checks of entered composition. They do not measure solubility, predict nucleation or establish stability through temperature changes.' },
+    { question: 'Can I use this calculator for extract blends rather than cartridges?',
+      answer: 'Yes. Both modes use the same formulation and mass-balance calculations. Switch to Extract formulation for portion and extract-batch terminology, or keep Cartridge formulation for fill-oriented labels. No ingredients or numerical assumptions change between modes.' },
+    { question: 'How does transfer loss affect starting mass and available yield?',
+      answer: 'Transfer loss is the entered percentage of the completed blend lost during handling after decarboxylation and terpene addition. Target mode scales the starting ingredient weights upward so recovered mass can meet the desired fill target. Available-batch mode reduces recoverable yield and complete cartridge count. Reaction CO2 loss is modeled separately. The default is 0%.' },
+  ],
+  extract: [
+    { question: 'Can this calculator plan extract formulations without cartridges?',
+      answer: 'Yes. Extract mode uses exactly the same calculation engine as Cartridge mode with portion and extract-blend terminology. Set one portion to the desired batch mass for a single extract blend, or divide into multiple portions. Recipes and mass assumptions are shared between both routes.' },
+    { question: 'What is the difference between gross finished mass and recoverable mass?',
+      answer: 'Gross finished mass is the theoretical composition after any modeled decarboxylation, before handling loss. Recoverable mass is the gross mass multiplied by one minus the entered transfer loss percentage. Terpene addition is accounted for separately from the pre-terpene cannabinoid charge.' },
+    { question: 'Does transfer loss represent evaporation or incomplete decarboxylation?',
+      answer: 'No. Transfer loss is an independently entered estimate of proportional handling loss after the blend is made. It does not estimate terpene evaporation, incomplete conversion, degradation, or phase-dependent losses. The same assumption is used in both extract and cartridge modes.' },
   ],
 };
 
