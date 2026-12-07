@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Bookmark, BookmarkPlus, Check, FolderOpen, Link2, RotateCcw } from 'lucide-react';
-import { saveCalculation, sanitizeCalculationUrl, useCalculationHistory } from '../lib/history';
+import { autoSaveCalculation, saveCalculation, sanitizeCalculationUrl, useCalculationHistory } from '../lib/history';
 import { useSavedLibrary } from '../lib/SavedLibraryContext';
 import { ShareDialog } from './ShareDialog';
 
@@ -29,6 +29,17 @@ export function WorkspaceActions({ onReset, shareUrl, tool, result }: {
     catch { currentUrl = null; }
   }
   const savedRecord = currentUrl ? records.find(entry => entry.tool === tool && entry.url === currentUrl) : undefined;
+  const bookmarked = savedRecord && !savedRecord.automatic;
+
+  // Keep one recoverable current calculation per tool, not a record per keystroke.
+  // StrictMode cleanup and URL changes cancel outdated pending snapshots.
+  useEffect(() => {
+    if (!hydrated || !currentUrl || !result) return;
+    const timeout = window.setTimeout(() => {
+      autoSaveCalculation(tool, result, new URL(currentUrl, window.location.origin).href);
+    }, 800);
+    return () => window.clearTimeout(timeout);
+  }, [hydrated, currentUrl, result, tool]);
 
   function updateStatus(next: 'copied' | 'saved' | 'failed') {
     setStatus(next);
@@ -50,10 +61,10 @@ export function WorkspaceActions({ onReset, shareUrl, tool, result }: {
       <Link2 size={13}/><span>Share</span>
     </button>
     <button className="text-button" type="button" onClick={save} disabled={!result || !currentUrl}
-      aria-label={savedRecord ? 'Update saved calculation' : 'Save calculation'}
-      title={savedRecord ? 'Update the saved calculation' : 'Save the current inputs and result'}>
-      {status === 'saved' ? <Check size={13}/> : savedRecord ? <Bookmark size={13}/> : <BookmarkPlus size={13}/>}
-      <span>{status === 'saved' ? 'Saved' : savedRecord ? 'Update' : 'Save'}</span>
+      aria-label={bookmarked ? 'Update bookmarked calculation' : 'Bookmark calculation'}
+      title={bookmarked ? 'Update this saved snapshot' : 'Keep this exact calculation as a bookmark'}>
+      {status === 'saved' ? <Check size={13}/> : bookmarked ? <Bookmark size={13}/> : <BookmarkPlus size={13}/>}
+      <span>{status === 'saved' ? 'Bookmarked' : bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
     </button>
     {savedRecord && openLibrary ? <button className="text-button workspace-library-open" type="button"
       onClick={() => openLibrary(savedRecord.id)} aria-label="Open this saved calculation" title="Open this saved calculation">
@@ -62,7 +73,7 @@ export function WorkspaceActions({ onReset, shareUrl, tool, result }: {
     <span className="sr-only" role="status" aria-live="polite">
       {status === 'failed' ?
         'The action failed. Check browser permissions and device storage.' :
-        status === 'saved' ? 'Calculation saved in your library' : ''}
+        status === 'saved' ? 'Calculation bookmarked in your library' : ''}
     </span>
     {shareOpen && currentUrl && <ShareDialog url={shareUrl()} title={tool} result={result}
       onClose={() => setShareOpen(false)}/>}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseTrackerReadings, MAX_TRACKER_READINGS } from '../src/lib/workspacePayload';
 import {
   canCreateTrackerSession, migrateLegacyTracker, newTrackerSession, parseTrackerSession, TRACKER_DEFAULTS,
+  FRESH_TRACKER_FIELDS,
 } from '../src/lib/trackerSessions';
 
 describe('IndexedDB tracker schema and migration', () => {
@@ -13,9 +14,28 @@ describe('IndexedDB tracker schema and migration', () => {
     expect(a.status).toBe('draft');
     expect(a.startedAt).toBeNull();
     expect(a.completedAt).toBeNull();
-    expect(a.fields).toEqual(TRACKER_DEFAULTS);
+    expect(a.fields).toEqual(FRESH_TRACKER_FIELDS);
+    expect(a.fields.trackerMode).toBe('baseline');
+    expect(a.fields.thca).toBe('');
+    expect(a.fields.startWeight).toBe('');
+    expect(a.fields.tare).toBe('');
     expect(a.readings).toEqual([]);
     expect(parseTrackerSession(a)).toEqual(a);
+  });
+  it('upgrades older stored records without reinterpreting manual setups as a quick baseline', () => {
+    const old=base();
+    const oldFields={...TRACKER_DEFAULTS};
+    delete (oldFields as Partial<typeof oldFields>).startWeight;
+    const restored=parseTrackerSession({...old,fields:oldFields});
+    expect(restored?.fields.trackerMode).toBe('manual');
+    expect(restored?.fields.thca).toBe('28');
+    expect(restored?.fields.startWeight).toBe('');
+    expect(restored?.fields.tare).toBe('5');
+  });
+  it('round-trips incomplete quick-start values while editing', () => {
+    const session={...base(),fields:{...FRESH_TRACKER_FIELDS,thca:'1e',startWeight:''}};
+    expect(parseTrackerSession(session)).toEqual(session);
+    expect(parseTrackerSession({...session,fields:{...session.fields,trackerMode:'unsupported'}})).toBeNull();
   });
   it('refuses tampered or inconsistent records instead of calculating with them', () => {
     const valid=base();

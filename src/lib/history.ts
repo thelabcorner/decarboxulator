@@ -12,6 +12,8 @@ export interface SavedCalculation {
   note: string;
   favorite: boolean;
   tags: string[];
+  /** One replaceable recovery snapshot per tool; bookmarks never auto-update. */
+  automatic?: boolean;
 }
 export type CalculationPatch = Partial<Pick<SavedCalculation, 'name' | 'note' | 'favorite' | 'tags'>>;
 export type CalculationSort = 'recent' | 'oldest' | 'name' | 'tool';
@@ -72,6 +74,7 @@ export function sanitizeSavedCalculation(value: unknown, origin = originForValid
     note: boundedText(value.note, 1500),
     favorite: value.favorite === true,
     tags: cleanTags(value.tags),
+    ...(value.automatic === true && value.favorite !== true ? {automatic: true} : {}),
   };
 }
 function uniqueSorted(values: readonly SavedCalculation[]) {
@@ -174,14 +177,34 @@ export function saveCalculation(tool: string, result: string, sharedUrl: string)
   const now = Date.now();
   if (existing) {
     return persist(snapshot.map(item => item.id === existing.id
-      ? {...item, result: output, updatedAt: now} : item));
+      ? {...item, result: output, automatic: false, updatedAt: now} : item));
   }
   const record: SavedCalculation = {
     id: newID(), tool: name, result: output, url,
     name, note: '', tags: [], favorite: false,
-    savedAt: now, updatedAt: now,
+    savedAt: now, updatedAt: now, automatic: false,
   };
   return persist([record, ...snapshot]);
+}
+/** Autosave one replaceable working state per tool. Bookmarks are never overwritten. */
+export function autoSaveCalculation(tool: string, result: string, sharedUrl: string): boolean {
+  if (typeof window === 'undefined') return false;
+  load();
+  const url = sanitizeCalculationUrl(sharedUrl, window.location.origin);
+  const name = boundedText(tool, 90);
+  const output = boundedText(result, 240);
+  if (!url || !name || !output) return false;
+  if (snapshot.some(item => item.tool === name && item.url === url && !item.automatic)) return true;
+  const existing = snapshot.find(item => item.tool === name && item.automatic);
+  if (existing && existing.url === url && existing.result === output) return true;
+  const now = Date.now();
+  if (existing) return persist(snapshot.map(item => item.id === existing.id
+    ? {...item, url, result: output, updatedAt: now} : item));
+  return persist([{
+    id: newID(), tool: name, result: output, url,
+    name, note: '', tags: [], favorite: false,
+    savedAt: now, updatedAt: now, automatic: true,
+  }, ...snapshot]);
 }
 export function isCalculationSaved(tool: string, sharedUrl: string, entries: readonly SavedCalculation[]) {
   const origin = originForValidation();
@@ -192,15 +215,19 @@ export function updateCalculation(id: string, patch: CalculationPatch): boolean 
   load();
   const found = snapshot.find(item => item.id === id);
   if (!found) return false;
-  const changes: CalculationPatch = {};
+  const changes: CalculationPatch & {automatic?: boolean} = {};
   if (patch.name !== undefined) {
     const name = boundedText(patch.name, 100);
     if (!name) return false;
     changes.name = name;
   }
   if (patch.note !== undefined) changes.note = boundedText(patch.note, 1500);
-  if (patch.favorite !== undefined) changes.favorite = patch.favorite === true;
+  if (patch.favorite !== undefined) {
+    changes.favorite = patch.favorite === true;
+    if (changes.favorite) changes.automatic = false;
+  }
   if (patch.tags !== undefined) changes.tags = cleanTags(patch.tags);
+  if (patch.name !== undefined || patch.note !== undefined || patch.tags !== undefined) changes.automatic = false;
   return persist(snapshot.map(item => item.id === id ? {...item, ...changes, updatedAt: Date.now()} : item));
 }
 export function removeCalculation(id: string): boolean {
@@ -245,7 +272,9 @@ export function filterCalculations(
     if (sort === 'name') return a.name.localeCompare(b.name);
     if (sort === 'tool') return a.tool.localeCompare(b.tool) || b.updatedAt - a.updatedAt;
     if (sort === 'oldest') return a.updatedAt - b.updatedAt;
-    return Number(b.favorite) - Number(a.favorite) || b.updatedAt - a.updatedAt;
+    // Legacy starred records remain intact, but stars no longer affect the
+    // unified bookmark/recent-work order.
+    return b.updatedAt - a.updatedAt;
   });
   return result;
 }

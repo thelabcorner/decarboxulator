@@ -57,7 +57,7 @@ export function validWorkspaceValue(key: string, proposed: unknown, initial: str
   if (key === 'direction') return proposed === 'decarb' || proposed === 'reverse';
   if (key === 'tempUnit') return proposed === 'C' || proposed === 'F';
   if (key === 'tracking' || key === 'autoBalance') return proposed === 'yes' || proposed === 'no';
-  if (key === 'trackerMode') return proposed === 'manual' || proposed === 'percentage';
+  if (key === 'trackerMode') return proposed === 'manual' || proposed === 'percentage' || proposed === 'baseline';
   if (key === 'batchMode') return proposed === 'target' || proposed === 'available';
   if (key === 'acidTreatment') return proposed === 'convert' || proposed === 'retain';
   if (key === 'temp') return proposed.length <= 40 &&

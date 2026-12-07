@@ -5,6 +5,17 @@ export type TrackerPoint = TrackerReading & { snapshot: TrackerSnapshot };
 export type TrackerInputMode = 'manual' | 'percentage';
 export type TrackerGraph = 'completion' | 'composition' | 'loss' | 'rate';
 
+/** Minimal gravimetric baseline: apparent CO2 progress requires only the
+ * initial complete scale reading and known THCa mass. Any vessel weight and
+ * non-THCa material are included in the non-reacting remainder; they are
+ * deliberately not interpreted as a chemical composition measurement.
+ */
+export function trackerConfigFromScale(startingScaleG: number, thcaG: number): TrackerConfig | null {
+  if (![startingScaleG,thcaG].every(Number.isFinite) ||
+      !(startingScaleG > 0) || !(thcaG > 0) || thcaG > startingScaleG) return null;
+  return {tareG:0,thcaG,otherG:startingScaleG-thcaG};
+}
+
 export function trackerConfigFromPercent(tareG: number, totalContentG: number, thcaPct: number, otherPct: number): TrackerConfig | null {
   if (![tareG,totalContentG,thcaPct,otherPct].every(Number.isFinite) ||
       tareG < 0 || !(totalContentG > 0) || thcaPct <= 0 || thcaPct > 100 ||
@@ -76,7 +87,8 @@ export function trackerCSV(points: TrackerPoint[]): string {
 }
 
 /** Preserve every measured balance value, including out-of-model observations. */
-export function trackerRawCSV(readings:TrackerReading[],cfg:TrackerConfig|null):string {
+export function trackerRawCSV(readings:TrackerReading[],cfg:TrackerConfig|null,
+  includeCompositionPercent=true):string {
   const setup=cfg?trackerSetup(cfg):null;
   const quote=(value:string)=>{
     const safe=/^[=+@-]/.test(value.trimStart())?"'"+value:value;
@@ -88,7 +100,8 @@ export function trackerRawCSV(readings:TrackerReading[],cfg:TrackerConfig|null):
     return [i+1,new Date(r.timestamp).toISOString(),r.weightG,
       setup?Number((setup.initialTotalG-r.weightG).toPrecision(12)):'',
       snapshot?.completion??'',snapshot?.remainingThcaG??'',snapshot?.convertedThcG??'',
-      snapshot?.thcaPct??'',snapshot?.thcPct??'',r.temperatureC??'',
+       includeCompositionPercent?(snapshot?.thcaPct??''):'',
+       includeCompositionPercent?(snapshot?.thcPct??''):'',r.temperatureC??'',
       quote(r.note??''),snapshot?'within_CO2_model':cfg?'outside_CO2_model':'baseline_unavailable',
     ].join(',');
   })].join('\r\n')+'\r\n';

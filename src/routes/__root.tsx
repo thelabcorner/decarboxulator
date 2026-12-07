@@ -4,6 +4,7 @@ import { StudioLayout } from '../components/StudioLayout';
 import { GoogleAnalytics } from '../components/GoogleAnalytics';
 import '../index.css';
 import '../components/workbench.css';
+import '../components/StudioWorkspace.css';
 
 export const Route = createRootRoute({
   head: () => ({

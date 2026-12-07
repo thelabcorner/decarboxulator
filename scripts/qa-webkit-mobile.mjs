@@ -45,10 +45,9 @@ try {
       assert(!initial.install,width+': install guide requires click');
       if (mobile) {
         const bodyHeight=await page.locator('.content-main').evaluate(el=>el.getBoundingClientRect().height);
-        await page.getByRole('tab',{name:'Setup'}).click();
-        // The setup supports manual-mass and assay-percentage modes.
-        // Choose the former deliberately before testing focus geometry.
-        await page.getByRole('button',{name:'Masses',exact:true}).click();
+        // The quick dashboard requires real measured values, no hard-coded baseline.
+        await page.locator('#tracker-thca').fill('28');
+        await page.locator('#tracker-start-weight').fill('33');
         await page.locator('#tracker-thca').focus();
         const focusedHeight=await page.locator('.content-main').evaluate(el=>el.getBoundingClientRect().height);
         await page.locator('#tracker-thca').evaluate(el=>el.blur());
@@ -59,11 +58,11 @@ try {
         assert(blurred.footer==='none' && Math.abs(bodyHeight-focusedHeight)<2 &&
           Math.abs(bodyHeight-blurred.bodyHeight)<2,width+': focus never shifts mobile footer geometry',
           {bodyHeight,focusedHeight,blurred});
-        await page.getByRole('button',{name:'Start recording'}).click();
+        await page.getByRole('button',{name:'Start tracking'}).click();
         await page.locator('#tracker-measurement').fill('32');
         await page.locator('.content-main > .scroll-view__viewport').evaluate(el=>{el.scrollTop+=180;});
-        await page.getByRole('button',{name:'Record',exact:true}).click();
-        await page.getByRole('tab',{name:/Log/}).click();
+        await page.getByRole('button',{name:'Save weight'}).click();
+        await page.getByRole('tab',{name:/Readings/}).click();
         assert(await page.locator('.tracker-table-wrap > .scroll-view__viewport').count()===1,
           width+': real WebKit tap records measurement and reveals ScrollView');
       }

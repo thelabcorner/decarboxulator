@@ -100,13 +100,15 @@ try {
   // ScrollView instead of a second, browser-native scrollbar.
   const tracker = await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true});
   await tracker.goto(base + '/tools/decarb-tracker',{waitUntil:'networkidle'});
-  await tracker.getByRole('button',{name:'Start recording'}).click();
+  await tracker.locator('#tracker-thca').fill('28');
+  await tracker.locator('#tracker-start-weight').fill('33');
+  await tracker.getByRole('button',{name:'Start tracking'}).click();
   await tracker.locator('#tracker-measurement').fill('32');
   // Mimic a user's upward swipe: mobile input focus can scroll the field to
   // the bottom edge, leaving the adjacent action beneath the visible fold.
   await tracker.locator('.content-main > .scroll-view__viewport').evaluate(v=>{v.scrollTop+=180;});
-  await tracker.getByRole('button',{name:'Record',exact:true}).click();
-  await tracker.getByRole('tab',{name:/Log/}).click();
+  await tracker.getByRole('button',{name:'Save weight'}).click();
+  await tracker.getByRole('tab',{name:/Readings/}).click();
   check(await tracker.locator('.tracker-table-wrap tbody tr').count()===1,
     'tracker: Record is pointer-clickable after scrolling in the workspace');
   const log = '.tracker-table-wrap > .scroll-view__viewport';

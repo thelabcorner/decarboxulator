@@ -24,17 +24,20 @@ try {
   await source.goto(base+'/tools/decarb-tracker/',{waitUntil:'networkidle'});
   await waitSaved(source);
   await source.getByRole('button',{name:'New run'}).click();
-  const setupTab=source.getByRole('tab',{name:'Setup'});
-  await source.waitForFunction(() => document.querySelector('#tracker-tab-setup')?.getAttribute('aria-selected')==='true',null,{timeout:5000});
-  verify(await setupTab.getAttribute('aria-selected')==='true',
-    'creating a run selects the baseline Setup tab');
-  await source.getByRole('textbox',{name:'Run name / batch identifier'}).fill('Imported QC reference run',{timeout:6000});
-  await source.getByRole('button',{name:'Start recording'}).click();
+  const dashboardTab=source.getByRole('tab',{name:'Dashboard'});
+  verify(await dashboardTab.getAttribute('aria-selected')==='true',
+    'creating a run opens its dashboard');
+  await source.locator('#tracker-thca').fill('28');
+  await source.locator('#tracker-start-weight').fill('33');
+  await source.locator('.tracker-dashboard-session-details > summary').click();
+  await source.getByRole('textbox',{name:'Session name'}).fill('Imported QC reference run',{timeout:6000});
+  await source.getByRole('button',{name:'Start tracking'}).click();
   await source.locator('#tracker-measurement').fill('32');
+  await source.locator('.tracker-dashboard-optional:not(.tracker-dashboard-session-details) > summary').click();
   await source.locator('#tracker-observed-temp').fill('78.5');
-  await source.getByRole('textbox',{name:'Reading note (optional)'}).fill('Stabilized balance reading');
-  await source.getByRole('button',{name:'Record',exact:true}).click();
-  await source.getByRole('button',{name:'Mark run complete'}).click();
+  await source.getByRole('textbox',{name:'Note',exact:true}).fill('Stabilized balance reading');
+  await source.getByRole('button',{name:'Save weight'}).click();
+  await source.getByRole('button',{name:'End session'}).click();
   await waitSaved(source);
   await sessionButton(source).click();
   const library=source.getByRole('dialog',{name:'Tracker sessions'});
@@ -100,18 +103,18 @@ try {
     (await restored.innerText()).includes('1 readings'),
     'completed status and reading count survive import and reload');
   await restored.getByRole('button',{name:'Review'}).click();
-  verify(await target.getByRole('tab',{name:'Monitor'}).getAttribute('aria-selected')==='true',
-    'reviewing a restored run opens Monitor rather than inheriting the previous tab');
-  await target.getByRole('tab',{name:/Log/}).click();
+  verify(await target.getByRole('tab',{name:'Dashboard'}).getAttribute('aria-selected')==='true',
+    'reviewing a restored run opens Dashboard rather than inheriting the previous tab');
+  await target.getByRole('tab',{name:/Readings/}).click();
   verify((await target.locator('.tracker-note-cell').innerText())==='Stabilized balance reading' &&
     (await target.locator('.tracker-table-wrap tbody tr').innerText()).includes('78.5'),
     'restored measurement note and observed temperature render correctly in the Log');
   await sessionButton(target).click();
   const runToClone=target.locator('.tracker-session-row').filter({hasText:'Imported QC reference run'});
   await runToClone.getByRole('button',{name:'Copy setup'}).click();
-  verify(await target.getByRole('tab',{name:'Setup'}).getAttribute('aria-selected')==='true' &&
+  verify(await target.getByRole('tab',{name:'Dashboard'}).getAttribute('aria-selected')==='true' &&
     (await target.locator('.tracker-run-identity').innerText()).includes('0 readings'),
-    'copying a run opens Setup with an empty measurement log');
+    'copying a run opens Dashboard with an empty measurement log');
   verify(errors.length===0&&targetErrors.length===0,'no uncaught errors in export/import browsers',{errors,targetErrors});
   await targetContext.close();
 } finally {

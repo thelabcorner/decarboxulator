@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as LearnDecarbProgressByWeightRouteImport } from './routes/learn/decarb-progress-by-weight'
 import { Route as LearnDecarbVesselPressureRouteImport } from './routes/learn/decarb-vessel-pressure'
 import { Route as LearnDecarboxylationMathRouteImport } from './routes/learn/decarboxylation-math'
 import { Route as LearnThcaMassLossRouteImport } from './routes/learn/thca-mass-loss'
@@ -34,6 +35,12 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnDecarbProgressByWeightRoute =
+  LearnDecarbProgressByWeightRouteImport.update({
+    id: '/learn/decarb-progress-by-weight',
+    path: '/learn/decarb-progress-by-weight',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LearnDecarbVesselPressureRoute =
   LearnDecarbVesselPressureRouteImport.update({
     id: '/learn/decarb-vessel-pressure',
@@ -101,6 +108,7 @@ const ToolsThcaToThcRoute = ToolsThcaToThcRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
+  '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
@@ -117,6 +125,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
+  '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
+  '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/faq'
+    | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
     | '/learn/thca-mass-loss'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/faq'
+    | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
     | '/learn/thca-mass-loss'
@@ -184,6 +196,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/faq'
+    | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
     | '/learn/thca-mass-loss'
@@ -201,6 +214,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FaqRoute: typeof FaqRoute
+  LearnDecarbProgressByWeightRoute: typeof LearnDecarbProgressByWeightRoute
   LearnDecarbVesselPressureRoute: typeof LearnDecarbVesselPressureRoute
   LearnDecarboxylationMathRoute: typeof LearnDecarboxylationMathRoute
   LearnThcaMassLossRoute: typeof LearnThcaMassLossRoute
@@ -229,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/decarb-progress-by-weight': {
+      id: '/learn/decarb-progress-by-weight'
+      path: '/learn/decarb-progress-by-weight'
+      fullPath: '/learn/decarb-progress-by-weight'
+      preLoaderRoute: typeof LearnDecarbProgressByWeightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/decarb-vessel-pressure': {
@@ -321,6 +342,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FaqRoute: FaqRoute,
+  LearnDecarbProgressByWeightRoute: LearnDecarbProgressByWeightRoute,
   LearnDecarbVesselPressureRoute: LearnDecarbVesselPressureRoute,
   LearnDecarboxylationMathRoute: LearnDecarboxylationMathRoute,
   LearnThcaMassLossRoute: LearnThcaMassLossRoute,

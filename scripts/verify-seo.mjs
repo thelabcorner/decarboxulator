@@ -10,7 +10,7 @@ const required = [
   'tools/edible-dosage/', 'tools/max-pressure/', 'tools/decarb-tracker/',
   'tools/cartridge-formulation/', 'learn/decarboxylation-math/',
   'learn/thca-mass-loss/', 'learn/total-thc-formula/',
-  'learn/decarb-vessel-pressure/', 'faq/',
+  'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/', 'faq/',
 ];
 function assert(condition, message) { if (!condition) throw new Error(message); }
 function collect(directory, items = []) {
@@ -150,8 +150,13 @@ for(const file of files) {
   }
   if(route) assert(graph.some(entry=>entry['@type']==='BreadcrumbList'),`${route}: missing breadcrumb schema`);
   if(route.startsWith('tools/')) {
-    const appWorkbench=route==='tools/decarb-tracker/' && /class="[^"]*tracker-workbench/.test(html)
-      && html.includes('tracker-panel-live') && html.includes('Apparent conversion');
+    const appWorkbench=route==='tools/decarb-tracker/' &&
+      /class="[^"]*tracker-workbench/.test(html) &&
+      html.includes('id="tracker-panel-dashboard"') &&
+      html.includes('id="tracker-thca"') &&
+      html.includes('id="tracker-start-weight"') &&
+      html.includes('aria-label="Weight-loss model"') &&
+      html.includes('Start tracking') && html.includes('Apparent progress');
     const calculatorWorkbench=/class="[^"]*calculator-studio/.test(html)
       && html.includes('calculator-app-tabs') && html.includes('Live model output');
     const pressureWorkbench=route==='tools/max-pressure/' &&

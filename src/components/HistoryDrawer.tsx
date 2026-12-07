@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, Clock3, Download,
-  FileDown, FileUp, FolderOpen, Heart, Pencil, RotateCcw, Search, Star,
+  FileDown, FileUp, FolderOpen, Heart, Pencil, RotateCcw, Search,
   Tag, Trash2, X,
 } from 'lucide-react';
 import {
@@ -32,9 +32,9 @@ function downloadLibrary() {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function LibraryRow({ record, active, onInspect, onFavorite }: {
+function LibraryRow({ record, active, onInspect }: {
   record: SavedCalculation; active: boolean;
-  onInspect: () => void; onFavorite: () => void;
+  onInspect: () => void;
 }) {
   return <div className="saved-library-row" data-selected={active}>
     <button type="button" className="saved-library-row-main" onClick={onInspect}
@@ -47,19 +47,13 @@ function LibraryRow({ record, active, onInspect, onFavorite }: {
       </span>
       <ChevronRight size={15} className="saved-library-row-chevron" aria-hidden="true"/>
     </button>
-    <button type="button" className="saved-library-favorite"
-      aria-label={record.favorite ? 'Remove from favorites' : 'Add to favorites'}
-      aria-pressed={record.favorite} title={record.favorite ? 'Unfavorite' : 'Favorite'}
-      onClick={onFavorite}>
-      <Star size={15} fill={record.favorite ? 'currentColor' : 'none'} strokeWidth={1.7}/>
-    </button>
   </div>;
 }
 
 function Inspector({ record, onClose, onRemove, onUpdate, message }: {
   record: SavedCalculation; onClose: () => void;
   onRemove: (record: SavedCalculation) => void;
-  onUpdate: (record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[];favorite?:boolean}) => void;
+  onUpdate: (record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) => void;
   message: (text: string) => void;
 }) {
   const [name, setName] = useState(record.name);
@@ -77,12 +71,6 @@ function Inspector({ record, onClose, onRemove, onUpdate, message }: {
     <div className="saved-library-inspector-toolbar">
       <button className="saved-library-back" type="button" onClick={onClose}><ArrowLeft size={15}/> Library</button>
       <span>Calculation details</span>
-      <button className="saved-library-icon-button" type="button"
-        aria-label={record.favorite ? 'Remove favorite' : 'Favorite calculation'}
-        aria-pressed={record.favorite}
-        onClick={() => onUpdate(record, {favorite: !record.favorite})}>
-        <Star size={16} fill={record.favorite ? 'currentColor' : 'none'}/>
-      </button>
     </div>
     <ScrollView className="saved-library-inspector-scroll" viewportLabel="Saved calculation details">
       <div className="saved-library-record-heading">
@@ -145,7 +133,6 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
   const importRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [tool, setTool] = useState('all');
-  const [favorites, setFavorites] = useState(false);
   const [sort, setSort] = useState<CalculationSort>('recent');
   const [selectedId, setSelectedId] = useState<string | null>(requestedId ?? null);
   const [showDetail, setShowDetail] = useState(Boolean(requestedId));
@@ -155,11 +142,11 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
 
 
   const toolNames = useMemo(() => [...new Set(entries.map(entry => entry.tool))].sort(), [entries]);
-  const visible = useMemo(() => filterCalculations(entries, {query, tool, favorites, sort}),
-    [entries, query, tool, favorites, sort]);
+  const visible = useMemo(() => filterCalculations(entries, {query, tool, sort}),
+    [entries, query, tool, sort]);
   const selected = entries.find(entry => entry.id === selectedId) ?? null;
 
-  function update(record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[];favorite?:boolean}) {
+  function update(record: SavedCalculation, patch: {name?:string;note?:string;tags?:string[]}) {
     setNotice(updateCalculation(record.id, patch) ? 'Changes saved.' : 'Could not save changes on this device.');
   }
   function remove(record: SavedCalculation) {
@@ -243,21 +230,17 @@ export function HistoryDrawer({ open, onClose, requestedId }: {
               <CompactSelect ariaLabel="Sort calculations" value={sort} onChange={setSort}
                 options={[{value:'recent',label:'Recent'},{value:'oldest',label:'Oldest'},
                   {value:'name',label:'Name'},{value:'tool',label:'Tool'}]}/>
-              <button type="button" aria-label="Show favorites only" aria-pressed={favorites}
-                className="saved-library-filter-star" data-selected={favorites}
-                onClick={()=>setFavorites(value=>!value)}><Star size={15} fill={favorites ? 'currentColor' : 'none'}/></button>
             </div>
           </div>
           <div className="saved-library-results-label">{visible.length} {visible.length === 1 ? 'calculation' : 'calculations'}</div>
           <ScrollView className="saved-library-list" viewportLabel="Saved calculations list">
             {visible.length ? visible.map(record=><LibraryRow key={record.id} record={record} active={selectedId === record.id}
-              onInspect={() => {setSelectedId(record.id);setShowDetail(true);}}
-              onFavorite={() => update(record, {favorite: !record.favorite})}/>) :
+               onInspect={() => {setSelectedId(record.id);setShowDetail(true);}}/>) :
               <div className="saved-library-empty">
                 <Bookmark size={24} strokeWidth={1.2}/>
                 <strong>{entries.length ? 'No matching calculations' : 'Your library is empty'}</strong>
                 <p>{entries.length ? 'Adjust your filters or search.' : 'Save any calculator result to keep its inputs and revisit it here.'}</p>
-                {entries.length ? <button type="button" onClick={()=>{setQuery('');setTool('all');setFavorites(false);}}>Reset filters</button> : null}
+                 {entries.length ? <button type="button" onClick={()=>{setQuery('');setTool('all');}}>Reset filters</button> : null}
               </div>}
           </ScrollView>
         </section>

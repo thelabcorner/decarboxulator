@@ -28,7 +28,7 @@ try{
           const s=req.result[0];if(!s){tx.abort();return;}
           s.createdAt=first;s.startedAt=first;s.updatedAt=Date.now();
           s.status='paused';s.completedAt=null;s.title='Historical November 2025 kinetic QA';
-          s.fields={...s.fields,tare:'101.06',thca:'18.92',other:'4.9',scaleResolution:'.005'};
+          s.fields={...s.fields,trackerMode:'manual',tare:'101.06',thca:'18.92',other:'4.9',scaleResolution:'.005'};
           s.readings=mass.map((content,i)=>({timestamp:first+Math.round(mins[i]*60000),
             weightG:101.06+content}));
           store.put(s);tx.objectStore('meta').put({key:'activeId',value:s.id});
@@ -38,21 +38,19 @@ try{
       db.close();
     },{mass,mins,first});
     await page.reload({waitUntil:'networkidle'});
-    const plot=page.locator('.kinetic-chart-compact');
+    const completionText=await page.locator('.tracker-dashboard-figure-value output').innerText();
+    verify(Number.parseFloat(completionText)>97&&Number.parseFloat(completionText)<98,
+      width+' historical mass reconciles',completionText);
+    await page.getByRole('tab',{name:'Analysis'}).click();
+    const plot=page.locator('.tracker-analysis-view .kinetic-chart-svg');
     await plot.waitFor({state:'visible'});
     verify(await plot.locator('.kinetic-measured-dot').count()===13,width+' raw measurements rendered');
     verify(await plot.locator('.kinetic-fitted-path').count()===1,width+' empirical fit shown');
     const w=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,
-      chart:document.querySelector('.kinetic-chart-compact')?.getBoundingClientRect().width}));
+      chart:document.querySelector('.tracker-analysis-view .kinetic-chart-svg')?.getBoundingClientRect().width}));
     verify(w.scroll<=width+1,width+' no horizontal overflow',w);
-    const completionText=await page.locator('.tracker-hero-number').innerText();
-    verify(Number.parseFloat(completionText)>97&&Number.parseFloat(completionText)<98,
-      width+' historical mass reconciles',completionText);
-    verify(await page.locator('.kinetic-monitor-outlook').isVisible(),width+' kinetic glance row shown');
-    if(width===390)await page.screenshot({path:'artifacts/tracker-kinetics-monitor-mobile.png',fullPage:true});
-    await page.getByRole('tab',{name:'Analysis'}).click();
-    verify(await page.locator('.kinetic-fit-stats').isVisible(),width+' detailed statistics shown');
-    verify(await page.locator('.tracker-analysis-view .kinetic-chart-svg').isVisible(),width+' full analysis plot');
+    verify(await page.locator('.kinetic-fit-stats').isVisible(),width+' detailed fit statistics shown');
+    if(width===390)await page.screenshot({path:'artifacts/tracker-kinetics-analysis-mobile.png',fullPage:true});
     await page.locator('.tracker-analysis-view .kinetic-chart-svg').focus();
     await page.keyboard.press('End');
     verify((await page.locator('.tracker-analysis-view .kinetic-chart-footer').innerText()).includes('Reading 13'),
@@ -70,20 +68,22 @@ try{
   const page=await context.newPage();
   await page.goto(base+'/tools/decarb-tracker/',{waitUntil:'networkidle'});
   await page.locator('.tracker-save-label[data-state="saved"]').waitFor();
-  await page.getByRole('button',{name:'Start recording'}).click();
+  await page.locator('#tracker-thca').fill('28');
+  await page.locator('#tracker-start-weight').fill('33');
+  await page.getByRole('button',{name:'Start tracking'}).click();
   await page.locator('#tracker-measurement').fill('33.100');
-  verify(await page.getByRole('button',{name:'Record',exact:true}).isEnabled(),
+  verify(await page.getByRole('button',{name:'Save weight'}).isEnabled(),
     'out-of-model gross mass remains recordable');
-  await page.getByRole('button',{name:'Record',exact:true}).click();
+  await page.getByRole('button',{name:'Save weight'}).click();
   await page.locator('.tracker-save-label[data-state="saved"]').waitFor();
-  await page.getByRole('tab',{name:/Log/}).click();
+  await page.getByRole('tab',{name:/Readings/}).click();
   verify(await page.locator('.readings-table tr[data-flagged="true"]').count()===1,
     'out-of-model raw observation flagged in audit table');
   verify(Number.parseFloat(await page.locator('.readings-table tbody tr td').nth(2).innerText())===33.1,
     'true observed mass retained without invented conversion');
   await page.reload({waitUntil:'networkidle'});
   await page.locator('.tracker-save-label[data-state="saved"]').waitFor();
-  await page.getByRole('tab',{name:/Log/}).click();
+  await page.getByRole('tab',{name:/Readings/}).click();
   verify(await page.locator('.readings-table tr[data-flagged="true"]').count()===1,
     'flagged observation persists through IndexedDB reload');
   await page.getByRole('tab',{name:'Analysis'}).click();

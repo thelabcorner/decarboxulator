@@ -57,12 +57,18 @@ try {
         assert.equal(state.overviewBadge, false);
         assert.equal(state.referenceBadge, false);
         assert(state.totalWidth <= width + 1, `Horizontal viewport overflow at ${width}/${theme}`);
+        // The redesigned studio opens navigation as an overlay up to 1120px.
+        // Open it before querying an accessible link hidden in the collapsed rail.
+        if (width <= 1120) await page.getByRole('button', {name:'Browse calculators'}).click();
         // The badge is visual metadata, not part of the link's accessible name.
+        // Visibility updates after React commits the overlay state; querying
+        // synchronously races the first frame of its CSS visibility transition.
+        await page.locator('#studio-navigation').getByRole('link',{name:'Batch yield',exact:true})
+          .waitFor({state:'visible',timeout:3000});
         assert.equal(await page.locator('#studio-navigation').getByRole('link', {name:'Batch yield', exact:true}).count(), 1);
         if (width === 375 && theme === 'dark') {
           await page.screenshot({path:'artifacts/qa-version-badges-mobile.png'});
         }
-        if (width <= 760) await page.getByRole('button', {name:'Browse calculators'}).click();
         assert.equal(await page.locator('.workbench-tool-directory .calculator-version-badge').count(), 8);
         await page.locator('.rail-bottom [aria-label="Search calculators"]').click();
         await page.getByRole('dialog', {name:'Find a calculator'}).waitFor({state:'visible'});

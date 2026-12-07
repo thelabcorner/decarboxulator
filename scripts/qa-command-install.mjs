@@ -1,5 +1,4 @@
 import { chromium } from '@playwright/test';
-import { getOgPages } from './og-registry.mjs';
 
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:42061';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -44,12 +43,19 @@ try {
         stage: { left: b.left, right: b.right },
         body: { top: c.bottom, bottom: d.bottom },
         scrolling: v && getComputedStyle(v).overflowY === 'auto',
-        childCount: document.querySelectorAll('.tool-search-result').length };
+        childCount: document.querySelectorAll('.tool-search-result').length,
+        resultRoutes: [...document.querySelectorAll('.tool-search-result')].map(link=>new URL(link.href).pathname) };
     });
     assert(check.overlay.left >= check.stage.left - 1 && check.overlay.right <= check.stage.right + 1 &&
       check.overlay.top >= check.body.top - 1 && check.overlay.bottom <= check.body.bottom + 1,
       `${viewport.width}: search contained strictly in workspace body`, check);
-    assert(check.scrolling && check.childCount === getOgPages().length, `${viewport.width}: search results scroll independently`, check);
+    // Search indexes navigation tools, not every OG/prerender route. Article
+    // additions must not break search QA through an unrelated page-count test.
+    assert(check.scrolling && check.childCount >= 8 &&
+      check.resultRoutes.length === new Set(check.resultRoutes).size &&
+      check.resultRoutes.includes('/tools/decarb-tracker') &&
+      check.resultRoutes.includes('/'),
+      `${viewport.width}: search results scroll independently with unique tool routes`, check);
     await search.getByRole('searchbox').fill('pressure');
     assert(await search.locator('.tool-search-result').count() === 1,
       `${viewport.width}: result filtering`);

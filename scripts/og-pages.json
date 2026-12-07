@@ -182,5 +182,16 @@
     "input": "Mass + T + headspace",
     "output": "Modeled gauge pressure",
     "detail": "NOT A JAR SAFETY RATING"
+  },
+  {
+    "path": "/learn/decarb-progress-by-weight",
+    "section": "RESEARCH / PROGRESS",
+    "title": ["THCa decarb", "progress by weight"],
+    "description": "Follow apparent progress by comparing observed weight loss with the maximum CO2 released by a known THCa mass.",
+    "value": "50%",
+    "valueLabel": "HALF THE EXPECTED CO2",
+    "input": "10 g THCa / 0.614 g lost",
+    "output": "Apparent conversion",
+    "detail": "NOT A CHEMICAL ASSAY"
   }
 ]

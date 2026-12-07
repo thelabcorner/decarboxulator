@@ -65,8 +65,11 @@ try {
         tag + ': persistent rail remains outside stage', before);
       assert(before.docWidth <= before.innerWidth + 1 && before.scrollY === 0,
         tag + ': no root horizontal overflow or body scroll', before);
-      assert(/maximum-scale=1/.test(before.viewportMeta) && /user-scalable=no/.test(before.viewportMeta),
-        tag + ': UI scaling is explicitly disabled', before);
+      // Preserve accessibility: users can pinch-zoom. Prevent accidental
+      // Safari focus magnification with input font size, not a global ban.
+      assert(/width=device-width/.test(before.viewportMeta) && /initial-scale=1/.test(before.viewportMeta) &&
+        !/user-scalable=no/.test(before.viewportMeta) && !/maximum-scale=1(?:[,\s]|$)/.test(before.viewportMeta),
+        tag + ': viewport remains accessible and permits user zoom', before);
       assert(before.textFields.every(field => !mobile || field.fontSize >= 16),
         tag + ': numeric and editable fields avoid Safari focus magnification', before.textFields);
 

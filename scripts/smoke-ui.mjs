@@ -153,7 +153,7 @@ for (const viewport of sizes) {
       if (!batchResult.includes('74.56')) { failed++; console.error('FAIL batch calculation', batchResult); }
        else console.log('PASS batch calculation', batchResult.replace(/\n/g, ' '));
 
-       await page.getByRole('button', {name: 'Save calculation'}).click();
+       await page.getByRole('button', {name: 'Bookmark calculation'}).click();
        await page.locator('.workspace-toolbar').getByRole('button', {name: 'Saved calculations'}).click();
        await page.locator('.saved-library-dialog').waitFor({state:'visible'});
        const libraryCount = await page.locator('.saved-library-row').count();

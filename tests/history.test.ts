@@ -49,7 +49,7 @@ describe('saved calculation library', () => {
     expect(filterCalculations(items,{favorites:true}).map(x=>x.id)).toEqual(['a']);
     expect(filterCalculations(items,{tool:'Edible'}).map(x=>x.id)).toEqual(['b']);
     expect(filterCalculations(items,{sort:'name'}).map(x=>x.id)).toEqual(['a','b','c']);
-    expect(filterCalculations(items,{sort:'recent'}).map(x=>x.id)).toEqual(['a','c','b']);
+    expect(filterCalculations(items,{sort:'recent'}).map(x=>x.id)).toEqual(['c','b','a']);
   });
 });
 
@@ -97,5 +97,39 @@ describe('browser persistence and mutation', () => {
     vi.stubGlobal('localStorage', {getItem:()=>null,setItem:()=>{throw new Error('quota');}});
     const h=await import('../src/lib/history');
     expect(h.saveCalculation('Conversion','1 g',origin+'/tools/thca-to-thc?amount=1')).toBe(false);
+  });
+  it('keeps exactly one changing autosave per tool and never mutates a bookmark', async () => {
+    const h=await import('../src/lib/history');
+    const url=(n:number)=>origin+'/tools/thca-to-thc?amount='+n;
+    const entries=()=>JSON.parse(map.get('decarboxulator-v4:saved-calculations')!).entries as SavedCalculation[];
+    expect(h.autoSaveCalculation('Conversion','8 g',url(10))).toBe(true);
+    const first=entries()[0];
+    expect(first.automatic).toBe(true);
+    expect(h.autoSaveCalculation('Conversion','8 g',url(10))).toBe(true);
+    expect(entries()).toHaveLength(1);
+    expect(h.autoSaveCalculation('Conversion','16 g',url(20))).toBe(true);
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({id:first.id,result:'16 g',url:'/tools/thca-to-thc?amount=20'});
+    expect(h.saveCalculation('Conversion','16 g',url(20))).toBe(true);
+    expect(entries()[0].automatic).toBe(false);
+    const bookmarked=entries()[0];
+    expect(h.autoSaveCalculation('Conversion','24 g',url(30))).toBe(true);
+    expect(entries()).toHaveLength(2);
+    expect(entries().find(item=>item.id===bookmarked.id)).toEqual(bookmarked);
+    expect(h.autoSaveCalculation('Conversion','16 g',url(20))).toBe(true);
+    expect(entries()).toHaveLength(2);
+    expect(entries().find(item=>item.id===bookmarked.id)).toEqual(bookmarked);
+  });
+  it('promotes a starred autosave without changing the saved snapshot on subsequent edits', async () => {
+    const h=await import('../src/lib/history');
+    const entries=()=>JSON.parse(map.get('decarboxulator-v4:saved-calculations')!).entries as SavedCalculation[];
+    expect(h.autoSaveCalculation('Batch','15 g',origin+'/tools/batch-yield?amount=25')).toBe(true);
+    const id=entries()[0].id;
+    expect(h.updateCalculation(id,{favorite:true})).toBe(true);
+    expect(entries()[0]).toMatchObject({favorite:true,automatic:false});
+    expect(h.autoSaveCalculation('Batch','18 g',origin+'/tools/batch-yield?amount=30')).toBe(true);
+    expect(entries()).toHaveLength(2);
+    expect(entries().find(item=>item.id===id)).toMatchObject({favorite:true,automatic:false,result:'15 g'});
+    expect(entries().find(item=>item.automatic)).toMatchObject({favorite:false,result:'18 g'});
   });
 });

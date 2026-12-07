@@ -123,6 +123,45 @@ export const ARTICLES = [
       { question: 'Does the pressure estimate include terpene or solvent vapor?', answer: 'No. The modeled contributions are heated trapped air and CO2 released from converted THCa in a fixed headspace.' },
     ],
   },
+  {
+    path: '/learn/decarb-progress-by-weight',
+    title: 'Track THCa Decarb Progress by Weight',
+    description: 'Understand apparent THCa decarboxylation progress from observed CO2 loss. Work through the 10 g example and see why scale readings are not a chemical assay.',
+    dek: 'If you know the starting THCa mass, the expected maximum CO2 loss provides a reference for each subsequent weight reading.',
+    topic: 'Measurement / Gravimetric progress',
+    intro: [
+      'A 10 g sample of pure THCa has a theoretical CO2 loss of about 1.228 g when every THCa molecule has decarboxylated. The useful part is that you can compare a smaller observed mass loss with that same maximum.',
+      'Lose about half of the expected CO2 and the mass-balance model reports about 50% apparent conversion. That is the principle behind the Decarboxulator progress tracker, not a guarantee of actual chemical completion.',
+    ],
+    sections: [
+      { id: 'theoretical-limit', heading: 'Start with the CO2 you could lose', paragraphs: [
+        'One mole of THCa (358.47 g) gives one mole of THC (314.46 g) and releases one mole of CO2 (44.01 g) in the ideal stoichiometric reaction. The maximum CO2 loss is therefore starting THCa mass × (44.01 / 358.47), or approximately 12.277% of starting THCa mass.',
+        'For 10.000 g of pure THCa, expected maximum CO2 loss is about 1.228 g. The material would retain roughly 8.772 g as THC in the ideal model. For a mixture, enter the starting THCa mass, not simply the total flower or extract weight.',
+      ] },
+      { id: 'halfway', heading: 'Half of that mass loss is 50% of the model', paragraphs: [
+        'At 0.614 g of measured mass loss, a 10 g pure-THCa sample has lost roughly half of its expected 1.228 g of CO2. Apparent conversion = 100 × observed mass loss / expected maximum CO2 loss. Using unrounded values, 0.6139 g out of about 1.2277 g is essentially 50%.',
+        'The ratio is relative to the original THCa content. A scale reading of 50% of the possible CO2 loss should not be confused with a laboratory measurement showing 50% of the original THCa converted.',
+      ] },
+      { id: 'recordings', heading: 'Track a real mass difference against a fixed baseline', paragraphs: [
+        'In the progress tracker, record a starting gross weight that includes the vessel tare, the known THCa mass, and any other material. Later readings use that same intact vessel and tare. The tracker subtracts the current gross weight from the starting gross weight, then divides the difference by the THCa-derived CO2 maximum.',
+        'This comparison only works as intended when released CO2 can actually leave the weighed system and the tare stays constant. A sealed vessel retains CO2 inside and may show little or no mass change even when reaction occurs. Removing sample, changing the lid, or weighing a different assembly also breaks the baseline.',
+      ] },
+      { id: 'limitations', heading: 'What a scale cannot distinguish', paragraphs: [
+        'Moisture, terpenes, solvents and other volatile components can leave alongside CO2 and inflate apparent progress. A mass-loss plateau does not prove that no THCa remains, while a measured loss larger than the theoretical CO2 maximum cannot be explained by this simplified THCa-only model.',
+        'The tracker keeps out-of-model readings as observations but does not invent a conversion percentage for them. Chemical analysis is required to establish actual remaining THCa, formed THC or reaction completion. Use the gravimetric curve as a conditional process observation, not as a potency assay.',
+      ] },
+    ],
+    toolLabel: 'Try the 10 g mass-loss progress example',
+    toolPath: '/tools/decarb-tracker',
+    references: [pubchemTHCA, pubchemTHC, pubchemCO2,
+      { label: 'Wang et al.: cannabinoid decarboxylation kinetics', url: 'https://pubmed.ncbi.nlm.nih.gov/28861498/' }],
+    questions: [
+      { question: 'Does 0.614 g lost from 10 g of pure THCa mean 50% complete?', answer: 'It means approximately 50% apparent conversion under the CO2-only mass-loss assumption. The scale cannot prove that the loss was exclusively CO2 or establish the actual chemical conversion.' },
+      { question: 'What if my material is not pure THCa?', answer: 'Use the known or assumed starting THCa mass to calculate the expected CO2 maximum. For a 10 g mixture containing 70% THCa, the theoretical CO2 maximum comes from 7 g THCa, not 10 g total material.' },
+      { question: 'Why is my closed jar not losing weight?', answer: 'A closed system can retain the released CO2. A mass-change model requires the gas to leave the weighed system, with stable vessel tare and no unrelated losses.' },
+      { question: 'Is a stable weight reading proof that decarb has finished?', answer: 'No. A weight plateau is not a cannabinoid-specific measurement. Only suitable chemical analysis can establish remaining THCa and formed THC.' },
+    ],
+  },
 ] as const satisfies readonly ArticleEntry[];
 
 export function articleByPath(path: string): ArticleEntry {

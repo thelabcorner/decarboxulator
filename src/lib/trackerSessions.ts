@@ -5,9 +5,16 @@ export const TRACKER_DEFAULTS = {
   unit: 'g', tare: '5', thca: '28', other: '0', current: '',
   trackerMode: 'manual', totalContent: '30', acidPercent: '85',
   otherPercent: '15', autoBalance: 'yes', scaleResolution: '0.01',
-  measurementTempC: '', measurementNote: '',
+  measurementTempC: '', measurementNote: '', startWeight: '',
 } as const;
 export type TrackerFields = { -readonly [K in keyof typeof TRACKER_DEFAULTS]: string };
+/** Do not create plausible-looking lab values for a run the user has not measured.
+ * Legacy defaults above remain only for reading older saved records.
+ */
+export const FRESH_TRACKER_FIELDS: TrackerFields = {
+  ...TRACKER_DEFAULTS, trackerMode:'baseline', tare:'', thca:'', other:'0',
+  startWeight:'', totalContent:'', acidPercent:'', otherPercent:'100',
+};
 export type TrackerStatus = 'draft' | 'running' | 'paused' | 'completed';
 export interface TrackerSession {
   id: string;
@@ -34,7 +41,7 @@ export function newTrackerSession(now = Date.now()): TrackerSession {
     id: globalThis.crypto?.randomUUID?.() ?? `run-${now}-${Math.random().toString(36).slice(2)}`,
     schemaVersion: 1, title: `Decarb run · ${new Date(now).toLocaleDateString()}`,
     notes: '', status: 'draft', createdAt: now, updatedAt: now,
-    startedAt: null, completedAt: null, fields: {...TRACKER_DEFAULTS}, readings: [],
+    startedAt: null, completedAt: null, fields: {...FRESH_TRACKER_FIELDS}, readings: [],
   };
 }
 
@@ -57,7 +64,7 @@ export function parseTrackerSession(raw: unknown): TrackerSession | null {
   for (const key of Object.keys(fields) as (keyof TrackerFields)[]) {
     const value = r.fields[key];
     // New per-reading optional fields preserve v1 archive compatibility.
-    if (value === undefined && (key==='measurementTempC'||key==='measurementNote')) continue;
+    if (value === undefined && (key==='measurementTempC'||key==='measurementNote'||key==='startWeight')) continue;
     if (typeof value !== 'string') return null;
     if (key==='measurementNote') {
       if (value.length>300) return null;
@@ -96,6 +103,9 @@ export function migrateLegacyTracker(raw: string | null, now = Date.now()): Trac
     input = parsed as Record<string, unknown>;
   } catch { return null; }
   const s = newTrackerSession(now);
+  // Old V4 localStorage had no quick-baseline mode; interpret its fields
+  // using the original manual/percentage model, never the new simple model.
+  s.fields = {...TRACKER_DEFAULTS};
   for (const key of Object.keys(s.fields) as (keyof TrackerFields)[]) {
     if (key in input && validWorkspaceValue(key,input[key],TRACKER_DEFAULTS[key])) {
       s.fields[key] = input[key] as string;

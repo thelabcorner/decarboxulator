@@ -2,7 +2,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   BookOpenText, ChevronRight, Command, Download,
-  History, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun,
+  History, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Search, Sun,
 } from 'lucide-react';
 import { APP_MAJOR_VERSION, CREATOR_NAME, CREATOR_URL, FAQ_PATH, GUIDE_PATH, NAV_ITEMS, SOURCE_URL, TOOLS } from '../lib/site';
 const ToolSearch = lazy(() => import('./ToolSearch').then(module => ({default:module.ToolSearch})));
@@ -12,12 +12,13 @@ import { DcxrMark } from './DcxrMark';
 import { ScrollView } from './ScrollView';
 import { InstallAppDialog } from './InstallAppDialog';
 import { VersionBadge } from './VersionBadge';
+import { WorkspaceShelf } from './WorkspaceShelf';
 
 type Theme = 'light' | 'dark';
 type NavEntry = (typeof NAV_ITEMS)[number];
 
 const OVERVIEW = NAV_ITEMS[0];
-const MOBILE_NAV_QUERY = '(max-width: 760px)';
+const MOBILE_NAV_QUERY = '(max-width: 1120px)';
 function subscribeMobileNav(onChange: () => void) {
   const query = window.matchMedia(MOBILE_NAV_QUERY);
   query.addEventListener('change', onChange);
@@ -60,6 +61,7 @@ export function StudioLayout() {
   const isMobile = useSyncExternalStore(subscribeMobileNav, getMobileNav, getServerMobileNav);
   const [theme, setTheme] = useState<Theme>('light');
   const [paneExpanded, setPaneExpanded] = useState(true);
+  const [shelfOpen, setShelfOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
@@ -78,6 +80,7 @@ export function StudioLayout() {
     const saved = localStorage.getItem('decarboxulator-theme');
     setTheme(saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
     setPaneExpanded(localStorage.getItem('decarboxulator-pane') !== 'collapsed');
+    setShelfOpen(localStorage.getItem('decarboxulator-shelf') !== 'collapsed');
   }, []);
   useEffect(() => {
     // Silently prepare offline capability. Both the installation guide and
@@ -196,6 +199,10 @@ export function StudioLayout() {
     localStorage.setItem('decarboxulator-pane', previous ? 'collapsed' : 'expanded');
     return !previous;
   });
+  const toggleShelf = () => setShelfOpen(previous => {
+    localStorage.setItem('decarboxulator-shelf', previous ? 'collapsed' : 'expanded');
+    return !previous;
+  });
   const toggleNavigation = () => {
     if (isMobile) {
       setMobileOpen(open => !open);
@@ -267,6 +274,7 @@ export function StudioLayout() {
           </div>
         </div>
       </aside>
+       <div className="workspace-shell" data-shelf-open={shelfOpen}>
        <div className="workspace-stage" ref={stageRef}>
         <header className="workspace-toolbar">
           <div className="workspace-toolbar-leading">
@@ -274,8 +282,8 @@ export function StudioLayout() {
               aria-label={paneExpanded ? 'Collapse navigation pane' : 'Expand navigation pane'}>
               {paneExpanded ? <PanelLeftClose size={16}/> : <PanelLeftOpen size={16}/>}
             </button>
-            <span className="workspace-toolbar-section">Decarboxulator</span>
-            <ChevronRight className="toolbar-chevron" size={14} aria-hidden="true"/>
+             <span className="workspace-toolbar-section">Studio</span>
+             <ChevronRight className="toolbar-chevron" size={13} aria-hidden="true"/>
             <span className="workspace-toolbar-current">{pathname === GUIDE_PATH || pathname === FAQ_PATH ? 'Reference' : current.name}</span>
           </div>
           <div className="workspace-toolbar-actions">
@@ -284,6 +292,12 @@ export function StudioLayout() {
             </button>
             <button type="button" className="icon-button" title="Saved calculations" aria-label="Saved calculations" onClick={() => openLibrary()}>
               <History size={16}/>
+            </button>
+            <button type="button" className="icon-button desktop-shelf-button"
+              title={shelfOpen ? 'Hide saved workspace' : 'Show saved workspace'}
+              aria-label={shelfOpen ? 'Hide saved workspace' : 'Show saved workspace'}
+              aria-expanded={shelfOpen} aria-controls="workspace-shelf-slot" onClick={toggleShelf}>
+              {shelfOpen ? <PanelRightClose size={16}/> : <PanelRightOpen size={16}/>}
             </button>
             <button type="button" className="icon-button toolbar-theme-button" title="Change theme" aria-label="Change theme" onClick={toggleTheme}>
               {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
@@ -300,9 +314,13 @@ export function StudioLayout() {
           </span>
         </footer>
         {searchOpen ? <Suspense fallback={null}><ToolSearch open onClose={() => setSearchOpen(false)}/></Suspense> : null}
-        <InstallAppDialog open={installOpen} onClose={() => setInstallOpen(false)}/>
-      </div>
-      {historyOpen ? <Suspense fallback={null}><HistoryDrawer open requestedId={libraryRecordId} onClose={() => setHistoryOpen(false)}/></Suspense> : null}
+         <InstallAppDialog open={installOpen} onClose={() => setInstallOpen(false)}/>
+       </div>
+       <div id="workspace-shelf-slot" className="workspace-shelf-slot" aria-hidden={!shelfOpen}>
+         {shelfOpen ? <WorkspaceShelf onClose={toggleShelf} onOpenLibrary={openLibrary}/> : null}
+       </div>
+       </div>
+       {historyOpen ? <Suspense fallback={null}><HistoryDrawer open requestedId={libraryRecordId} onClose={() => setHistoryOpen(false)}/></Suspense> : null}
     </div>
     </SavedLibraryContext.Provider>
   );
