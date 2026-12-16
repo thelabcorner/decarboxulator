@@ -184,13 +184,13 @@ export function PressureTrackerWorkbench() {
         </div>
         <p>{result?.status==='above-theoretical'?'Above theoretical CO2 capacity. Measurement flagged':
           result?.status==='below-baseline'?'Below initial gas inventory. Measurement flagged':
-          'CO2-only ideal-gas interpretation, not assay-confirmed conversion'}</p>
+          'CO2-equivalent estimate, not an assay'}</p>
       </div>
       <div className="pressure-tracker-kpis">
-        <div><span>Target pressure · current state</span>
+        <div><span>Conditional target pressure</span>
           <strong>{result?.targetPressureAbsPsi===null||!result?'-':fmt(result.targetPressureAbsPsi)} <small>PSIA</small></strong>
-          <small>{result?.targetPressureGaugePsi!==null&&result?fmt(result.targetPressureGaugePsi)+' PSIG':'Not physically attainable under recorded vent balance'}</small></div>
-        <div><span>Observed gas equivalent</span><strong>{result?fmt(result.co2EquivalentG,4):'-'} <small>g CO2 eq.</small></strong></div>
+          <small>{result?.targetPressureGaugePsi!==null&&result?fmt(result.targetPressureGaugePsi)+' PSIG':'Unavailable under model assumptions'}</small></div>
+        <div><span>Inferred CO2 equivalent</span><strong>{result?fmt(result.co2EquivalentG,4):'-'} <small>g CO2 eq.</small></strong></div>
         <div><span>Theoretical maximum</span><strong>{result?fmt(result.theoreticalCo2G,4):'-'} <small>g CO2</small></strong></div>
       </div>
     </div>
@@ -206,7 +206,7 @@ export function PressureTrackerWorkbench() {
       </details>
     </div>
     <div className="pressure-tracker-columns">
-      <Panel title="Run setup" detail={locked?'Baseline locked while snapshots exist':'Initial sample, vessel, and gas baseline'}>
+      <Panel title="Run setup" detail={locked?'Baseline locked':undefined}>
         <fieldset className="studio-fieldset" disabled={locked}>
           <CannabinoidSelector context="tracker" value={s.cannabinoid} onChange={v=>ws.setField('cannabinoid',v)}/>
           <FieldGrid>
@@ -239,9 +239,9 @@ export function PressureTrackerWorkbench() {
           <p className="pressure-tracker-help">Negative PSIG denotes vacuum relative to local atmosphere. Baseline must precede measurable CO2 generation.</p>
           </details>
         </fieldset>
-        {locked&&<Notice>Baseline locked while measurements are recorded. Clear the reading history before changing it.</Notice>}
+        {locked&&<Notice>Clear reading history to edit the baseline.</Notice>}
       </Panel>
-      <Panel title="Live observation" detail="Measured pressure and gas temperature">
+      <Panel title="Live observation">
         <FieldGrid>
           <NumberField label="Current pressure" value={s.currentPressure}
             onChange={v=>ws.setField('currentPressure',v)} suffix={s.pressureBasis.toUpperCase()}
@@ -261,11 +261,11 @@ export function PressureTrackerWorkbench() {
         </Metrics>}
         <button type="button" className="tracker-command-primary" onClick={record}
           disabled={!result||readings.length>=200}><ListPlus size={15}/> Record pressure snapshot</button>
-        <p className="pressure-tracker-help">Pressure targets depend on the gas temperature, baseline and vent history.
+        <p className="pressure-tracker-help">Conditional on the current temperature and recorded gas balance.
           {s.co2Dissolution==='on'&&mode==='vent'?' Assumes no further venting beyond the recorded events.':''}</p>
       </Panel>
     </div>
-    {mode==='vent'&&<Panel title="Vented-gas accounting" detail="Count calibrated identical cycles or record individual pressure drops">
+    {mode==='vent'&&<Panel title="Vented-gas accounting">
       <Selector label="Vent accounting" value={s.ventAccounting} onChange={v=>ws.setField('ventAccounting',v)}
         options={[{value:'counted',label:'Counted identical vents'},{value:'recorded',label:'Measured event log'}]}/>
       <FieldGrid>

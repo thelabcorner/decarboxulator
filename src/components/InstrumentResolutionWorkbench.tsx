@@ -140,7 +140,7 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
           </div>)}
         </div>
       </div>:null}
-    input={<Panel title="Instrument selection" detail="Use actual readability, not claimed accuracy"
+    input={<Panel title="Instrument selection" detail="Readability ≠ accuracy"
       action={<WorkspaceActions onReset={ws.reset} shareUrl={ws.shareUrl}
         tool={name} result={result?`Maximum ${fmt(result.minimumStep)} ${unit}`:null}/>}>
       <div className="input-stack">
@@ -151,7 +151,7 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
             value={s.readingIncrement} onChange={v=>ws.setField('readingIncrement',v)}
             unit={unit} min={0.00000001} max={1000}
             sliderMin={possibleSteps[0]} sliderMax={possibleSteps[3]} presets={possibleSteps}
-            hint="Select a common increment or enter your actual instrument value."/>
+            hint="Use the display increment."/>
           <ResolutionSlider id="resolution-sample" label="Starting sample mass"
             value={s.sampleG} onChange={v=>ws.setField('sampleG',v)}
             unit="g" min={0.000001} max={1000000} sliderMin={0.001} sliderMax={1000}
@@ -199,7 +199,7 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
         </>}
         <div className="instrument-section-label">Planning tolerance <small>Apparent completion, percentage points</small></div>
         <FieldGrid>
-          <NumberField id="resolution-minimum" label="Minimum specification target" value={s.minimumPp}
+          <NumberField id="resolution-minimum" label="Minimum target" value={s.minimumPp}
             onChange={v=>ws.setField('minimumPp',v)} suffix="pp" error={minimum.error}/>
           <NumberField id="resolution-recommended" label="Recommended target" value={s.recommendedPp}
             onChange={v=>ws.setField('recommendedPp',v)} suffix="pp"
@@ -220,10 +220,10 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
           <Metric label="Your instrument worst-case bound" value={implied===null?'-':fmt(implied)} suffix="pp"/>
         </Metrics>
         {implied!==null&&<Notice>{implied<=recommended.value!
-          ?'The entered display increment satisfies the stricter, user-selected recommendation.'
+          ?'Meets the recommended rounding target.'
           :implied<=minimum.value!
-          ?'The entered display increment meets the minimum target, but not the recommended target.'
-          :'The entered display increment is coarser than the selected minimum target.'}</Notice>}
+          ?'Meets minimum only.'
+          :'Does not meet the minimum rounding target.'}</Notice>}
         <Notice>{pressure
           ?'PSIA and PSIG readings have identical increments. The estimate includes initial and current pressure rounding plus entered vent endpoints, assuming equal fixed headspace. Pressure drift, temperature errors, sensor accuracy, repeatability, calibration, and gas composition are not included.'
           :'Based on the difference between two displayed vessel masses. Tare and sample must be measured consistently. Display increment is not accuracy, repeatability, thermal drift, or chemical specificity.'}</Notice>

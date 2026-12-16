@@ -38,14 +38,14 @@ export function Co2DissolutionEditor({fields,onChange,disabled=false}:{
           hint="Liquid that can actually absorb CO2"/>
         <NumberField label="Henry solubility coefficient" value={fields.co2Henry} suffix="mol/L/atm"
           onChange={v=>onChange('co2Henry',v)} min={Number.MIN_VALUE}
-          hint="At modeled temperature and solvent composition"/>
+          hint="For the actual liquid and temperature"/>
       </FieldGrid>
       {validation.error&&<p className="field-error" role="alert">Enter a positive liquid volume and Henry solubility coefficient to enable this model.</p>}
-      <Notice>Estimated CO2 partial pressure comes from measured total pressure, the initial trapped gas, and recorded vent losses.
-        No gas analyzer required. Vent estimates assume a well-mixed gas released rapidly, with no CO2 generated during each vent;
-        dissolved CO2 re-equilibrates afterward. Specify a solubility coefficient for the actual liquid and temperature.
-        No universal coefficient is valid for cannabinoid mixtures. Equilibrium, fixed liquid volume, no other gas sources,
-        and no significant initial dissolved CO2 are assumed. This is not a vessel safety calculation.</Notice>
+      <Notice>Conditional equilibrium estimate, not a gas-composition measurement or safety limit. Use a coefficient for the actual liquid and temperature.</Notice>
+      <details className="model-conditions">
+        <summary>Model assumptions</summary>
+        <p>Assumes fixed liquid volume, negligible initial dissolved CO2 and other gas sources, and dilute equilibrium. A rapid, well-mixed vent assumes negligible generation and liquid-to-gas transfer during discharge, followed by re-equilibration. If these assumptions fail, the inferred composition is not reliable.</p>
+      </details>
     </div>}
     </fieldset>
   </section>;

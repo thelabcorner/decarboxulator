@@ -16,7 +16,7 @@ export function FormulationWorkbench({mode}: {mode:'cartridge'|'extract'}) {
       index={extract?'12':'11'} reference/>
     <div className="conversion-companion">
       <ArrowLeftRight size={14} strokeWidth={1.8} aria-hidden="true"/>
-      <span>{extract?'Extract blending · same mass balance, portion language':'Cartridge filling · same mass balance, fill language'}</span>
+      <span>{extract?'Switch to cartridge view':'Switch to extract view'}</span>
       <Link to={counterpart.path} aria-label={`Open ${counterpart.name} calculator`}>{counterpart.name}</Link>
     </div>
     <CartridgeWorkbench formulationMode={mode}/>

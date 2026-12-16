@@ -10,7 +10,7 @@ export function ToolFAQ({ tool }: { tool: ToolId }) {
     <details className="workbench-reference tool-faq" id="tool-questions">
       <summary className="workbench-reference-trigger">
         <span className="workbench-reference-icon"><HelpCircle size={16} strokeWidth={1.8}/></span>
-        <span className="workbench-reference-title">Questions &amp; limitations <small>{questions.length} answers</small></span>
+        <span className="workbench-reference-title">FAQ <small>{questions.length}</small></span>
         <ChevronDown size={16} strokeWidth={1.7} className="workbench-reference-chevron" aria-hidden="true"/>
       </summary>
       <div className="tool-faq-list">

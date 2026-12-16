@@ -5,11 +5,11 @@ import { ACID_CANNABINOID_KEYS, cannabinoidChemistry, type AcidCannabinoid } fro
 export type CompoundContext = 'conversion' | 'batch' | 'analysis' | 'pressure' | 'tracker';
 
 const CONTEXT: Record<CompoundContext, {label:string; product:string; hint:string}> = {
-  conversion: {label:'Starting acidic compound', product:'Neutral product', hint:'The molecular ratio determines mass yield; selecting a compound does not predict reaction completion.'},
-  batch: {label:'Acid measured in the batch', product:'Potential product', hint:'The composition percentage below applies to this one acidic compound, not total cannabinoids.'},
-  analysis: {label:'Assumed source of CO2', product:'Inferred product', hint:'Only valid if this is the sole decarboxylating acid and all mass loss is CO2.'},
-  pressure: {label:'Acid producing modeled CO2', product:'Potential product', hint:'Defines theoretical CO2 generation, not a kinetic rate or vessel safety limit.'},
-  tracker: {label:'Acid in the starting material', product:'Modeled product', hint:'Locked for the entire measurement run after recording starts.'},
+  conversion: {label:'Starting acidic compound', product:'Neutral product', hint:'Theoretical mass balance, not reaction completion.'},
+  batch: {label:'Acid measured in the batch', product:'Potential product', hint:'Fraction of this acid only.'},
+  analysis: {label:'Assumed source of CO2', product:'Inferred product', hint:'Assumes this acid is the sole source of mass loss as CO2.'},
+  pressure: {label:'Acid producing modeled CO2', product:'Potential product', hint:'Theoretical CO2 only; not a safety limit.'},
+  tracker: {label:'Acid in the starting material', product:'Modeled product', hint:'Locked after recording starts.'},
 };
 
 /** Context-aware chemical identity field. One species is chosen, its product is derived.
@@ -39,7 +39,6 @@ export function CannabinoidSelector({
         <span className="studio-field-caption">{copy.product}</span>
         <div className="studio-chemical-product-value">
           <strong>{chemistry.neutral}</strong>
-          <small>derived from {chemistry.acid}</small>
         </div>
       </div>
     </div>

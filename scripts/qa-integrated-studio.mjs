@@ -42,6 +42,18 @@ try {
       const layout=await page.locator('.pressure-tracker-workbench').evaluate(e=>({width:e.clientWidth,columns:getComputedStyle(e.querySelector('.pressure-tracker-columns')).gridTemplateColumns.split(' ').length}));
       assert.equal(layout.columns,layout.width<=760?1:2,JSON.stringify(layout));
      }
+     const studio=page.locator('.calculator-studio');
+     if(await studio.count()){
+      assert.ok(await studio.evaluate(e=>{
+       const input=e.querySelector('.calculator-app-input');
+       const overview=e.querySelector('.calculator-app-overview');
+       return input && overview && Boolean(input.compareDocumentPosition(overview)&Node.DOCUMENT_POSITION_FOLLOWING);
+      }),'Input precedes result actions in keyboard and reading order');
+      await studio.locator('.calculator-app-breakdown').click();
+      assert.equal(await studio.getByRole('tab',{name:'Breakdown'}).evaluate(e=>e===document.activeElement),true);
+      await studio.locator('.calculator-app-return').click();
+      assert.equal(await studio.getByRole('tab',{name:'Calculator'}).evaluate(e=>e===document.activeElement),true);
+     }
      assert.equal(errors.length,0,errors.join(';'));
      passes++;
     }catch(e){failures.push({width,theme,slug,error:String(e)});}

@@ -68,6 +68,7 @@ export interface PressureResult {
   pAirPsi: number;
   pCo2Psi: number;
   dissolvedCo2Mol: number;
+  /** Equilibrium capacity fraction; actual dissolved/total ratio is undefined at zero CO2. */
   dissolvedCo2Fraction: number;
   pAbsPsi: number;
   /** Difference relative to the reference ambient pressure. May be negative. */

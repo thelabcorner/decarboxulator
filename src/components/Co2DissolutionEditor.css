@@ -5,5 +5,8 @@
 .studio-dissolution-inputs>.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .studio-dissolution .notice{font-size:10px;line-height:1.45;margin:0}
 .studio-dissolution .field-error{font-size:10px;margin:0}
+.model-conditions{color:var(--muted);font-size:11px;line-height:1.5}
+.model-conditions>summary{cursor:pointer;font-weight:600;color:var(--ink);padding:4px 0}
+.model-conditions>p{margin:5px 0 0}
 .studio-dissolution .segmented-control{height:32px}
 @media(max-width:420px){.studio-dissolution{padding:8px}.studio-dissolution-inputs>.field-grid{grid-template-columns:minmax(0,1fr)}}

@@ -38,6 +38,10 @@ export function CalculatorStudio({
     { key: 'results', label: 'Breakdown', icon: BarChart3 },
     ...(comparison ? [{ key: 'comparison' as const, label: comparisonLabel, icon: Grid2x2 }] : []),
   ];
+  function openTab(next: Tab) {
+    setTab(next);
+    navigation.current?.querySelector<HTMLButtonElement>('[id="' + id + '-tab-' + next + '"]')?.focus();
+  }
   function selectKey(event: KeyboardEvent<HTMLButtonElement>, current: number) {
     const nextIndex = event.key === 'ArrowRight' ? (current + 1) % items.length
       : event.key === 'ArrowLeft' ? (current + items.length - 1) % items.length
@@ -73,6 +77,7 @@ export function CalculatorStudio({
       </nav>
       {tab === 'calculate' && <div className="calculator-app-body" role="tabpanel" id={id + '-panel-calculate'}
         aria-labelledby={id + '-tab-calculate'}>
+        <div className="calculator-app-input">{input}</div>
         <aside className="calculator-app-overview" aria-label="Live model output">
           <div className="calculator-app-kpi">
             <span className="calculator-app-kpi-caption"><span className="calculator-app-kpi-dot" /> {label}</span>
@@ -91,11 +96,10 @@ export function CalculatorStudio({
             </div>)}
           </dl>}
           {overviewExtra}
-          <button type="button" className="calculator-app-breakdown" onClick={() => setTab('results')}>
+          <button type="button" className="calculator-app-breakdown" onClick={() => openTab('results')}>
             <BarChart3 size={13} aria-hidden="true" /> View breakdown <ChevronRight size={14} aria-hidden="true" />
           </button>
         </aside>
-        <div className="calculator-app-input">{input}</div>
       </div>}
       {tab === 'results' && <div className="calculator-app-details" role="tabpanel" id={id + '-panel-results'}
         aria-labelledby={id + '-tab-results'}>
@@ -103,14 +107,14 @@ export function CalculatorStudio({
           Live results · Saved records unchanged
         </div>
         {output}
-        <button type="button" className="calculator-app-return" onClick={() => setTab('calculate')}>
+        <button type="button" className="calculator-app-return" onClick={() => openTab('calculate')}>
           <Activity size={13} aria-hidden="true" /> Back to calculator <ChevronRight size={13} aria-hidden="true" />
         </button>
       </div>}
       {tab === 'comparison' && comparison && <div className="calculator-app-details" role="tabpanel"
         id={id + '-panel-comparison'} aria-labelledby={id + '-tab-comparison'}>
         {comparison}
-        <button type="button" className="calculator-app-return" onClick={() => setTab('calculate')}>
+        <button type="button" className="calculator-app-return" onClick={() => openTab('calculate')}>
           <Activity size={13} aria-hidden="true" /> Back to calculator <ChevronRight size={13} aria-hidden="true" />
         </button>
       </div>}

@@ -20,7 +20,7 @@ export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onFi
   const result = resolveHeadspace(fields, manualFloz, sampleMassG);
   return <section className="headspace-editor" aria-label="Free gas headspace">
     <div className="headspace-editor-top">
-      <div><strong>Free gas headspace</strong><small>Volume available to the gas, not vessel capacity</small></div>
+      <div><strong>Free gas headspace</strong><small>Gas volume, not vessel capacity</small></div>
       <div className="headspace-editor-toggle" role="group" aria-label="Headspace input method">
         <button type="button" aria-pressed={fields.headspaceMode==='manual'} disabled={disabled}
           onClick={()=>onField('headspaceMode','manual')}>Known</button>
@@ -32,7 +32,7 @@ export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onFi
       ? <div className="headspace-editor-fields">
           <NumberField id={manualId} label="Measured free gas volume" value={manualFloz} onChange={onManual}
             suffix="fl oz" error={result.error} min={Number.MIN_VALUE}/>
-          <p className="headspace-editor-note">If you know only vessel capacity, select <strong>Estimate</strong> and subtract displaced contents.</p>
+          <p className="headspace-editor-note">Only know vessel capacity? Select <strong>Estimate</strong>.</p>
         </div>
       : <fieldset className="headspace-editor-fields" disabled={disabled}>
           <FieldGrid>
@@ -62,10 +62,7 @@ export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onFi
                 <strong>{formatNumber(result.value,3)} <small>fl oz</small></strong>
                 <span>{formatNumber(result.value*ML_PER_US_FLOZ,2)} mL gas · {formatNumber(result.occupiedMl!,2)} mL displaced</span>
               </output>}
-          <p className="headspace-editor-note">Uses internal volume minus actual non-gas displacement.
-            For porous or loosely packed solids, bulk/packed volume is <strong>not</strong> necessarily displacement:
-            connected voids may contain gas. Density mode is appropriate only with a defensible true displacement density.
-            Temperature expansion, changing fill, foam and gas uptake are not modeled.</p>
+          <p className="headspace-editor-note">Use actual gas-excluded volume, not bulk packed volume. Changing volume, foam and gas uptake are not modeled.</p>
         </fieldset>}
   </section>;
 }

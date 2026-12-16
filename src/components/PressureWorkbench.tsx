@@ -117,7 +117,7 @@ export function PressureWorkbench(){
     <div className="pressure-kpi-strip">
       <div className="pressure-kpi-primary">
         <span><ChartNoAxesCombined size={13}/> MODELED GAUGE PRESSURE</span>
-        <div>{result?<><strong>{value(result.pGaugePsi)}</strong><em>PSI</em></>:<strong>-</strong>}</div>
+        <div>{result?<><strong>{value(result.pGaugePsi)}</strong><em>PSIG</em></>:<strong>-</strong>}</div>
         <small>Relative to entered ambient pressure · idealized, not a safety rating</small>
       </div>
       <div className="pressure-kpi-secondary">
@@ -138,7 +138,7 @@ export function PressureWorkbench(){
       <aside className="pressure-controls" id="pressure-parameters" aria-label="Pressure model inputs">
         <header className="pressure-controls-header">
           <div><span className="pressure-eyebrow"><FlaskConical size={13}/> INPUTS</span>
-            <h2>Model parameters</h2><p>Updates every cell instantly</p></div>
+            <h2>Model parameters</h2></div>
           <button type="button" className="pressure-mobile-map" onClick={()=>
             document.getElementById('pressure-landscape')?.scrollIntoView({behavior:'smooth',block:'start'})}>
             <Grid3x3 size={13}/> View map
@@ -235,27 +235,26 @@ export function PressureWorkbench(){
     </div>
 
     <section className="pressure-analysis-strip" aria-label="Model diagnostics">
-      <div className="pressure-analysis-title"><span className="pressure-eyebrow">DECOMPOSITION / SENSITIVITY</span>
-        <h2>What drives the estimate?</h2></div>
+      <div className="pressure-analysis-title">        <h2>Model breakdown</h2></div>
       <div className="pressure-analysis-metrics">
         <div><span>{chem.acid} mass</span><strong>{result?value(result.thcaG,3):'-'} <small>g</small></strong></div>
         <div><span>Theoretical CO2 evolved</span><strong>{result?value(result.co2G,3):'-'} <small>g</small></strong></div>
         <div><span>Thermal rise above seal baseline</span><strong>{result?value(result.pThermalGaugePsi):'-'} <small>PSI</small></strong></div>
         <div><span>At 0% conversion</span><strong>{reducedConversion?value(reducedConversion.pGaugePsi):'-'} <small>PSIG</small></strong></div>
       </div>
-      {result&&ws.values.co2Dissolution==='on'&&<Notice>Estimated dissolved CO2: {value(result.dissolvedCo2Mol,5)} mol ({value(result.dissolvedCo2Fraction*100,2)}% of modeled CO2). This assumes equilibrium at the entered temperature.</Notice>}
+      {result&&ws.values.co2Dissolution==='on'&&<Notice>Dissolved CO2 (equilibrium estimate): {value(result.dissolvedCo2Mol,5)} mol{result.nCo2Mol>0?` (${value(result.dissolvedCo2Fraction*100,2)}% of modeled CO2)`:''}.</Notice>}
       {result&&<div className="pressure-sensitivity">
-        <span>Local model comparisons</span>
+        <span>Model comparisons</span>
         <p><ArrowDownRight size={13}/> +10% free gas space ⇒ {value((higherVolume?.pGaugePsi??result.pGaugePsi)-result.pGaugePsi,2)} PSI gauge difference</p>
         <p><ArrowUpRight size={13}/> +10°C at fixed conversion ⇒ {value((tempPlusTen?.pGaugePsi??result.pGaugePsi)-result.pGaugePsi,2)} PSI gauge difference</p>
-        <small>Exact model recalculations, not uncertainty intervals or safety margins.</small>
+        <small>Model comparisons, not safety margins.{ws.values.co2Dissolution==='on'?' Solubility coefficient held fixed across temperatures.':''}</small>
       </div>}
         <div className="pressure-equation">
         <Formula tex={String.raw`\begin{aligned}
           P_{\mathsf{abs}}&=P_0\frac{T}{T_0}+\frac{\eta\,\mathsf{m}_{\mathsf{${chem.acid}}}}{M_{\mathsf{${chem.acid}}}}\frac{RT}{V_g}\\[5pt]
           P_{\mathsf{gauge}}&=P_{\mathsf{abs}}-P_{\mathsf{ambient}}
         \end{aligned}`}
-          caption={`Initial gas is temperature corrected. η is the assumed conversion fraction; M(${chem.acid}) = ${chem.acidMw} g/mol. With optional Henry equilibrium, the gas-generated term is partitioned between liquid and gas.`}/>
+          caption={`Initial gas is temperature corrected. η is the assumed conversion fraction; M(${chem.acid}) = ${chem.acidMw} g/mol. Equation shown is for the gas-only case. Optional Henry partitioning changes the CO2 term and assumes a constant supplied coefficient.`}/>
       </div>
       <Notice variant="warning">Not a worst-case estimate: evaporation, changing volume, partial CO2 dissolution, thermal gradients, leakage, and vessel mechanics can shift the actual pressure in either direction. Do not use this calculation to certify or select a sealed vessel.</Notice>
     </section>
