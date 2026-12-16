@@ -1,10 +1,14 @@
+import { BreakdownCard, BreakdownGrid, BreakdownNotes } from './BreakdownDashboard';
+import { FieldHelp } from './FieldHelp';
+import { PROGRESS_HELP as H } from '../lib/progressTrackerHelp';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, ChartNoAxesCombined, CloudOff, Download, HardDrive, LayoutDashboard, ListChecks, Plus, Trash2, Activity } from 'lucide-react';
+import { Archive, ChartNoAxesCombined, CloudOff, Download, HardDrive, LayoutDashboard, ListChecks, Plus, Trash2 } from 'lucide-react';
 import { ScrollView } from './ScrollView';
 import { Metric, Metrics, Notice, Panel, Unavailable } from './ui';
 import { useTrackerSessions } from '../lib/useTrackerSessions';
 import { FRESH_TRACKER_FIELDS, canCreateTrackerSession } from '../lib/trackerSessions';
 import { cannabinoidChemistry, DEFAULT_ACID_CANNABINOID, isAcidCannabinoid, type AcidCannabinoid } from '../lib/cannabinoids';
+import { encodeTrackerArchive } from '../lib/trackerBackup';
 import { TrackerSessionLibrary } from './TrackerSessionLibrary';
 import { formatNumber, parseAmount, trackerSetup, trackerSnapshot, type TrackerConfig } from '../lib/decarb';
 import { MAX_TRACKER_READINGS, type TrackerReading } from '../lib/workspacePayload';
@@ -176,11 +180,9 @@ export function TrackerWorkbench() {
   }
 
   return <div className="tracker-workbench" data-review={locked}>
-    <header className="tracker-runbar">
+    <div className="tracker-runbar tracker-session-toolbar" role="group" aria-label="Session controls">
       <div className="tracker-run-identity">
-        <span className="tracker-header-mark"><Activity size={19} strokeWidth={1.85} aria-hidden="true"/></span>
         <div className="tracker-run-copy">
-          <h1>Progress tracker</h1>
           <span><span className="tracker-status-dot" data-status={session?.status??'draft'} aria-hidden="true"/>
             <b title={session?.title}>{session?.title??'Loading session…'}</b><i/>
             {session?.status==='completed'?'Ended':session?.status==='running'?'Recording':session?.status==='paused'?'Paused':'Ready'}
@@ -194,13 +196,13 @@ export function TrackerWorkbench() {
           <span>{ws.saveState==='saved'?'Saved':ws.saveState==='saving'?'Saving…':ws.saveState==='loading'?'Opening…':'Not saved'}</span>
         </span>
         <button type="button" className="tracker-mini-button" onClick={()=>setLibraryOpen(true)}
-          disabled={!ws.ready} title="Review tracker sessions"><Archive size={14}/> Sessions ({ws.sessions.length})</button>
+          disabled={!ws.ready||ws.recovering} title="Review tracker sessions"><Archive size={14}/> Sessions ({ws.sessions.length})</button>
         <button type="button" className="tracker-mini-button tracker-mini-button-primary" onClick={()=>{
           ws.newSession();setTab('dashboard');
-        }} disabled={!ws.ready||!canCreateTrackerSession(ws.sessions.length,ws.calculationCount)}>
+        }} disabled={!ws.ready||ws.recovering||!canCreateTrackerSession(ws.sessions.length,ws.calculationCount)}>
           <Plus size={14}/> New run</button>
       </div>
-    </header>
+    </div>
     <nav className="tracker-mode-bar" role="tablist" aria-label="Tracker workspace sections">
       {([
         ['dashboard','Dashboard',LayoutDashboard],
@@ -227,9 +229,20 @@ export function TrackerWorkbench() {
         </button>)}
     </nav>
     {ws.error&&<div className="tracker-warning-compact"><Notice variant="warning">
-      IndexedDB autosave is unavailable: {ws.error}. Don't close this page without exporting a backup.
-      <button type="button" className="tracker-mini-button" onClick={ws.retrySave}>Retry save</button>
+      <div className="tracker-save-recovery" role="alert">
+        <strong>{ws.conflict?'Saved run changed elsewhere':'Local autosave needs attention'}</strong>
+        <span>{ws.error} {ws.conflict?'Recover local edits as separate runs when they conflict with saved records. Conflicting deletions are not replayed.':'Retry saving or export the current in-memory runs before leaving.'}</span>
+        <div className="tracker-save-recovery-actions">
+          <button type="button" className="tracker-mini-button" disabled={ws.recovering} onClick={ws.retrySave}>Retry save</button>
+          {ws.conflict&&<button type="button" className="tracker-mini-button tracker-mini-button-primary" disabled={ws.recovering} onClick={ws.recoverSave}>Recover local edits</button>}
+          <button type="button" className="tracker-mini-button" disabled={!ws.sessions.length} onClick={()=>{
+            const url=URL.createObjectURL(new Blob([encodeTrackerArchive(ws.sessions)],{type:'application/json'}));
+            const a=document.createElement('a');a.href=url;a.download='decarboxulator-recovery.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+          }}><Download size={13}/> Export backup</button>
+        </div>
+      </div>
     </Notice></div>}
+    <div inert={ws.recovering} style={{display:'contents'}}>
     {tab==='dashboard'&&<TrackerDashboard
       ws={ws} session={session} cfg={cfg} setup={setup} latestSnapshot={latestRaw?.snapshot??null}
       latestWeightG={latestRaw?.weightG??null} currentSnapshot={currentSnapshot}
@@ -237,38 +250,41 @@ export function TrackerWorkbench() {
       onStart={startSession} onReading={addReading}
       onReadings={()=>setTab('records')} onAnalysis={()=>setTab('analysis')}
     />}
-    {tab==='analysis'&&<section className="tracker-tab-content tracker-analysis-view"
+    {tab==='analysis'&&<section className="tracker-tab-content tracker-analysis-view breakdown-surface"
       id="tracker-panel-analysis" role="tabpanel" aria-labelledby="tracker-tab-analysis">
     <Panel title="Kinetic modeling" detail="Robust nonlinear fitting · empirical mass-loss kinetics, not cannabinoid assay" className="panel-full"
        action={<button type="button" className="text-button" disabled={!storedReadings.length} onClick={exportCSV}>
         <Download size={14}/> Export CSV</button>}>
-      <div className="input-stack">
+      <BreakdownGrid><BreakdownCard title="Recorded series" kind="chart" wide>
         {session?.startedAt&&setup&&<KineticChart points={points} startedAt={session.startedAt} fit={kinetics}
           flagged={flagged.map(p=>({timestamp:p.timestamp,weight:p.weightG,
             percent:100*(setup.initialTotalG-p.weightG)/setup.expectedCo2LossG}))}/>}
+        {(!session?.startedAt||!setup)&&<Unavailable>No recorded series yet.</Unavailable>}</BreakdownCard>
+        <BreakdownCard title="Fit diagnostics" kind="model">
         {kinetics?.status==='fitted'&&<div className="kinetic-fit-stats" aria-label="Kinetic model statistics">
-          <div><span>Best model · AICc</span><strong>{kinetics.model?.replace(/-/g,' ')} · {formatNumber(kinetics.aicc??0,1)}</strong></div>
-          <div><span>Effective k</span><strong>{formatNumber(kinetics.kPerHour??0,3)} <small>h⁻¹</small></strong></div>
-          <div><span>R² / RMSE</span><strong>{formatNumber(kinetics.rSquared??0,3)} / {formatNumber(kinetics.rmsePercent??0,2)} <small>pp</small></strong></div>
-          <div><span>Latest 20% holdout RMSE</span><strong>{kinetics.holdoutRmsePercent===null?'Not enough readings':
+          <div><span>Best model · AICc <FieldHelp label="Best model · AICc">{H.aicc}</FieldHelp></span><strong>{kinetics.model?.replace(/-/g,' ')} · {formatNumber(kinetics.aicc??0,1)}</strong></div>
+          <div><span>Effective k <FieldHelp label="Effective k">{H.k}</FieldHelp></span><strong>{formatNumber(kinetics.kPerHour??0,3)} <small>h⁻¹</small></strong></div>
+          <div><span>R² / RMSE <FieldHelp label="R² / RMSE">{H.residuals}</FieldHelp></span><strong>{formatNumber(kinetics.rSquared??0,3)} / {formatNumber(kinetics.rmsePercent??0,2)} <small>pp</small></strong></div>
+          <div><span>Latest 20% holdout RMSE <FieldHelp label="Latest 20% holdout RMSE">{H.holdout}</FieldHelp></span><strong>{kinetics.holdoutRmsePercent===null?'Not enough readings':
             formatNumber(kinetics.holdoutRmsePercent,2)+' pp'}</strong></div>
-          <div><span>Shape β / induction</span><strong>{formatNumber(kinetics.shape??1,2)} / {smallTime(kinetics.inductionHours??null)}</strong></div>
-          <div><span>Balance rounding σ</span><strong>{kinetics.balanceNoisePp===null?'Not configured':formatNumber(kinetics.balanceNoisePp,3)+' pp'}</strong></div>
-          <div><span>Modeled 90%</span><strong>{kinetics.forecast90Hours===null?'Not identifiable':smallTime(kinetics.forecast90Hours)}
+          <div><span>Shape β / induction <FieldHelp label="Shape β / induction">{H.shape}</FieldHelp></span><strong>{formatNumber(kinetics.shape??1,2)} / {smallTime(kinetics.inductionHours??null)}</strong></div>
+          <div><span>Balance rounding σ <FieldHelp label="Balance rounding σ">{H.noise}</FieldHelp></span><strong>{kinetics.balanceNoisePp===null?'Not configured':formatNumber(kinetics.balanceNoisePp,3)+' pp'}</strong></div>
+          <div><span>Modeled 90% <FieldHelp label="Modeled 90%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast90Hours===null?'Not identifiable':smallTime(kinetics.forecast90Hours)}
             {kinetics.forecast90Range&&<small> 80% model range {smallTime(kinetics.forecast90Range[0])}–{smallTime(kinetics.forecast90Range[1])}</small>}</strong></div>
-          <div><span>Modeled 95%</span><strong>{kinetics.forecast95Hours===null?'Not identifiable':smallTime(kinetics.forecast95Hours)}
+          <div><span>Modeled 95% <FieldHelp label="Modeled 95%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast95Hours===null?'Not identifiable':smallTime(kinetics.forecast95Hours)}
             {kinetics.forecast95Range&&<small> 80% model range {smallTime(kinetics.forecast95Range[0])}–{smallTime(kinetics.forecast95Range[1])}</small>}</strong></div>
         </div>}
         {kinetics&&kinetics.status!=='fitted'&&<Notice>{kinetics.reason} Kinetic forecasts unlock only when multiple
           time-separated observations establish an identifiable trend.</Notice>}
         {kinetics?.warnings.map(w=><Notice variant="warning" key={w}>{w}</Notice>)}
-        <div className="tracker-graph-tabs" role="group" aria-label="Choose additional tracker chart">
+        {!kinetics&&<Unavailable>No fitted model available.</Unavailable>}</BreakdownCard>
+        <BreakdownCard title="Additional charts" kind="chart"><div className="tracker-graph-tabs" role="group" aria-label="Choose additional tracker chart">
           {([
             ['completion','Completion'],['composition','Composition'],['loss','Mass loss'],['rate','Rate'],
           ] as [TrackerGraph,string][]).map(([id,label])=>
             <button type="button" key={id} aria-pressed={view===id}
               disabled={mode==='baseline'&&id==='composition'}
-              title={mode==='baseline'&&id==='composition'?'Requires detailed sample composition, not just gross scale weight':undefined}
+              title={mode==='baseline'&&id==='composition'?'Requires detailed sample composition, not just total scale weight':undefined}
               onClick={()=>setView(id)}>{label}</button>)}
         </div>
          {mode==='baseline'&&view==='composition'
@@ -276,8 +292,8 @@ export function TrackerWorkbench() {
            :setup&&view!=='completion'?<SeriesChart points={points} mode={view} expectedLoss={setup.expectedCo2LossG} acidLabel={chem.acid} neutralLabel={chem.neutral}/>:
            view==='completion'?<p className="kinetic-secondary-note">Measured apparent conversion and the conditional kinetic fit appear in the main graph above.</p>:
             <Unavailable>Configure the starting sample to view readings.</Unavailable>}
-         {mode==='baseline'&&<Notice>Quick setup uses the entire starting scale weight as the reference. It cannot report THCa or THC percentages of the contents without separating the container and other material. Those percentages are intentionally excluded from CSV exports.</Notice>}
-        <Metrics>
+        </BreakdownCard>
+        {mode==='baseline'&&<BreakdownNotes><Notice>Quick setup uses the entire starting scale weight as the reference. It cannot report THCa or THC percentages of the contents without separating the container and other material. Those percentages are intentionally excluded from CSV exports.</Notice></BreakdownNotes>}<BreakdownCard title="Session statistics" kind="time" wide><Metrics>
           <Metric label="Elapsed" value={smallTime(analytics?.elapsedHours??durationH)}/>
           <Metric label="Readings (raw)" value={storedReadings.length}/>
           <Metric label="Average THC formation" value={analytics?.avgThcRateGph==null?'–':formatNumber(analytics.avgThcRateGph,4)} suffix="g/h"/>
@@ -285,18 +301,18 @@ export function TrackerWorkbench() {
           <Metric label="Latest interval" value={smallTime(analytics?.lastIntervalHours??null)}/>
           <Metric label="Linear ETA (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}/>
         </Metrics>
-        {analytics?.massRebound?<Notice variant="warning">The newest weight increased. This may be scale variation or a changed setup; the interval rate is negative. Verify the reading before interpreting trends.</Notice>:null}
+        </BreakdownCard><BreakdownNotes>{analytics?.massRebound?<Notice variant="warning">The newest weight increased. This may be scale variation or a changed setup; the interval rate is negative. Verify the reading before interpreting trends.</Notice>:null}
           <Notice>Fits compare first-order, stretched exponential, and optional induction models using robust
             residual weighting and small-sample AICc. With at least 12 readings, a time-blocked holdout tests
             the fitted family against later measurements before forecasts are enabled.
             The shaded 80% envelope is a conditional residual-resampling
             model-sensitivity band, <strong>not</strong> a chemical conversion or assay confidence interval.
-            When balance readability is provided, independent quantization of the baseline and observation
+            When balance readability is provided, independent quantization of the starting and subsequent scale readings
             supplies a lower noise floor; it does not cover systematic instrument errors.
             Estimated k is empirical for this run, not a temperature-normalized Arrhenius rate constant.
             Variable temperature, volatile loss, heat-up lag, and scale uncertainty may invalidate extrapolation.
             Linear ETA above is a separate naive comparison, not a kinetic prediction.</Notice>
-      </div>
+      </BreakdownNotes></BreakdownGrid>
     </Panel>
 
     </section>}
@@ -305,13 +321,13 @@ export function TrackerWorkbench() {
     <Panel title="Measurement log" detail={`${storedReadings.length} timestamped readings · ${flagged.length} flagged · most recent first`} className="panel-full">
        {storedReadings.length ? <>
         <ScrollView className="tracker-table-wrap" orientation="horizontal" viewportLabel="Measurement log columns"><table className="readings-table">
-          <thead><tr><th scope="col">#</th><th scope="col">Time</th><th scope="col">Vessel mass</th>
-             <th scope="col">Inferred CO2 loss</th><th scope="col">Apparent %</th><th scope="col">Temp (°C)</th>
+          <thead><tr><th scope="col">#</th><th scope="col">Time</th><th scope="col">Scale weight (g)</th>
+             <th scope="col">Inferred CO2 loss <FieldHelp label="Inferred CO2 loss">{H.progress}</FieldHelp></th><th scope="col">Apparent % <FieldHelp label="Apparent percentage">{H.progress}</FieldHelp></th><th scope="col">Temp (°C) <FieldHelp label="Recorded temperature">{H.temperature}</FieldHelp></th>
              <th scope="col">Note</th><th scope="col">Action</th></tr></thead>
            <tbody>{allMeasurements.map((point,i)=><tr key={point.timestamp} data-flagged={!point.snapshot}>
             <td>{i+1}</td>
             <td>{new Date(point.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
-            <td>{formatNumber(point.weightG,4)} g</td>
+            <td>{formatNumber(point.weightG,4)}</td>
              <td>{setup?formatNumber(setup.initialTotalG-point.weightG,4)+' g':'–'}</td>
              <td>{point.snapshot?formatNumber(point.snapshot.completion,2)+'%':
                <span className="tracker-invalid-reading">Outside model</span>}</td>
@@ -320,7 +336,7 @@ export function TrackerWorkbench() {
              <td><button type="button" className="text-button" aria-label={`Remove reading ${i+1}`}
                disabled={session?.status==='completed'}
                title={session?.status==='completed'?'Reopen the completed run to edit readings':'Delete this measurement'}
-               onClick={()=>{if(window.confirm(`Remove reading ${i+1} (${formatNumber(point.weightG,4)} g)?`))ws.removeReading(i);}}>
+               onClick={()=>{if(window.confirm(`Remove reading ${i+1} (${formatNumber(point.weightG,4)})?`))ws.removeReading(i);}}>
               <Trash2 size={14}/></button></td>
           </tr>).reverse()}</tbody>
         </table></ScrollView>
@@ -335,5 +351,6 @@ export function TrackerWorkbench() {
       onClone={id=>{ws.cloneSession(id);setTab('dashboard');setLibraryOpen(false);}}
       onDelete={ws.removeSession} onComplete={ws.markSessionComplete} onReopen={ws.reopenSession}
       onImport={ws.importBackup} saveState={ws.saveState}/>}
+    </div>
   </div>;
 }

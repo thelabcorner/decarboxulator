@@ -11,7 +11,7 @@ if (!browser) throw new Error('Chrome or Edge is required to verify calculator b
 
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:42061';
 const sizes = [320, 375, 430, 768, 1440];
-const expectedToolCount = 12; // 8 existing calculators + 4 preview tools.
+const expectedToolCount = 14;
 mkdirSync('artifacts', { recursive: true });
 
 try {

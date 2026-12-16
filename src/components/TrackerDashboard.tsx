@@ -1,3 +1,6 @@
+import { MEASUREMENT_TERMS as T } from '../lib/measurementTerms';
+import { FieldHelp } from './FieldHelp';
+import { PROGRESS_HELP as H } from '../lib/progressTrackerHelp';
 import { useState } from 'react';
 import { Activity, AlertCircle, ArrowRight, Check, ChevronDown, Clock3, FlaskConical, Info, Pause, Play, RotateCcw, Save, Settings2, SlidersHorizontal } from 'lucide-react';
 import { NumberField } from './NumberField';
@@ -76,7 +79,7 @@ export function TrackerDashboard({
             <div className="tracker-dashboard-panel-icon"><SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true"/></div>
             <div className="tracker-dashboard-panel-title">
               <h2>{status==='draft'?'Session setup':isTracking?'Add measurement':status==='paused'?'Session paused':'Session finished'}</h2>
-              <p>{status==='draft'?'Enter your measured starting values':isTracking?'Weigh the same complete setup':'Your previous readings are preserved'}</p>
+              <p>{status==='draft'?'Enter starting measurements':isTracking?'Weigh the same complete setup':'Your previous readings are preserved'}</p>
             </div>
             <span className="tracker-dashboard-state" data-status={status}>
               <span aria-hidden="true"/>{status==='draft'?'Not started':status==='running'?'Recording':status==='paused'?'Paused':'Complete'}
@@ -84,20 +87,20 @@ export function TrackerDashboard({
           </div>
 
           {status==='draft' ? <div className="tracker-dashboard-controls">
-            <div className="tracker-dashboard-method" role="group" aria-label="Setup method">
+            <div className="tracker-setup-method-row"><div className="tracker-dashboard-method" role="group" aria-label="Setup method">
               <button type="button" aria-pressed={quick}
                 onClick={()=>ws.setField('trackerMode','baseline')}>Quick</button>
               <button type="button" aria-pressed={!quick}
                 onClick={()=>ws.setField('trackerMode',mode==='percentage'?'percentage':'manual')}>Detailed</button>
-            </div>
+            </div><FieldHelp label="Setup method">{quick?H.quick:H.detailed}</FieldHelp></div>
             <CannabinoidSelector value={acidId} onChange={value=>ws.setField('cannabinoid',value)} disabled={locked} context="tracker"/>
             {quick ? <>
               <div className="tracker-dashboard-fields">
-                <NumberField id="tracker-thca" label={chemistry.acid+' mass'} suffix="g" value={fields.thca}
-                  hint={chemistry.acid+' content, not container weight'}
+                <NumberField id="tracker-thca" help={H.acidMass} label={chemistry.acid+' mass'} suffix="g" value={fields.thca}
+                  hint={chemistry.acid+' only'}
                   error={fields.thca.trim()?acid.error:null} onChange={value=>ws.setField('thca',value)}/>
-                <NumberField id="tracker-start-weight" label="Starting scale weight" suffix="g" value={fields.startWeight}
-                  hint="Container + lid + sample"
+                <NumberField id="tracker-start-weight" help={H.startWeight} label={T.startingWeight.label} suffix="g" value={fields.startWeight}
+                  hint="Tare + sample"
                   error={fields.startWeight.trim()?start.error:null}
                   onChange={value=>ws.setField('startWeight',value)}/>
               </div>
@@ -106,56 +109,56 @@ export function TrackerDashboard({
                   Starting scale weight cannot be less than {chemistry.acid} mass.</p>}
               <div className="tracker-dashboard-guidance">
                 <Info size={15} strokeWidth={1.7} aria-hidden="true"/>
-                <span>Use the actual scale weight. Don't subtract the container.</span>
+                <span>Tare is the empty vessel weight. Quick uses the loaded scale weight.</span>
               </div>
             </> : <>
-              <Selector label="Material definition" value={mode}
+              <Selector label="Material definition" help={H.materialDefinition} value={mode}
                 onChange={value=>ws.setField('trackerMode',value)}
                 options={[{value:'manual',label:'Known masses'},{value:'percentage',label:'Lab '+chemistry.acid+' %'}]}/>
               {mode==='manual' ? <div className="tracker-dashboard-fields">
-                <NumberField id="tracker-tare" label="Empty container + lid" suffix="g"
+                <NumberField id="tracker-tare" help={H.tare} label={T.tare.label} hint="Empty vessel + lid" suffix="g"
                   value={fields.tare} onChange={value=>ws.setField('tare',value)}
                   error={fields.tare.trim()?tare.error:null}/>
-                <NumberField id="tracker-thca" label="THCa mass" suffix="g"
+                <NumberField id="tracker-thca" help={H.acidMass} label={chemistry.acid+' mass'} suffix="g"
                   value={fields.thca} onChange={value=>ws.setField('thca',value)}
                   error={fields.thca.trim()?acid.error:null}/>
                 <div className="tracker-dashboard-full">
-                  <NumberField id="tracker-other" label="Other nonvolatile sample material" suffix="g"
+                  <NumberField id="tracker-other" help={H.otherMass} label="Other sample mass" suffix="g"
                     value={fields.other} onChange={value=>ws.setField('other',value)}
                     error={fields.other.trim()?other.error:null}/>
                 </div>
               </div> : <div className="tracker-dashboard-fields">
-                <NumberField id="tracker-tare-pct" label="Empty container + lid" suffix="g"
+                <NumberField id="tracker-tare-pct" help={H.tare} label={T.tare.label} hint="Empty vessel + lid" suffix="g"
                   value={fields.tare} onChange={value=>ws.setField('tare',value)}
                   error={fields.tare.trim()?tare.error:null}/>
-                <NumberField id="tracker-total-content" label="Total sample mass" suffix="g"
+                <NumberField id="tracker-total-content" help={H.sampleMass} label={T.sampleMass.label} suffix="g"
                   value={fields.totalContent} onChange={value=>ws.setField('totalContent',value)}
                   error={fields.totalContent.trim()?sample.error:null}/>
-                <NumberField id="tracker-acid-pct" label={chemistry.acid+' in sample'} suffix="%"
+                <NumberField id="tracker-acid-pct" help={H.acidPercent} label={chemistry.acid+' fraction'} suffix="%"
                   value={fields.acidPercent} onChange={setAcidPercent} max={100}
                   error={fields.acidPercent.trim()?acidPct.error:null}/>
-                {fields.autoBalance==='no' && <NumberField id="tracker-other-pct" label="Other material" suffix="%"
+                {fields.autoBalance==='no' && <NumberField id="tracker-other-pct" help={H.otherPercent} label="Other material" suffix="%"
                   value={fields.otherPercent} onChange={value=>ws.setField('otherPercent',value)} max={100}
                   error={fields.otherPercent.trim()?otherPct.error:null}/>}
-                <label className="tracker-dashboard-checkbox tracker-dashboard-full">
+                <div className="tracker-auto-balance-row tracker-dashboard-full"><label className="tracker-dashboard-checkbox">
                   <input type="checkbox" checked={fields.autoBalance==='yes'}
                     onChange={event=>ws.updateFields(event.target.checked
                       ? {autoBalance:'yes',otherPercent:String(100-(acidPct.value??0))}
                       : {autoBalance:'no'})}/>
                   Auto-calculate remaining percentage
-                </label>
+                </label><FieldHelp label="Auto-calculate remaining percentage">{H.autoBalance}</FieldHelp></div>
               </div>}
             </>}
             <button type="button" className="tracker-dashboard-primary"
               disabled={!cfg||!setup||!ws.ready}
               onClick={onStart}><Play size={16} fill="currentColor" strokeWidth={1.5}/> Start tracking <ArrowRight size={17}/></button>
             <div className="tracker-dashboard-action-note">
-              {cfg && setup ? 'Starting reference ready. Measurements will save automatically.' :
-                'Enter your starting measurements to begin.'}
+              {cfg && setup ? 'Starting measurements ready.' :
+                'Complete the required fields.'}
             </div>
           </div> : isTracking ? <div className="tracker-dashboard-controls">
             <div className="tracker-dashboard-fields tracker-dashboard-reading">
-              <NumberField id="tracker-measurement" label="Weight shown on the scale" suffix="g"
+              <NumberField id="tracker-measurement" help={H.measurement} label={T.currentWeight.label} suffix="g"
                 value={fields.current} prominent onChange={value=>ws.setField('current',value)}
                 error={fields.current.trim()?current.error:null}/>
             </div>
@@ -172,13 +175,13 @@ export function TrackerDashboard({
             <details className="tracker-dashboard-optional">
               <summary><Settings2 size={15}/> Temperature & note (optional) <ChevronDown size={15}/></summary>
               <div className="tracker-dashboard-optional-fields">
-                <NumberField id="tracker-observed-temp" label="Temperature" suffix="°C"
+                <NumberField id="tracker-observed-temp" help={H.temperature} label="Temperature" suffix="°C"
                   value={fields.measurementTempC} max={500} onChange={value=>ws.setField('measurementTempC',value)}
                   error={fields.measurementTempC.trim()?temp.error:null}/>
-                <label className="tracker-text-field">Note
-                  <input type="text" maxLength={300} value={fields.measurementNote}
+                <div className="tracker-help-text-field"><div className="tracker-help-caption">Note <FieldHelp label="Reading note">{H.note}</FieldHelp></div><label className="tracker-text-field sr-only" htmlFor="tracker-reading-note">Note</label>
+                  <input id="tracker-reading-note" type="text" maxLength={300} value={fields.measurementNote}
                     onChange={event=>ws.setField('measurementNote',event.target.value)}/>
-                </label>
+                </div>
                 {temp.error && <span className="tracker-dashboard-action-note">Invalid optional temperature will not be saved.</span>}
               </div>
             </details>
@@ -197,32 +200,32 @@ export function TrackerDashboard({
 
           <div className="tracker-dashboard-entry-bottom">
             {locked && <div className="tracker-dashboard-baseline-summary">
-              <span>Session baseline</span>
-              <strong>{cfg?formatNumber(cfg.thcaG,3)+' g '+chemistry.acid:'–'} <i>·</i> {setup?formatNumber(setup.initialTotalG,3)+' g starting scale':'–'}</strong>
+              <span>Starting measurements</span>
+              <strong>{cfg?formatNumber(cfg.thcaG,3)+' g '+chemistry.acid:'–'} <i>·</i> {setup?formatNumber(setup.initialTotalG,3)+' g starting scale weight':'–'}</strong>
               <button type="button" onClick={()=>setShowBaseline(!showBaseline)} aria-expanded={showBaseline}
-                aria-label={showBaseline?'Hide baseline details':'Show baseline details'}>
+                aria-label={showBaseline?'Hide starting measurements':'Show starting measurements'}>
                 <ChevronDown size={15}/>
               </button>
             </div>}
             {locked && showBaseline && <div className="tracker-dashboard-baseline-readout">
-              {mode==='baseline' ? <><span>{chemistry.acid}: {fields.thca} g</span><span>Starting scale: {fields.startWeight} g</span></> :
-                <><span>Container tare: {fields.tare} g</span><span>{chemistry.acid}: {cfg?.thcaG ?? '–'} g</span>
-                  <span>Other material: {cfg?.otherG ?? '–'} g</span></>}
-              <span>This baseline cannot be edited after tracking starts.</span>
+              {mode==='baseline' ? <><span>{chemistry.acid}: {fields.thca} g</span><span>Starting scale weight: {fields.startWeight} g</span><span>Tare: not entered in Quick mode</span></> :
+                <><span>Tare: {fields.tare} g</span><span>{chemistry.acid}: {cfg?.thcaG ?? '–'} g</span>
+                  <span>Other sample mass: {cfg?.otherG ?? '–'} g</span></>}
+              <span>Starting measurements are locked.</span>
             </div>}
             <details className="tracker-dashboard-optional tracker-dashboard-session-details">
-              <summary><Settings2 size={15}/> Session details <ChevronDown size={15}/></summary>
+              <summary><Settings2 size={15}/> Session details <span className="tracker-disclosure-caption">Name · notes · readability</span><ChevronDown size={15}/></summary>
               <div className="tracker-dashboard-optional-fields">
-                <label className="tracker-text-field">Session name
-                  <input type="text" maxLength={120} value={session?.title??''}
+                <div className="tracker-help-text-field"><div className="tracker-help-caption">Session name <FieldHelp label="Session name">{H.sessionName}</FieldHelp></div><label className="sr-only" htmlFor="tracker-session-name">Session name</label>
+                  <input id="tracker-session-name" type="text" maxLength={120} value={session?.title??''}
                     disabled={!ws.ready} onChange={event=>ws.updateActive({title:event.target.value})}/>
-                </label>
-                <label className="tracker-text-field">Session notes
-                  <textarea rows={2} maxLength={4000} value={session?.notes??''}
+                </div>
+                <div className="tracker-help-text-field"><div className="tracker-help-caption">Session notes <FieldHelp label="Session notes">{H.sessionNotes}</FieldHelp></div><label className="sr-only" htmlFor="tracker-session-notes">Session notes</label>
+                  <textarea id="tracker-session-notes" rows={2} maxLength={4000} value={session?.notes??''}
                     disabled={!ws.ready} onChange={event=>ws.updateActive({notes:event.target.value})}/>
-                </label>
+                </div>
                 <fieldset className="tracker-dashboard-readability" disabled={locked}>
-                  <NumberField id="tracker-resolution" label="Scale readability" value={fields.scaleResolution}
+                  <NumberField id="tracker-resolution" help={H.readability} label={T.readability.label} value={fields.scaleResolution}
                     suffix="g" min={0.000001} max={100}
                     onChange={value=>ws.setField('scaleResolution',value)}
                     error={fields.scaleResolution.trim()?resolution.error:null}/>
@@ -243,13 +246,13 @@ export function TrackerDashboard({
             </span>
           </div>
           <div className="tracker-dashboard-figure">
-            <div className="tracker-dashboard-figure-label">Apparent progress</div>
+            <div className="tracker-dashboard-figure-label">Apparent progress <FieldHelp label="Apparent progress">{H.progress}</FieldHelp></div>
             <div className="tracker-dashboard-figure-value" data-empty={!shown} aria-live="polite" aria-atomic="true">
               <output>{currentPercent}</output>{shown&&<span>%</span>}
             </div>
-            <p>{shown ? (preview?'Based on unsaved scale weight':'From your last saved weight')
+            <p>{shown ? (preview?'Unsaved reading':'Latest saved reading')
               : outside?'This reading is outside the CO2-only model'
-                : setup?'Waiting for the first scale reading':'Enter starting weights to activate the model'}</p>
+                : setup?'No saved reading yet':'Awaiting starting measurements'}</p>
           </div>
           <div className="tracker-dashboard-progress" aria-label="Theoretical CO2 release progress">
             {shown ? <div className="tracker-dashboard-progress-rail" role="progressbar"
@@ -261,15 +264,15 @@ export function TrackerDashboard({
           </div>
           <div className="tracker-dashboard-model-metrics">
             <div>
-              <span>Starting weight</span>
+              <span>Starting scale weight</span>
               <strong>{setup?formatNumber(setup.initialTotalG,4):'–'} <small>{setup?'g':''}</small></strong>
             </div>
             <div>
-              <span>Max. CO2 loss</span>
+              <span>Max. CO2 loss <FieldHelp label="Max. CO2 loss">{H.maxLoss}</FieldHelp></span>
               <strong>{setup?formatNumber(setup.expectedCo2LossG,4):'–'} <small>{setup?'g':''}</small></strong>
             </div>
             <div>
-              <span>50% reference</span>
+              <span>50% reference <FieldHelp label="50% reference">{H.reference}</FieldHelp></span>
               <strong>{fiftyWeight===null?'–':formatNumber(fiftyWeight,4)} <small>{fiftyWeight===null?'':'g'}</small></strong>
             </div>
             <div>
@@ -279,7 +282,7 @@ export function TrackerDashboard({
             </div>
           </div>
           {setup && theoreticalEnd !== null && <div className="tracker-dashboard-model-bound">
-            <span>100% theoretical endpoint</span>
+            <span>100% theoretical endpoint <FieldHelp label="100% theoretical endpoint">{H.reference}</FieldHelp></span>
             <strong>{formatNumber(theoreticalEnd,4)} g</strong>
           </div>}
           <div className="tracker-dashboard-disclaimer">

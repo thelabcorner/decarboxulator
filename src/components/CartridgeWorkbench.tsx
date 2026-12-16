@@ -1,6 +1,9 @@
-import { useCallback, useMemo, type CSSProperties } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { BreakdownCard, BreakdownGrid, BreakdownNotes } from './BreakdownDashboard';
+import { useCallback, useMemo } from 'react';
+import { Plus } from 'lucide-react';
+import { CompoundCard } from './CompoundCard';
 import { NumberField } from './NumberField';
+import { COMPOUND_COLORS } from '../lib/compoundColors';
 import { CompoundIdentitySelect } from './CompoundIdentitySelect';
 import { WorkspaceActions } from './WorkspaceActions';
 import { CalculatorStudio } from './CalculatorStudio';
@@ -22,14 +25,10 @@ const PROFILES: Record<string,CompoundRow[]> = {
   'Mixed cannabinoids':[{type:'THCa',parts:50},{type:'THC',parts:30},{type:'CBD',parts:15},{type:'Terpenes',parts:5}],
 };
 const ORIGINAL_DEFAULT = [{type:'THCa',parts:85},{type:'Terpenes',parts:10},{type:'CBN',parts:5}] as CompoundRow[];
-const DEFAULTS = {unit:'g' as const,cartCount:'10',cartCapacity:'1',
+export const DEFAULTS = {unit:'g' as const,cartCount:'10',cartCapacity:'1',
   rows:JSON.stringify(ORIGINAL_DEFAULT),acidTreatment:'convert' as AcidTreatment,
   batchMode:'target',startingBatch:'10',transferLoss:'0'};
-const COLORS: Record<CompoundType,string> = {
-  THC:'#74aa42',THCa:'#aaff00',CBD:'#589ac7',CBDa:'#79b7dd',
-  CBN:'#a184c2',CBNa:'#baa1d5',CBG:'#d2a74e',CBGa:'#edc675',
-  CBC:'#629f78',CBCa:'#92b69c',THCV:'#c583a8',Terpenes:'#47aba0',Other:'#9da2a9',
-};
+const COLORS = COMPOUND_COLORS;
 /** Actual starting weigh-out amounts. Not the finished composition percentages. */
 function StartingBatchBreakdown({items,stages,acidTreatment,transferLossG,recoverableWeightG,transferLossPercent,compact=false}: {
   items: ReadonlyArray<readonly [CompoundType,number]>;
@@ -78,7 +77,7 @@ function StartingBatchBreakdown({items,stages,acidTreatment,transferLossG,recove
     {!compact&&<div className="cartridge-bom-process" aria-label="Theoretical process mass balance">
       <div className="cartridge-bom-process-title">Modeled mass balance · terpenes added afterward</div>
       <dl className="cartridge-bom-process-list">
-        <div data-stage="co2"><dt>CO₂ released by acidic cannabinoids</dt><dd>− {formatNumber(stages.co2ReleasedG,3)} g</dd></div>
+        <div data-stage="co2"><dt>CO2 released by acidic cannabinoids</dt><dd>− {formatNumber(stages.co2ReleasedG,3)} g</dd></div>
         <div data-stage="cannabinoids-finished"><dt>Cannabinoids after modeled decarb</dt><dd>{formatNumber(stages.finishedCannabinoidsG,3)} g</dd></div>
         <div data-stage="pre-terpene-finished"><dt>Finished blend before terpenes</dt><dd>{formatNumber(stages.preTerpeneFinishedG,3)} g</dd></div>
         <div data-stage="terpenes-added"><dt>Terpenes added</dt><dd>+ {formatNumber(stages.terpeneAdditionG,3)} g</dd></div>
@@ -184,21 +183,15 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
         <div className="compound-editor">
           <div className="compound-editor-head" aria-hidden="true"><span>Compound</span><span>Parts</span><span/></div>
           <div className="studio-builder-list compound-editor-list">
-          {rows.map((row,i)=><div className="studio-builder-row compound-card" key={i}
-            style={{'--compound-color':COLORS[row.type]} as CSSProperties}>
-            <div className="compound-card-fields">
+           {rows.map((row,i)=><CompoundCard key={i} identity={row.type} disabled={rows.length<=1}
+             removeLabel={`Remove compound ${i+1}`} onRemove={()=>setRows(rows.filter((_,j)=>i!==j))}>
               <CompoundIdentitySelect id={`cart-type-${i}`} label="Starting compound" value={row.type}
                 compact colors={COLORS} onChange={type=>setRows(rows.map((r,j)=>i===j?{...r,type}:r))} types={COMPOUND_TYPES}/>
               <div className="compound-card-parts">
                 <NumberField id={`cart-parts-${i}`} label="Parts" suffix="pts" value={String(row.parts)}
                   onChange={v=>setRows(rows.map((r,j)=>i===j?{...r,parts:Number(v)||0}:r))}/>
               </div>
-              <button type="button" className="compound-card-remove" disabled={rows.length<=1}
-                title={`Remove ${row.type}`} aria-label={`Remove compound ${i+1}`}
-                onClick={()=>setRows(rows.filter((_,j)=>i!==j))}>
-                <Trash2 size={14} aria-hidden="true"/></button>
-            </div>
-          </div>)}
+           </CompoundCard>)}
           </div>
         </div>
         <button type="button" className="action-button action-button-secondary" disabled={rows.length>=MAX_COMPOUND_ROWS}
@@ -207,13 +200,16 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
       </div>
     </Panel>}
     output={<Panel title="Production output" detail="Beginning-to-final mass balance">
-      {result&&stages&&consolidated&&cap.value!==null?<>
-        <PrimaryResult label={targetMode?'Required starting blend':'Recoverable finished blend'}
+      {result&&stages&&consolidated&&cap.value!==null?<BreakdownGrid><div className="breakdown-column">
+        <BreakdownCard title="Result" kind="result"><PrimaryResult label={targetMode?'Required starting blend':'Recoverable finished blend'}
           value={formatNumber(targetMode?result.totalInputWeightG:result.recoverableWeightG,3)} unit=" g"/>
-        <StartingBatchBreakdown items={startingIngredients}
+        </BreakdownCard>
+<BreakdownCard title="Mass ledger" kind="stages"><StartingBatchBreakdown items={startingIngredients}
           stages={stages} acidTreatment={acidTreatment} transferLossG={result.transferLossG}
           recoverableWeightG={result.recoverableWeightG} transferLossPercent={result.transferLossPercent}/>
-        <Metrics>
+        </BreakdownCard>
+
+        </div><div className="breakdown-column"><BreakdownCard title="Batch summary" kind="metrics"><Metrics>
           <Metric label="Starting material" value={formatNumber(result.totalInputWeightG,3)} suffix="g"/>
           <Metric label="Gross finished mass" value={formatNumber(result.totalFinalWeightG,3)} suffix="g"/>
           <Metric label="Transfer loss" value={formatNumber(result.transferLossG,3)} suffix="g"/>
@@ -224,26 +220,28 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
           {result.acidBreakdown.map(entry=><Metric key={entry.acidType}
             label={`${entry.neutralType} from ${entry.acidType}`}
             value={formatNumber(entry.outputG,3)} suffix="g"/>)}
-        </Metrics>
-        <div className="studio-builder-title"><span className="small-label">Finished composition · after modeled conversion</span></div>
+        </Metrics></BreakdownCard>
+<BreakdownCard title="Finished composition" kind="composition"><div className="studio-builder-title"><span className="small-label">Finished composition · after modeled conversion</span></div>
         <div className="composition-bar" role="img" aria-label="Final formulation distribution">
           {types.map(([type,d])=><div className="comp-segment" key={type} style={{width:`${d.pct}%`,background:COLORS[type]}}
             title={`${type}: ${formatNumber(d.pct,2)}%`}>{d.pct>=9?`${formatNumber(d.pct,0)}%`:null}</div>)}
         </div>
         <div className="studio-legend">{types.map(([type,d])=><span key={type}>
           <i style={{background:COLORS[type]}}/>{type} · {formatNumber(d.pct,1)}%</span>)}</div>
-        <div className="formula-box">
+        </BreakdownCard>
+<BreakdownCard title="Composition detail" kind="records"><div className="formula-box">
           <span className="small-label">{extract?'Gross finished batch total / per portion':'Gross finished batch total / per cartridge'}</span>
           {types.map(([type,d])=><div className="per-cart-row" key={type}>
             <span>{type} · {formatNumber(d.weightG,3)} g total</span>
             <span>{formatNumber(d.weightG/result.totalFinalWeightG*(cap.value ?? 0),3)} g / {extract?'portion':'cart'}</span>
           </div>)}
         </div>
-        {result.warnings.crystallization&&<Notice variant="warning">THCa percentage is above the screening threshold. Actual crystallization is dependent on thermodynamics, composition, temperature and time; this calculator cannot predict solubility.</Notice>}
+        </BreakdownCard>
+</div><BreakdownNotes>{result.warnings.crystallization&&<Notice variant="warning">THCa percentage is above the screening threshold. Actual crystallization is dependent on thermodynamics, composition, temperature and time; this calculator cannot predict solubility.</Notice>}
         {result.warnings.cbdCryst&&<Notice variant="warning">CBD percentage is above a qualitative screening threshold, not a measured solubility limit.</Notice>}
         {result.warnings.terpenes&&<Notice variant="warning">High terpene fraction: verify material compatibility and measured formulation properties independently.</Notice>}
-        <Notice>Terpenes are modeled as an addition after decarboxylation. Starting mass without terpenes includes any Other materials, which remain separately identified and are not assumed suitable for heating. Acid-to-neutral CO₂ loss is theoretical. Entered transfer loss is applied uniformly to the finished blend after terpene addition; it is not measured conversion efficiency, evaporation, chemical degradation, or an empirically predicted yield.</Notice>
-      </>:<Unavailable>Provide a valid positive capacity, batch quantity, and recipe with at least one positive part.</Unavailable>}
+        <Notice>Terpenes are modeled as an addition after decarboxylation. Starting mass without terpenes includes any Other materials, which remain separately identified and are not assumed suitable for heating. Acid-to-neutral CO2 loss is theoretical. Entered transfer loss is applied uniformly to the finished blend after terpene addition; it is not measured conversion efficiency, evaporation, chemical degradation, or an empirically predicted yield.</Notice>
+      </BreakdownNotes></BreakdownGrid>:<Unavailable>Provide a valid positive capacity, batch quantity, and recipe with at least one positive part.</Unavailable>}
     </Panel>}
   />;
 }

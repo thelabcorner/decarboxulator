@@ -1,0 +1,90 @@
+/* V4 analytical surfaces. Responsive to workspace width, not screen width. */
+.breakdown-surface{container:breakdown / inline-size;min-width:0;display:grid;gap:10px}
+.calculator-studio .breakdown-surface>.studio-panel{border:0;background:none;overflow:visible}
+.calculator-studio .breakdown-surface>.studio-panel>.panel-heading{padding:2px 0 10px;border:0;min-height:32px;gap:8px}
+.calculator-studio .breakdown-surface>.studio-panel>.panel-heading h2{font-size:14px;font-weight:680;letter-spacing:-.2px}
+.calculator-studio .breakdown-surface>.studio-panel>.panel-heading p{font-size:11px;line-height:1.5}
+.calculator-studio .breakdown-surface>.studio-panel>.panel-content{padding:0}
+.breakdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;min-width:0}
+.breakdown-column{display:grid;gap:10px;align-content:start;min-width:0}
+.breakdown-grid>.breakdown-card[data-kind="result"]{align-self:stretch}
+.breakdown-grid>.breakdown-card[data-kind="balance"]{align-self:stretch}
+.breakdown-surface .breakdown-card[data-kind="result"] .breakdown-card-content{flex:1;align-content:center}
+.breakdown-surface .breakdown-card[data-kind="balance"] .breakdown-card-content{flex:1;align-content:center}
+.breakdown-surface .breakdown-card[data-wide=true] .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container breakdown (max-width:740px){.breakdown-surface .breakdown-card[data-wide=true] .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.breakdown-surface .terpene-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:1px;background:var(--border-subtle);border-radius:5px}
+.breakdown-surface .terpene-data>div{background:var(--panel-inset);padding:8px;min-width:0}
+.breakdown-surface .terpene-data strong{overflow-wrap:anywhere}
+.breakdown-surface .pressure-analysis-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container breakdown (max-width:650px){.breakdown-surface .pressure-analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.breakdown-surface .instrument-related{margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:11px;line-height:1.55}
+.breakdown-surface .instrument-related a,.breakdown-surface .breakdown-card-content>a{color:var(--accent-ink);font-weight:600;overflow-wrap:anywhere}
+.breakdown-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--panel);overflow:hidden}
+.breakdown-card[data-wide=true],.breakdown-notes{grid-column:1/-1}
+.breakdown-card-header{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 11px;border-bottom:1px solid var(--border-subtle);min-width:0}
+.breakdown-card-icon{display:grid;place-items:center;width:26px;height:26px;flex:none;background:var(--panel-inset);color:var(--muted);border:1px solid var(--border);border-radius:5px}
+.breakdown-card[data-kind=result] .breakdown-card-icon,.breakdown-card[data-kind=chart] .breakdown-card-icon{color:var(--accent-ink)}
+.breakdown-card-copy{flex:1;min-width:0}
+.breakdown-card-copy h3{margin:0;font-size:12px;font-weight:650;letter-spacing:-.12px;color:var(--strong);line-height:1.4}
+.breakdown-card-copy p{margin:2px 0 0;font-size:10px;color:var(--muted);line-height:1.4}
+.breakdown-card-content{display:grid;gap:10px;padding:12px;min-width:0}
+.breakdown-card-content>*{min-width:0;max-width:100%}
+.breakdown-surface .primary-result{margin:0;padding:15px 13px;background:var(--panel-inset);border:1px solid var(--border-subtle);border-radius:5px;min-width:0}
+.breakdown-surface .primary-result .primary-number{font-size:clamp(26px,4cqw,42px);line-height:1.2;letter-spacing:-1px;overflow-wrap:anywhere;white-space:normal}
+.breakdown-surface .primary-result .primary-number small{font-size:12px;letter-spacing:0}
+.breakdown-surface .metric-grid{margin:0;gap:1px;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--border-subtle);border:1px solid var(--border-subtle);border-radius:5px;overflow:hidden}
+.breakdown-surface .metric-grid>.metric{padding:11px 10px;min-width:0;background:var(--panel-inset);border:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.breakdown-surface .metric dt{color:var(--muted);font-size:10.5px;font-weight:520;line-height:1.4;overflow-wrap:anywhere}
+.breakdown-surface .metric dd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:0;font-size:17px;font-weight:650;line-height:1.3;letter-spacing:-.3px;overflow-wrap:anywhere;white-space:normal}
+.breakdown-surface .metric dd span{min-width:0;overflow-wrap:anywhere}
+.breakdown-surface .metric dd small{font-size:10px;letter-spacing:0;color:var(--muted)}
+.breakdown-surface .metric-accent dd{color:var(--accent-ink)}
+.breakdown-surface .metric p{font-size:10px;line-height:1.5;margin:0}
+.breakdown-surface .mass-balance{margin:0;padding:12px;border-color:var(--border);background:var(--panel-inset)}
+.breakdown-surface .mass-balance-track{height:13px;background:#d3a368;border-radius:4px}
+.breakdown-surface .mass-balance-track>span{background:var(--accent);border-right:0}
+.breakdown-surface .mass-dot-released{background:#d3a368}
+.breakdown-surface .mass-balance-legend{justify-content:space-between;gap:8px}
+.breakdown-surface .mass-balance-legend span{font-size:11px;line-height:1.4}
+.breakdown-surface .composition-bar{margin:0;height:16px;border-radius:4px}
+.breakdown-surface .composition-bar .comp-segment{font-size:0}
+.breakdown-surface .studio-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);border-radius:5px;overflow:hidden}
+.breakdown-surface .studio-legend span{padding:8px;background:var(--panel-inset);color:var(--ink);font-size:11px;min-width:0;overflow-wrap:anywhere}
+.breakdown-surface .formula-box{padding:0;border:0;background:none}
+.breakdown-surface .per-cart-row{min-width:0;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);font-size:11px;line-height:1.4}
+.breakdown-surface .per-cart-row:last-child{border-bottom:0}
+.breakdown-surface .per-cart-row>span:first-child{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.breakdown-surface .per-cart-row>span:last-child{color:var(--strong);font-weight:620;min-width:0;text-align:right;overflow-wrap:anywhere}
+.breakdown-notes{display:grid;gap:7px;min-width:0}
+.breakdown-surface .notice{margin:0;align-items:flex-start;padding:10px 12px;border-radius:5px;font-size:11px;line-height:1.55}
+.breakdown-surface .notice p{margin:0}
+.breakdown-surface .notice svg{flex:none;margin-top:2px}
+.breakdown-surface .terpene-chart{padding:0;border:0}
+.breakdown-surface .terpene-data{margin:0}
+.breakdown-surface .terpene-comparison{gap:3px}
+.breakdown-surface .terpene-comparison>div{padding:9px 10px}
+.breakdown-surface .cartridge-bom{border-radius:5px}
+.breakdown-surface .kinetic-fit-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--border-subtle);border-radius:5px;overflow:hidden;background:var(--border-subtle)}
+.breakdown-surface .kinetic-fit-stats>div{padding:10px;min-width:0;background:var(--panel-inset);border:0;display:grid;gap:4px}
+.breakdown-surface .kinetic-fit-stats strong{font-size:14px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.breakdown-surface .kinetic-fit-stats strong small{display:block;font-size:10px;line-height:1.5;color:var(--muted)}
+.breakdown-surface .kinetic-fit-stats>div>span{font-size:10.5px;line-height:1.4;color:var(--muted)}
+.breakdown-surface .tracker-chart-wrap,.breakdown-surface .kinetic-chart-shell,.breakdown-surface .pressure-tracker-chart-wrap{max-width:100%;margin:0}
+.breakdown-surface .unavailable{padding:18px 12px;border:1px dashed var(--border);border-radius:6px;background:var(--panel-inset);text-align:center}
+.breakdown-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+.breakdown-toolbar-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10.5px;line-height:1.4}
+.breakdown-toolbar-label svg{color:var(--accent-ink);flex:none}
+.breakdown-toolbar .calculator-app-return{padding:6px 9px;font-size:11px;gap:6px;min-height:28px}
+.breakdown-toolbar .calculator-app-return svg:last-child{margin:0}
+@container breakdown (max-width:650px){.breakdown-grid{grid-template-columns:minmax(0,1fr)}}
+@container breakdown (max-width:340px){
+ .breakdown-card-content{padding:9px;gap:8px}
+ .breakdown-card-header{padding:7px 9px}
+ .breakdown-surface .metric-grid>.metric{padding:9px 8px}
+ .breakdown-surface .metric dd{font-size:15px}
+ .breakdown-surface .studio-legend{grid-template-columns:minmax(0,1fr)}
+ .breakdown-toolbar{padding:7px}
+}
+@media(pointer:coarse){.breakdown-toolbar .calculator-app-return{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.breakdown-surface .comp-segment,.breakdown-surface .mass-balance-track>span{transition:none}}

@@ -1,3 +1,4 @@
+import { BreakdownCard, BreakdownGrid, BreakdownNotes } from './BreakdownDashboard';
 import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Copy } from 'lucide-react';
@@ -17,20 +18,20 @@ import {
 } from '../lib/decarb';
 
 type MassFields = { unit: UnitKey; amount: string; cannabinoid: AcidCannabinoid };
-const CONVERSION_DEFAULTS: MassFields & {direction: Direction} = {
+export const CONVERSION_DEFAULTS: MassFields & {direction: Direction} = {
   unit:'g',amount:'10',direction:'decarb',cannabinoid:DEFAULT_ACID_CANNABINOID,
 };
-const REVERSE_CONVERSION_DEFAULTS: typeof CONVERSION_DEFAULTS = {...CONVERSION_DEFAULTS,direction:'reverse'};
+export const REVERSE_CONVERSION_DEFAULTS: typeof CONVERSION_DEFAULTS = {...CONVERSION_DEFAULTS,direction:'reverse'};
 const DIRECTION_ENTRY_FIELDS = ['direction'] as const;
 const CONVERSION_PRESETS: Record<UnitKey, Record<Direction, readonly number[]>> = {
   mg: {decarb:[100,1000,5000,10000,50000],reverse:[100,1000,5000,10000,50000]},
   g: {decarb:[1,10,50,100,1000],reverse:[1,10,50,100,1000]},
   kg: {decarb:[0.001,0.01,0.05,0.1,1],reverse:[0.001,0.01,0.05,0.1,1]},
 };
-const BATCH_DEFAULTS: MassFields & {percent:string} = {
+export const BATCH_DEFAULTS: MassFields & {percent:string} = {
   unit:'g',amount:'100',percent:'85',cannabinoid:DEFAULT_ACID_CANNABINOID,
 };
-const ANALYZER_DEFAULTS: MassFields & {final:string} = {
+export const ANALYZER_DEFAULTS: MassFields & {final:string} = {
   unit:'g',amount:'50',final:'46.25',cannabinoid:DEFAULT_ACID_CANNABINOID,
 };
 
@@ -71,7 +72,7 @@ export function ConversionCalculator({entryDirection}: {entryDirection?: Directi
     } else workspace.setField('direction',next);
   }
   return (
-    <CalculatorStudio name={isDecarb ? `${chemistry.acid} → ${chemistry.neutral}` : `${chemistry.neutral} → ${chemistry.acid}`} category="Stoichiometry"
+    <CalculatorStudio name={isDecarb ? `${chemistry.acid} → ${chemistry.neutral}` : `${chemistry.acid} ← ${chemistry.neutral}`} category="Stoichiometry"
       summary={isDecarb ? 'Product yield · molecular mass model' : 'Starting mass needed · inverse mass calculation'} label={isDecarb ? `Theoretical ${to} produced` : `Equivalent starting ${to}`}
       value={result ? formatAmount(result.outputGrams,unit) : null} unit={unit}
       note={isDecarb ? 'Assumes complete conversion' : 'Target mass equivalent, not a reverse reaction'}
@@ -88,11 +89,10 @@ export function ConversionCalculator({entryDirection}: {entryDirection?: Directi
               <strong>{chemistry.acid} → {chemistry.neutral}</strong><small>Product yield</small>
             </button>
             <button type="button" aria-pressed={direction==='reverse'} onClick={()=>changeDirection('reverse')}>
-              <strong>{chemistry.neutral} → {chemistry.acid}</strong><small>Starting mass needed</small>
+              <strong>{chemistry.acid} ← {chemistry.neutral}</strong><small>Starting mass needed</small>
             </button>
           </div>
            <CannabinoidSelector context="conversion" value={cannabinoid} onChange={next=>workspace.setField('cannabinoid',next)}/>
-           {!isDecarb && <p className="studio-chemical-method-note">Enter a {chemistry.neutral} target. The output is the {chemistry.acid} starting mass equivalent for complete decarboxylation. It does not represent {chemistry.neutral} converting into {chemistry.acid}.</p>}
           <FieldGrid>
             <NumberField id="convert-amount" label={isDecarb ? `Starting ${from} mass` : `Target ${from} mass`}
               value={amount} onChange={value=>workspace.setField('amount',value)} error={parsed.error}
@@ -106,6 +106,7 @@ export function ConversionCalculator({entryDirection}: {entryDirection?: Directi
                 key={value} onClick={()=>workspace.setField('amount',String(value))}>{value} {unit}</button>)}
             </div>
           </div>
+          {!isDecarb && <p className="studio-chemical-method-note">Target planning only, not reverse chemistry.</p>}
           <div className="formula-box">
             <span className="small-label">{isDecarb ? 'Theoretical decarboxylation' : 'Required-input calculation'}</span>
             <Formula tex={isDecarb
@@ -118,23 +119,26 @@ export function ConversionCalculator({entryDirection}: {entryDirection?: Directi
       </Panel>}
       output={<Panel title="Calculated output" detail="Computed from the entered mass"
         action={result ? <CopyResult value={`${formatAmount(result.outputGrams,unit)} ${unit}`}/> : undefined}>
-        {result ? <>
-          <PrimaryResult label={isDecarb ? `Theoretical ${to} produced` : `Equivalent starting ${to}`}
+        {result ? <BreakdownGrid>
+          <BreakdownCard title="Result" kind="result"><PrimaryResult label={isDecarb ? `Theoretical ${to} produced` : `Equivalent starting ${to}`}
             value={formatAmount(result.outputGrams,unit)} unit={unit}
             note={isDecarb ? 'Assumes complete stoichiometric conversion' : 'Mass-equivalence calculation, not a reverse chemical reaction'}/>
-          <MassBalance retained={isDecarb ? result.outputGrams : grams!} released={result.co2Grams}
+          </BreakdownCard>
+<BreakdownCard title="Mass distribution" kind="balance"><MassBalance retained={isDecarb ? result.outputGrams : grams!} released={result.co2Grams}
             retainedLabel={`${chemistry.neutral}-equivalent mass`} releasedLabel="Associated CO2 mass"/>
-          <Metrics>
+          </BreakdownCard>
+<BreakdownCard title="Detailed values" kind="metrics" wide><Metrics>
             <Metric label={isDecarb ? 'Potential CO2 released' : 'Potential CO2 at complete conversion'} value={formatAmount(result.co2Grams,unit)} suffix={unit}/>
             <Metric label={`${chemistry.acid} mass retained as ${chemistry.neutral}`}
               value={formatNumber(chemistry.ratio*100,3)} suffix="%"/>
             <Metric label="CO2 mass fraction" value={formatNumber(chemistry.co2Ratio*100,3)} suffix="%"/>
             <Metric label="Molar mass difference" value={formatNumber(chemistry.co2Mw,4)} suffix="g/mol"/>
           </Metrics>
-          <Notice>{isDecarb
+          </BreakdownCard>
+<BreakdownNotes><Notice>{isDecarb
             ? 'Theoretical maximum. Actual conversion kinetics, by-products, and losses depend on the cannabinoid and process, and are not modeled.'
             : `This estimates the ${chemistry.acid} mass equivalent of a target ${chemistry.neutral} mass. It does not imply a reverse chemical reaction.`}</Notice>
-        </> : <Unavailable>Enter a valid amount to calculate a result.</Unavailable>}
+        </BreakdownNotes></BreakdownGrid> : <Unavailable>Enter a valid amount to calculate a result.</Unavailable>}
       </Panel>}
     />
   );
@@ -180,20 +184,23 @@ export function BatchCalculator() {
         </div>
       </Panel>}
       output={<Panel title="Theoretical batch yield" detail="Mass balance after complete conversion">
-        {result ? <>
-          <PrimaryResult label={`Potential ${chemistry.neutral} produced`}
+        {result ? <BreakdownGrid>
+          <BreakdownCard title="Result" kind="result"><PrimaryResult label={`Potential ${chemistry.neutral} produced`}
             value={formatAmount(result.thcGrams,unit)} unit={unit}/>
-          <MassBalance retained={result.finalWeightGrams} released={result.co2Grams}
+          </BreakdownCard>
+<BreakdownCard title="Mass distribution" kind="balance"><MassBalance retained={result.finalWeightGrams} released={result.co2Grams}
             retainedLabel="Final batch" releasedLabel="CO2 released"/>
-          <Metrics>
+          </BreakdownCard>
+<BreakdownCard title="Detailed values" kind="metrics" wide><Metrics>
             <Metric label={`${chemistry.acid} before heating`} value={formatAmount(result.thcaGrams,unit)} suffix={unit}/>
             <Metric label="CO2 released" value={formatAmount(result.co2Grams,unit)} suffix={unit}/>
             <Metric label="Final batch mass" value={formatAmount(result.finalWeightGrams,unit)} suffix={unit}/>
             <Metric label={`Final ${chemistry.neutral} concentration`}
               value={formatNumber(result.finalThcPercent,2)} suffix="%" accent/>
           </Metrics>
-          <Notice>{`Assumes other mass remains unchanged, no pre-existing ${chemistry.neutral}, complete conversion, and no additional volatile or degradation losses. This is not a kinetics prediction.`}</Notice>
-        </> : <Unavailable>{`Enter a valid batch mass and ${chemistry.acid} percentage.`}</Unavailable>}
+          </BreakdownCard>
+<BreakdownNotes><Notice>{`Assumes other mass remains unchanged, no pre-existing ${chemistry.neutral}, complete conversion, and no additional volatile or degradation losses. This is not a kinetics prediction.`}</Notice>
+        </BreakdownNotes></BreakdownGrid> : <Unavailable>{`Enter a valid batch mass and ${chemistry.acid} percentage.`}</Unavailable>}
       </Panel>}
     />
   );
@@ -226,7 +233,7 @@ export function AnalyzerCalculator() {
         <div className="input-stack">
           <CannabinoidSelector context="analysis" value={cannabinoid} onChange={next=>workspace.setField('cannabinoid',next)}/>
           <FieldGrid>
-            <NumberField id="analyzer-start" label="Initial sample mass" value={amount}
+            <NumberField id="analyzer-start" label="Starting sample mass" value={amount}
               onChange={value=>workspace.setField('amount',value)} error={parsed.error} suffix={unit} prominent/>
             <UnitSelector value={unit} onChange={value=>workspace.setMassUnit(value,['amount','final'])}/>
           </FieldGrid>
@@ -241,18 +248,20 @@ export function AnalyzerCalculator() {
         </div>
       </Panel>}
       output={<Panel title="Composition estimate" detail="Assumes all lost mass was CO2">
-        {result ? <>
-          <PrimaryResult label={`Estimated original ${chemistry.acid}`}
+        {result ? <BreakdownGrid>
+          <BreakdownCard title="Result" kind="result"><PrimaryResult label={`Estimated original ${chemistry.acid}`}
             value={formatNumber(result.thcaPercent,2)} unit="%"/>
-          <Metrics>
+          </BreakdownCard>
+<BreakdownCard title="Detailed values" kind="metrics"><Metrics>
             <Metric label={`${chemistry.acid} in original sample`} value={formatAmount(result.thcaGrams,unit)} suffix={unit}/>
             <Metric label={`${chemistry.neutral} after conversion`} value={formatAmount(result.thcGrams,unit)} suffix={unit}/>
             <Metric label="Observed mass loss" value={formatAmount(result.lossGrams,unit)} suffix={unit}/>
             <Metric label={`Estimated final ${chemistry.neutral} %`}
               value={formatNumber(result.thcPercentAfter,2)} suffix="%"/>
           </Metrics>
-          <Notice variant="warning">This is not a validated potency assay. Water, terpenes, solvents, other acidic cannabinoids, and incomplete reactions confound a mass-loss estimate. Never assume all lost mass is CO2.</Notice>
-        </> : <Unavailable>{impossible
+          </BreakdownCard>
+<BreakdownNotes><Notice variant="warning">This is not a validated potency assay. Water, terpenes, solvents, other acidic cannabinoids, and incomplete reactions confound a mass-loss estimate. Never assume all lost mass is CO2.</Notice>
+        </BreakdownNotes></BreakdownGrid> : <Unavailable>{impossible
           ? `The mass change cannot be explained by the ${chemistry.acid} → ${chemistry.neutral} reaction alone. Check sample values and other volatile losses.`
           : 'Enter initial and final sample weights to estimate composition.'}</Unavailable>}
       </Panel>}

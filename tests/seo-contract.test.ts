@@ -22,7 +22,7 @@ describe('prerendered SEO contract', () => {
   const pages = [HOME, ...TOOLS, GUIDE];
 
   it('publishes one consistent, unique, branded title across search and social metadata', () => {
-    const routes = [HOME, ...TOOLS, FAQ, GUIDE, ...ARTICLES];
+    const routes = [HOME, ...TOOLS, GUIDE, ...ARTICLES];
     const seen = new Set<string>();
     for (const page of routes) {
       const fullTitle = searchTitle(page);
@@ -41,8 +41,13 @@ describe('prerendered SEO contract', () => {
     }
   });
 
-  it('provides fourteen distinct stable canonicals and route OG images', () => {
-    expect(pages).toHaveLength(14);
+  it('uses one canonical FAQ and scientific reference', () => {
+    expect(FAQ).toBe(GUIDE);
+    expect(metadata(FAQ).graph.some(entity => entity['@type'] === 'FAQPage')).toBe(true);
+  });
+
+  it('provides distinct stable canonicals and route OG images', () => {
+    expect(pages).toHaveLength(TOOLS.length + 2);
     expect(new Set(pages.map(page => canonical(page.path))).size).toBe(pages.length);
     expect(new Set(pages.map(page => ogImagePath(page.path))).size).toBe(pages.length);
     for (const page of pages) {

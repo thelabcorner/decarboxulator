@@ -5,7 +5,7 @@
 .studio-chemical-identity .studio-cannabinoid-select{max-width:none}
 .studio-chemical-product{min-width:0}
 .studio-chemical-product-value{height:34px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 9px;border:1px solid var(--border-subtle);border-radius:5px;background:var(--panel);color:var(--ink);}
-.studio-chemical-product-value strong{font-size:12px;font-weight:650;}
+.studio-chemical-product-value strong{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;}
 .studio-chemical-product-value small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px;}
 .studio-chemical-hint{margin:0;color:var(--muted);font-size:10.5px;line-height:1.5;}
 .studio-chemical-method-note{margin:0;padding:7px 9px;color:var(--muted);background:var(--panel-inset);border-left:2px solid var(--border);font-size:11px;line-height:1.55;}

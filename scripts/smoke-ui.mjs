@@ -178,8 +178,8 @@ for (const viewport of sizes) {
        await page.goto(base+'/tools/thca-to-thc',{waitUntil:'networkidle'});
        const method = page.locator('#tool-reference');
        if (await method.evaluate(el=>el.open)) {failed++;console.error('FAIL method disclosure should start collapsed');}
-       await page.locator('.tool-heading-reference').click();
-       if (!await method.evaluate(el=>el.open)) {failed++;console.error('FAIL method link does not open reference');}
+       await method.locator(':scope > summary').click();
+       if (!await method.evaluate(el=>el.open)) {failed++;console.error('FAIL method disclosure does not open reference');}
        else console.log('PASS collapsible SEO reference');
      } catch (error) { failed++; console.error('ERROR mobile interactions', error.message); }
   }

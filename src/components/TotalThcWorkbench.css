@@ -1,0 +1,19 @@
+/* Compact analytical cards consistent with the studio's opaque zinc surfaces. */
+.total-thc-overview{display:grid;gap:8px;padding:10px;min-width:0}
+.total-thc-contributions{display:grid;gap:7px;min-width:0}
+.total-thc-chart{display:flex;height:13px;border-radius:4px;background:var(--panel-inset);border:1px solid var(--border);overflow:hidden}
+.total-thc-chart span[data-component=neutral],.total-thc-legend i[data-component=neutral]{background:var(--accent-ink)}
+.total-thc-chart span[data-component=acid],.total-thc-legend i[data-component=acid]{background:#71717a}
+.total-thc-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.total-thc-legend>span{display:flex;align-items:center;gap:6px}
+.total-thc-legend i{width:8px;height:8px;border-radius:2px;flex:none}
+.total-thc-legend strong{color:var(--strong);font-weight:600}
+.total-thc-sum{padding-top:7px;border-top:1px solid var(--border);color:var(--strong)}
+.total-thc-basis-card{display:grid;gap:5px;border:1px solid var(--border);border-radius:6px;padding:10px;background:var(--panel-inset)}
+.total-thc-basis-card>.metadata-badge{justify-self:start}
+.total-thc-basis-card>strong{font-size:18px;color:var(--strong);font-weight:600}
+.total-thc-basis-card>small,.total-thc-formula-card small{font-size:11px;color:var(--muted);line-height:1.4}
+.total-thc-formula-card{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:6px;padding:9px;background:var(--panel-inset)}
+.total-thc-formula-card svg{color:var(--accent-ink);flex:none}
+.total-thc-formula-card>div{display:grid;gap:3px;min-width:0}
+.total-thc-formula-card strong{font-size:12px;color:var(--strong);overflow-wrap:anywhere}

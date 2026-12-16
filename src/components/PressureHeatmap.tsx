@@ -1,11 +1,11 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { ArrowDownRight, ArrowUpRight, Crosshair, Grid3x3, SlidersHorizontal } from 'lucide-react';
 import { formatNumber } from '../lib/decarb';
-import { PRESSURE_CENTER_INDEX, type HeatmapCell } from '../lib/pressure';
+import { PRESSURE_CENTER_INDEX, temperatureUnitLabel, type HeatmapCell, type TempUnit } from '../lib/pressure';
 
 interface Props {
   cells: HeatmapCell[][];
-  unit: 'F' | 'C';
+  unit: TempUnit;
   currentPsi: number;
   onUseScenario: (temperature: number, volume: number) => void;
 }
@@ -63,9 +63,8 @@ export function PressureHeatmap({cells,unit,currentPsi,onUseScenario}:Props) {
   return <section className="pressure-field" id="pressure-landscape" aria-label="Pressure scenario map">
     <header className="pressure-field-top">
       <div className="pressure-field-heading">
-        <span className="pressure-eyebrow"><Grid3x3 size={13} aria-hidden="true"/> LIVE MODEL FIELD</span>
-        <h2>Pressure landscape</h2>
-        <p>Temperature × free headspace · every cell calculated independently</p>
+        <div className="pressure-field-identity"><h2>Pressure landscape</h2><span className="pressure-eyebrow metadata-badge"><Grid3x3 size={11} aria-hidden="true"/> Live</span></div>
+        <p>Temperature × free headspace</p>
       </div>
       <div className="pressure-field-context"><Crosshair size={14} aria-hidden="true"/>
         Centered on your setup</div>
@@ -75,13 +74,13 @@ export function PressureHeatmap({cells,unit,currentPsi,onUseScenario}:Props) {
         <SlidersHorizontal size={14}/><span>Inputs</span>
       </button>
     </header>
-    <div className="pressure-field-axis-label">PROCESS TEMPERATURE <span>°{unit} →</span></div>
+    <div className="pressure-field-axis-label">PROCESS TEMPERATURE <span>{temperatureUnitLabel(unit)} →</span></div>
     <div className="pressure-map-frame" role="group" aria-label="Computed gauge pressure by headspace and temperature. Use arrow keys to explore.">
       <div className="pressure-map-grid">
         <div className="pressure-grid-corner"><span>GAS SPACE</span><small>fl oz ↓</small></div>
         {cells[0].map((cell,c)=><div key={'h'+c}
           className={'pressure-grid-col-head'+(c===0||c===6?' pressure-map-outer':'')} aria-hidden="true">
-          {AXIS_LABEL(cell.tempValue)}<span>°{unit}</span></div>)}
+          {AXIS_LABEL(cell.tempValue)}<span>{temperatureUnitLabel(unit)}</span></div>)}
         {cells.map((rCells,r)=>[
           <div className={'pressure-grid-row-head'+(r===0||r===6?' pressure-map-outer':'')} key={'r'+r}>
             <strong>{AXIS_LABEL(rCells[0].headspaceFloz)}</strong><small>fl oz</small>
@@ -94,34 +93,34 @@ export function PressureHeatmap({cells,unit,currentPsi,onUseScenario}:Props) {
               className={'pressure-map-cell'+((r===0||r===6||c===0||c===6)?' pressure-map-outer':'')}
               data-tone={tone} data-current={cell.isCurrent} data-selected={r===row&&c===col}
               aria-pressed={r===row&&c===col}
-              aria-label={`${AXIS_LABEL(cell.headspaceFloz)} fluid ounce headspace, ${AXIS_LABEL(cell.tempValue)} degrees ${unit==='F'?'Fahrenheit':'Celsius'}: ${reading(cell.pGaugePsi)} psi gauge${cell.isCurrent?', current setup':''}`}
-              title={`${AXIS_LABEL(cell.tempValue)}°${unit} · ${AXIS_LABEL(cell.headspaceFloz)} fl oz · ${reading(cell.pGaugePsi)} PSIG`}
+              aria-label={`${AXIS_LABEL(cell.headspaceFloz)} fluid ounce headspace, ${AXIS_LABEL(cell.tempValue)} ${unit==='K'?'kelvin':unit==='F'?'degrees Fahrenheit':'degrees Celsius'}: ${reading(cell.pGaugePsi)} psi gauge${cell.isCurrent?', current setup':''}`}
+              title={`${AXIS_LABEL(cell.tempValue)}${temperatureUnitLabel(unit)} · ${AXIS_LABEL(cell.headspaceFloz)} fl oz · ${reading(cell.pGaugePsi)} PSIG`}
               tabIndex={r===row&&c===col?0:-1}
               onClick={()=>setSelection([r,c])}
               onKeyDown={event=>keyMove(event,r,c)}>
               {cell.isCurrent&&<Crosshair className="pressure-cell-crosshair" size={12} aria-hidden="true"/>}
               <span>{reading(cell.pGaugePsi)}</span>
-              <small>psi</small>
+              <small>PSIG</small>
             </button>;
           }),
         ])}
       </div>
     </div>
     <div className="pressure-scale">
-      <span>Lower within this study</span>
+      <span>Lower pressure</span>
       <div className="pressure-scale-swatches" aria-hidden="true">
         {[0,1,2,3,4,5,6].map(t=><i key={t} data-tone={t}/>)}
       </div>
-      <span>Higher within this study</span>
+      <span>Higher pressure</span>
     </div>
     <div className="pressure-inspector" aria-live="polite">
       <div className="pressure-inspector-reading">
-        <span className="pressure-inspector-kicker">{active?'CURRENT SETUP':'SELECTED SCENARIO'}</span>
+        <span className="pressure-inspector-kicker">{active?'Current setup':'Selected scenario'}</span>
         <div className="pressure-inspector-value"><strong>{reading(selected.pGaugePsi)}</strong><span>PSI gauge</span></div>
-        <div className="pressure-inspector-context">{AXIS_LABEL(selected.tempValue)}°{unit} <span>·</span> {AXIS_LABEL(selected.headspaceFloz)} fl oz free gas</div>
+        <div className="pressure-inspector-context">{AXIS_LABEL(selected.tempValue)}{temperatureUnitLabel(unit)} <span>·</span> {AXIS_LABEL(selected.headspaceFloz)} fl oz free gas</div>
       </div>
       <div className="pressure-inspector-delta">
-        {active?<><Crosshair size={15}/> Exact input intersection</>:
+        {active?<><Crosshair size={15}/> Current inputs</>:
           <>{delta>=0?<ArrowUpRight size={17}/>:<ArrowDownRight size={17}/>}
           <strong>{delta>0?'+':''}{reading(delta)} PSI</strong><span>relative to current setup</span></>}
       </div>
@@ -135,7 +134,7 @@ export function PressureHeatmap({cells,unit,currentPsi,onUseScenario}:Props) {
     </div>
     <div className="pressure-field-foot">
       <strong>Reading the field</strong>
-      <span>Color is relative pressure magnitude, not a safety threshold. The lime outline marks your exact inputs; select any cell to inspect its modeled pressure.</span>
+      <span>Colors show relative pressure, not safety. Lime marks your current inputs.</span>
     </div>
   </section>;
 }

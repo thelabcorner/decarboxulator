@@ -84,7 +84,7 @@ export const ARTICLES = [
       ] },
     ],
     toolLabel: 'Calculate potential total THC from lab percentages',
-    toolPath: '/tools/edible-dosage',
+    toolPath: '/tools/total-thc',
     references: [pubchemTHCA, pubchemTHC, { label: 'USDA: Hemp regulatory context', url: 'https://www.ams.usda.gov/rules-regulations/hemp' }],
     questions: [
       { question: 'Can I add THCa percent directly to THC percent?', answer: 'No. THCa has a greater molecular mass. Potential total THC on a common percentage basis is THC + THCa × (314.46 / 358.47).' },

@@ -240,16 +240,15 @@ try {
         const newVol=await page.locator('#pressure-vol').inputValue();
         check(oldTemp!==newTemp||oldVol!==newVol,
           pressureLabel+' selected scenario updates actual calculator fields');
-        // Vacuum and atmospheric baselines must be discoverable without opening
-        // the advanced assumptions disclosure. The field must propagate to the
-        // gauge KPI and all 49 independent pressure scenario evaluations.
+        // Advanced assumptions remain editable and visible in the collapsed summary.
         const startPressure=pressure.locator('#pressure-start-pressure');
         const ambientPressure=pressure.locator('#pressure-ambient');
         const startPresets=pressure.getByRole('group',{name:'Initial pressure examples'});
         const atmPreset=startPresets.getByRole('button',{name:'At ambient'});
         const vacuumPreset=startPresets.getByRole('button',{name:/50% ambient/});
-        check(await startPressure.isVisible()&&await ambientPressure.isVisible(),
-          pressureLabel+' initial PSIA and reference ambient are top-level editable fields');
+        check(!await startPressure.isVisible()&&await pressure.locator('.pressure-assumption-status').isVisible(), pressureLabel+' assumptions summarized while collapsed');
+        await pressure.locator('.pressure-advanced-group > .advanced-fields > summary').click();
+        check(await startPressure.isVisible()&&await ambientPressure.isVisible(),pressureLabel+' initial pressure fields accessible under advanced settings');
         await atmPreset.click();
         const ambientValue=Number(await ambientPressure.inputValue());
         const atmosphereGauge=Number((await gauge.innerText()).replace(/[^0-9.-]/g,''));

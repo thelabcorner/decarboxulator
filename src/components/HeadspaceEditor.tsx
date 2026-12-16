@@ -1,3 +1,5 @@
+import { FieldHelp } from './FieldHelp';
+import { PRESSURE_HELP } from '../lib/pressureTrackerHelp';
 import { NumberField } from './NumberField';
 import { FieldGrid, Selector } from './ui';
 import { formatNumber } from '../lib/decarb';
@@ -14,29 +16,36 @@ type Props = {
   onField: <K extends keyof HeadspaceFields>(key: K, value: HeadspaceFields[K]) => void;
   onManual: (value: string) => void;
   disabled?: boolean;
+  compact?: boolean;
+  externalMethod?: boolean;
 };
 
-export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onField, onManual, disabled = false}: Props) {
+export function HeadspaceMethodToggle({fields,onField,disabled=false}:Pick<Props,'fields'|'onField'|'disabled'>){
+  return <span className="headspace-editor-toggle" role="group" aria-label="Headspace input method">
+      <button type="button" aria-pressed={fields.headspaceMode==='manual'} disabled={disabled}
+        onClick={()=>onField('headspaceMode','manual')}>Known</button>
+      <button type="button" aria-pressed={fields.headspaceMode==='estimate'} disabled={disabled}
+        onClick={()=>onField('headspaceMode','estimate')}>Estimate</button>
+    </span>;
+}
+
+export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onField, onManual, disabled = false, compact = false, externalMethod = false}: Props) {
   const result = resolveHeadspace(fields, manualFloz, sampleMassG);
-  return <section className="headspace-editor" aria-label="Free gas headspace">
-    <div className="headspace-editor-top">
-      <div><strong>Free gas headspace</strong><small>Gas volume, not vessel capacity</small></div>
-      <div className="headspace-editor-toggle" role="group" aria-label="Headspace input method">
-        <button type="button" aria-pressed={fields.headspaceMode==='manual'} disabled={disabled}
-          onClick={()=>onField('headspaceMode','manual')}>Known</button>
-        <button type="button" aria-pressed={fields.headspaceMode==='estimate'} disabled={disabled}
-          onClick={()=>onField('headspaceMode','estimate')}>Estimate</button>
-      </div>
-    </div>
+  const method=externalMethod?null:<HeadspaceMethodToggle fields={fields} onField={onField} disabled={disabled}/>;
+  return <section className="headspace-editor" data-compact={compact} aria-label="Free gas headspace">
+    {(!compact||(!externalMethod&&fields.headspaceMode==='estimate'))&&<div className="headspace-editor-top">
+      <div><strong>Free gas headspace <FieldHelp label="Free gas headspace">{PRESSURE_HELP.headspace}</FieldHelp></strong><small>Gas volume, not vessel capacity</small></div>
+      {method}
+    </div>}
     {fields.headspaceMode==='manual'
       ? <div className="headspace-editor-fields">
-          <NumberField id={manualId} label="Measured free gas volume" value={manualFloz} onChange={onManual}
-            suffix="fl oz" error={result.error} min={Number.MIN_VALUE}/>
-          <p className="headspace-editor-note">Only know vessel capacity? Select <strong>Estimate</strong>.</p>
+          <NumberField id={manualId} label={externalMethod?'Free gas volume':'Measured free gas volume'} help={PRESSURE_HELP.headspace} value={manualFloz} onChange={onManual}
+            suffix="fl oz" error={result.error} min={Number.MIN_VALUE} aside={compact?method:undefined}/>
+          {!compact&&<p className="headspace-editor-note">Only know vessel capacity? Select <strong>Estimate</strong>.</p>}
         </div>
       : <fieldset className="headspace-editor-fields" disabled={disabled}>
           <FieldGrid>
-            <NumberField label="Internal vessel capacity" value={fields.vesselCapacity}
+            <NumberField label="Internal vessel capacity" help={"Actual internal volume, distinct from the space available to the gas."} value={fields.vesselCapacity}
               onChange={v=>onField('vesselCapacity',v)} suffix={fields.vesselCapacityUnit==='floz'?'fl oz':'mL'}/>
             <Selector label="Capacity units" value={fields.vesselCapacityUnit}
               onChange={v=>onField('vesselCapacityUnit',v)}
@@ -47,11 +56,11 @@ export function HeadspaceEditor({fields, sampleMassG, manualFloz, manualId, onFi
             options={[{value:'measured',label:'Known volume'},{value:'density',label:'Mass ÷ density'}]}/>
           <FieldGrid>
             {fields.displacementMode==='measured'
-              ? <NumberField label="Material volume displaced" value={fields.displacedVolumeMl}
+              ? <NumberField label="Material volume displaced" help={"Volume excluded from the communicating gas space. Packed material volume is not necessarily gas-excluded volume."} value={fields.displacedVolumeMl}
                   onChange={v=>onField('displacedVolumeMl',v)} suffix="mL"/>
-              : <NumberField label="Material density" value={fields.materialDensity}
+              : <NumberField label="Material density" help={"Density representing gas-excluded material volume, not bulk packed density."} value={fields.materialDensity}
                   onChange={v=>onField('materialDensity',v)} suffix="g/mL" min={Number.MIN_VALUE}/>}
-            <NumberField label="Other displacement" value={fields.internalsVolumeMl}
+            <NumberField label="Other displacement" help={"Volume excluded by internal hardware, inserts and other objects."} value={fields.internalsVolumeMl}
               onChange={v=>onField('internalsVolumeMl',v)} suffix="mL"
               hint="Probes, stir bars, inserts"/>
           </FieldGrid>

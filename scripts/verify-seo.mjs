@@ -6,18 +6,18 @@ import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('../dist/client/', import.meta.url));
 const origin = (process.env.VITE_SITE_URL || 'https://dcxr.thedabcorner.site/').replace(/\/?$/, '/');
 const required = [
-  '', 'tools/thca-to-thc/', 'tools/thc-to-thca/', 'tools/batch-yield/', 'tools/thca-percentage/',
+  '', 'tools/thca-to-thc/', 'tools/thc-to-thca/', 'tools/total-thc/', 'tools/micron-calculator/', 'tools/batch-yield/', 'tools/thca-percentage/',
   'tools/edible-dosage/', 'tools/max-pressure/', 'tools/decarb-tracker/',
   'tools/cartridge-formulation/', 'tools/extract-formulation/',
-  'tools/pressure-tracker/', 'tools/scale-resolution/', 'tools/gauge-resolution/',
+  'tools/pressure-tracker/', 'tools/scale-resolution/', 'tools/gauge-resolution/', 'tools/terpene-boiling-points/', 'tools/multi-cannabinoid-tracker/',
   'learn/decarboxylation-math/',
   'learn/thca-mass-loss/', 'learn/total-thc-formula/',
-  'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/', 'faq/',
+  'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/',
 ];
 function assert(condition, message) { if (!condition) throw new Error(message); }
 function collect(directory, items = []) {
   for(const entry of readdirSync(directory,{withFileTypes:true})) {
-    if(entry.isDirectory() && !(directory===root && entry.name==='pages')) collect(join(directory,entry.name),items);
+    if(entry.isDirectory() && !(directory===root && ['pages','faq'].includes(entry.name))) collect(join(directory,entry.name),items);
     else if(entry.name==='index.html') items.push(join(directory,entry.name));
   }
   return items;
@@ -164,14 +164,21 @@ for(const file of files) {
     const pressureWorkbench=route==='tools/max-pressure/' &&
       /class="[^"]*pressure-workbench/.test(html) &&
       html.includes('pressure-map-grid') && html.includes('Pressure landscape') &&
-      html.includes('Model parameters') && html.includes('MODELED GAUGE PRESSURE') &&
+      html.includes('Model parameters') && /modeled gauge pressure/i.test(html) &&
       html.includes('id="pressure-temp"') && html.includes('id="pressure-vol"') &&
       html.includes('id="pressure-thca"');
     const pressureTracker=route==='tools/pressure-tracker/' &&
       /class="[^"]*pressure-tracker-workbench/.test(html) &&
-      html.includes('pressure-tracker-progress') &&
-      html.includes('pressure-tracker-method');
-    assert(/class="[^"]*calculator-grid/.test(html) || appWorkbench || calculatorWorkbench || pressureWorkbench || pressureTracker,
+      html.includes('id="pressure-panel-dashboard"') &&
+      html.includes('aria-label="Pressure model"') &&
+      html.includes('Apparent progress') &&
+      html.includes('Start tracking') &&
+      html.includes('Sample mass') && html.includes('Initial pressure') &&
+      html.includes('Free gas headspace');
+    const mixedTracker=route==='tools/multi-cannabinoid-tracker/' &&
+      /class="[^"]*mixed-workbench/.test(html) && html.includes('id="mixed-baseline"') &&
+      html.includes('id="mixed-reading"') && html.includes('Mass observations') && html.includes('Record measurement');
+    assert(/class="[^"]*calculator-grid/.test(html) || appWorkbench || calculatorWorkbench || pressureWorkbench || pressureTracker || mixedTracker,
       `${route}: primary calculator absent from prerendered HTML`);
   }
   const expectedToolQuestion = {
@@ -183,7 +190,7 @@ for(const file of files) {
     assert(html.includes(expectedToolQuestion), `${route}: missing visible tool-specific reference questions`);
   }
   if(route==='tools/thc-to-thca/') {
-    assert(/<h1[^>]*>[^<]*THC (?:to|→) THCa/.test(html) &&
+    assert(/<h1[^>]*>[^<]*(?:THC (?:to|→) THCa|THCa ← THC)/.test(html) &&
       html.includes('This is not a reverse chemical reaction'),
       'Inverse route needs a distinct SSR heading with explicit non-reaction semantics');
     assert(html.includes('Target THC mass'), 'Reverse entry must SSR the inverse calculator mode');
@@ -196,6 +203,11 @@ for(const asset of ['robots.txt','sitemap.xml','favicon.svg','og-image.png','sit
 }
 const sitemap=readFileSync(join(root,'sitemap.xml'),'utf8');
 const sitemapUrls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+const faqRedirect=readFileSync(join(root,'faq','index.html'),'utf8');
+const faqCanonical=new URL('learn/decarboxylation-math/',origin).href;
+assert(faqRedirect.includes('<link rel="canonical" href="'+faqCanonical+'">'),'Retired FAQ canonical is incorrect');
+assert(faqRedirect.includes('location.search+location.hash') && faqRedirect.includes('http-equiv="refresh"'),'Retired FAQ must redirect with a no-JS fallback');
+assert(!sitemapUrls.includes(new URL('faq/',origin).href),'Retired FAQ must not appear in the sitemap');
 assert(sitemapUrls.length===files.length,`Sitemap count ${sitemapUrls.length} mismatches ${files.length} prerendered pages`);
 for(const url of seenUrls) assert(sitemap.includes(`<loc>${url}</loc>`),`Sitemap missing ${url}`);
 assert(readFileSync(join(root,'robots.txt'),'utf8').includes(`Sitemap: ${origin}sitemap.xml`),'Robots sitemap mismatch');

@@ -16,8 +16,7 @@ export function ConversionWorkbench({direction}: {direction: Direction}) {
   const tool = getTool(reverse ? 'reverse-conversion' : 'conversion');
   const counterpart = getTool(reverse ? 'conversion' : 'reverse-conversion');
   return <div className="calculator-route-shell">
-    <ToolHeading section="Calculators / Stoichiometry" title={tool.heading} description={tool.summary}
-      index={reverse ? '02' : '01'} reference/>
+    <ToolHeading title={tool.heading} description={tool.summary}/>
     <div className="conversion-companion">
       <ArrowLeftRight size={14} strokeWidth={1.8} aria-hidden="true"/>
       <span>{reverse ? 'Solve for the acid needed · not a reverse reaction' : 'Solve for the potential neutral-cannabinoid product'}</span>

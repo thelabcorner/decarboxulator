@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Activity, ArrowLeft, ArrowUpRight, Check, Clock3, Copy, FileDown, Play, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Clock3, Copy, FileDown, Play, RotateCcw, Trash2 } from 'lucide-react';
 import type { TrackerSession } from '../lib/trackerSessions';
 import { encodeTrackerSession } from '../lib/trackerBackup';
 import { ScrollView } from './ScrollView';
+import { SavedRunDetails } from './SavedRunDetails';
+import { getTool } from '../lib/site';
+const TrackerIcon=getTool('tracker').icon;
 
 function downloadRun(run: TrackerSession) {
   const url=URL.createObjectURL(new Blob([encodeTrackerSession(run)],{type:'application/json'}));
@@ -20,14 +23,14 @@ export function RunLibraryRow({run,active,onInspect}:{
 }) {
   return <div className="saved-library-row" data-selected={active} data-kind="tracker">
     <button type="button" className="saved-library-row-main" onClick={onInspect}
-      aria-label={'Inspect tracker run '+run.title}>
-      <span className="saved-library-row-icon"><Activity size={15} strokeWidth={1.8}/></span>
+      aria-label={'Inspect tracker run '+run.title} aria-pressed={active}>
+      <span className="saved-library-row-icon"><TrackerIcon size={16} strokeWidth={1.8} aria-hidden="true"/></span>
       <span className="saved-library-row-copy">
-        <strong>{run.title}</strong>
-        <span className="saved-library-row-result">{run.readings.length} {run.readings.length===1?'reading':'readings'}</span>
-        <small>Tracker run · {run.status} · {new Date(run.updatedAt).toLocaleDateString()}</small>
+        <strong title={run.title}>{run.title}</strong>
+        <span className="metadata-badge saved-library-row-result">{run.readings.length} {run.readings.length===1?'reading':'readings'}</span>
+        <small><span className="metadata-badge saved-library-row-badge saved-library-run-status" data-status={run.status}>{run.status}</span> <span>{new Date(run.updatedAt).toLocaleDateString()}</span></small>
       </span>
-      <ArrowUpRight size={15} aria-hidden="true"/>
+
     </button>
   </div>;
 }
@@ -47,26 +50,11 @@ export function RunLibraryInspector({run,onClose,onAction,message}:{
     </div>
     <ScrollView className="saved-library-inspector-scroll" viewportLabel="Saved tracker run details">
       <div className="saved-library-record-heading">
-        <span className="saved-library-kicker">Tracker / {run.status}</span>
+        <span className="metadata-badge"><TrackerIcon size={13} aria-hidden="true"/> Progress tracker</span> <span className="metadata-badge saved-library-badge saved-library-run-status" data-status={run.status}>{run.status}</span>
         <h3>{run.title}</h3>
         <span className="saved-library-date"><Clock3 size={12}/> Created {new Date(run.createdAt).toLocaleString()}</span>
       </div>
-      <section className="saved-library-result-panel" aria-label="Tracker run">
-        <span>Recorded measurements</span>
-        <strong>{run.readings.length}</strong>
-        <small>Preserved in your on-device run history, including timestamps and annotations.</small>
-        <a className="saved-library-primary" href={href}>
-          <Play size={15}/> Open in tracker <ArrowUpRight size={14}/>
-        </a>
-      </section>
-      <div className="saved-library-section-title"><span>Run details</span></div>
-      <div className="saved-library-properties">
-        <div><span>Status</span><p>{run.status}</p></div>
-        <div><span>Notes</span><p>{run.notes||'No notes added'}</p></div>
-        <div><span>Last updated</span><p>{new Date(run.updatedAt).toLocaleString()}</p></div>
-        <div><span>Latest weight</span><p>{run.readings.length?run.readings.at(-1)?.weightG+' g':'No measurements'}</p></div>
-      </div>
-      <div className="saved-run-actions">
+      <div className="saved-run-actions"><a className="saved-library-primary" href={href}><Play size={14}/> Open in tracker <ArrowUpRight size={13}/></a>
         <button type="button" className="saved-library-small" onClick={()=>{
           try { downloadRun(run);message('Run exported as JSON.'); }
           catch {message('Unable to export this run.');}
@@ -83,6 +71,7 @@ export function RunLibraryInspector({run,onClose,onAction,message}:{
               <Check size={14}/> Complete
             </button>}
       </div>
+      <SavedRunDetails key={run.id} run={run}/>
       <div className="saved-library-danger">
         {confirmDelete?<div className="saved-library-confirm">
           <strong>Delete this run and every recorded measurement?</strong>

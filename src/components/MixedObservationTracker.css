@@ -1,0 +1,168 @@
+/* The tracker dashboard and compound ledger share V4's compact zinc vocabulary. */
+.mixed-workbench{container:mixed / inline-size;display:grid;gap:10px;min-width:0;font-variant-numeric:tabular-nums}
+.mixed-runbar,.mixed-runbar>div,.mixed-actions{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.mixed-runbar{justify-content:space-between}
+.mixed-runbar>div:first-child>span:last-child{display:grid;gap:2px;min-width:0}
+.mixed-runbar strong{font-size:12px;color:var(--strong);overflow-wrap:anywhere}
+.mixed-runbar small{font-size:10px;color:var(--muted)}
+.mixed-run-icon{display:grid;place-items:center;width:31px;height:31px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--accent-ink)}
+.mixed-actions button,.mixed-export,.mixed-add,.mixed-remove{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--ink);font-size:11px;font-weight:600}
+.mixed-actions button:hover,.mixed-add:hover,.mixed-export:hover{background:var(--hover)}
+.mixed-library{display:grid;max-height:190px;overflow:auto;border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+.mixed-library button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;background:transparent;border:0;border-bottom:1px solid var(--border-subtle);color:var(--ink);min-width:0}
+.mixed-library button[aria-pressed=true]{background:var(--selected);color:var(--accent-ink)}
+.mixed-library button span{flex:1;overflow-wrap:anywhere}
+.mixed-library small{color:var(--muted);font-size:10px}
+.mixed-workbench .mixed-tabs{display:flex;gap:16px;margin:0;border-bottom:1px solid var(--border);min-height:34px}
+.mixed-workbench .mixed-tabs>button{height:34px;min-height:34px;font-size:11px;padding-inline:5px}
+.mixed-workbench .mixed-tabs>button[aria-pressed=true]{color:var(--strong);box-shadow:inset 0 -2px var(--accent-ink);font-weight:650}
+.mixed-workbench .mixed-tabs>button[aria-pressed=true] svg{color:var(--accent-ink)}
+.mixed-board{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--panel)}
+.mixed-model,.mixed-entry{display:grid;gap:11px;align-content:start;padding:16px;min-width:0}
+.mixed-model{background:var(--panel-inset);border-right:1px solid var(--border);grid-template-rows:auto auto auto 1fr}
+.mixed-board header{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12px;font-weight:650;color:var(--strong)}
+.mixed-board header>span:first-child{display:flex;align-items:center;gap:6px}
+.mixed-board header svg{color:var(--accent-ink)}
+.mixed-kpi{display:grid;gap:5px;padding:12px 0}
+.mixed-kpi>span,.mixed-kpi p{font-size:11px;color:var(--muted);margin:0}
+.mixed-kpi output{font-size:clamp(28px,5cqw,46px);line-height:1.1;letter-spacing:-1px;font-weight:720;overflow-wrap:anywhere;color:var(--strong)}
+.mixed-kpi output small{font-size:13px;color:var(--muted);letter-spacing:0}
+.mixed-model .metric-grid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-block:1px solid var(--border)}
+.mixed-model .metric{padding:11px 6px;border-bottom:1px solid var(--border-subtle)}
+.mixed-model .metric dd{font-size:16px}
+.mixed-note{display:flex;gap:7px;align-self:end;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.5}
+.mixed-note svg{flex:none;margin-top:2px}
+.mixed-name{display:grid;gap:4px;color:var(--muted);font-size:11px}
+.mixed-name input{height:34px;border:1px solid var(--border);background:var(--panel-inset);color:var(--ink);border-radius:5px;padding:6px 9px;min-width:0;width:100%}
+.mixed-entry .number-input{height:34px;padding-inline:8px}
+.mixed-entry .number-input input{font-size:15px}
+.mixed-compounds .compound-card{padding:7px 8px 7px 9px;border:1px solid var(--border);border-left:3px solid var(--compound-color);border-radius:5px;background:color-mix(in srgb,var(--panel-inset) 96%,var(--compound-color))}
+.mixed-compounds .compound-card-parts .number-input{background:var(--panel)}
+.mixed-composition-summary,.mixed-locked{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;color:var(--muted);font-size:10.5px}
+.mixed-locked{padding:8px 0;border-block:1px solid var(--border-subtle)}
+.mixed-locked strong{color:var(--strong)}
+.mixed-record{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid transparent;border-radius:5px;background:var(--accent);color:#14190a;font-size:12px;font-weight:700}
+.mixed-record:disabled{background:var(--panel-inset);color:var(--muted);border-color:var(--border);opacity:1}
+.mixed-empty{display:grid;justify-items:center;gap:7px;padding:22px;color:var(--muted);font-size:11px}
+.mixed-table-scroll{overflow:auto;max-height:360px;min-width:0}
+.mixed-table-scroll table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap;text-align:left}
+.mixed-table-scroll th,.mixed-table-scroll td{padding:8px;border-bottom:1px solid var(--border-subtle)}
+.mixed-table-scroll th{color:var(--muted);background:var(--panel-inset);position:sticky;top:0;font-weight:550}
+.mixed-remove{min-height:26px;padding:4px;color:var(--muted)}
+.mixed-chart{margin:0;min-width:0}
+.mixed-chart svg{display:block;width:100%;height:auto}
+.mixed-chart figcaption{display:flex;justify-content:space-between;gap:5px;color:var(--muted);font-size:10px;flex-wrap:wrap}
+.mixed-composition-bar{display:flex;height:12px;overflow:hidden;border-radius:4px;background:var(--panel-inset)}
+.mixed-composition-list{display:grid}
+.mixed-composition-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-subtle);font-size:11px}
+.mixed-composition-list>div>span{display:flex;align-items:center;gap:6px}
+.mixed-composition-list i{width:8px;height:8px;border-radius:2px}
+.mixed-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mixed-workbench button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@container mixed (max-width:640px){.mixed-board{grid-template-columns:minmax(0,1fr)}.mixed-model{border-right:0;border-bottom:1px solid var(--border)}.mixed-model,.mixed-entry{padding:12px}}
+@media(pointer:coarse){.mixed-workbench button:not(.compound-card-remove){min-height:40px}.mixed-entry .number-input,.mixed-name input{height:42px}.mixed-entry .number-input input{font-size:16px}}
+
+/* Compact tracker-specific layout, independent of native button defaults. */
+.mixed-workbench{gap:12px}
+.mixed-runbar{padding:3px 0;min-height:38px}
+.mixed-runbar strong{font-size:13px}
+.mixed-runbar small{line-height:1.4}
+.mixed-actions button,.mixed-export,.mixed-add,.mixed-remove{cursor:pointer}
+.mixed-workbench button:disabled{cursor:default}
+.mixed-actions button:disabled,.mixed-export:disabled,.mixed-add:disabled{opacity:.5}
+.mixed-library{max-height:210px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.mixed-library button{min-height:36px;cursor:pointer}
+.mixed-library button:hover{background:var(--hover)}
+.mixed-workbench .mixed-tabs{display:flex;gap:18px;align-items:stretch;min-width:0;border-bottom:1px solid var(--border);margin:0}
+.mixed-workbench .mixed-tabs>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;height:auto;padding:0 5px 1px;border:0;border-radius:0;background:transparent;color:var(--muted);box-shadow:inset 0 -2px transparent;font:inherit;font-size:11.5px;font-weight:580;cursor:pointer;white-space:nowrap}
+.mixed-workbench .mixed-tabs>button:hover{background:transparent;color:var(--strong)}
+.mixed-workbench .mixed-tabs>button[aria-pressed=true]{background:transparent;color:var(--strong);box-shadow:inset 0 -2px var(--accent-ink);font-weight:650}
+.mixed-tab-count{font-size:10px;background:var(--panel-inset);border:1px solid var(--border);border-radius:4px;line-height:1.2;padding:2px 4px}
+.mixed-model,.mixed-entry{gap:12px;padding:17px}
+.mixed-model{display:flex;flex-direction:column;align-items:stretch}
+.mixed-board .mixed-panel-head{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:34px}
+.mixed-board .mixed-panel-head h2{margin:0;color:var(--strong);font-size:13px;font-weight:680;line-height:1.3}
+.mixed-panel-head p{margin:3px 0 0;color:var(--muted);font-size:10.5px;line-height:1.35;font-weight:450}
+.mixed-board .mixed-panel-head>.mixed-panel-mark{display:grid;place-items:center;width:32px;height:32px;background:var(--panel);border:1px solid var(--border);border-radius:6px}
+.mixed-entry .mixed-panel-mark{background:var(--panel-inset)}
+.mixed-state{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;color:var(--muted);background:var(--panel);font-size:9.5px;font-weight:550;white-space:nowrap}
+.mixed-state i{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:none}
+.mixed-state[data-active=true] i{background:var(--accent-ink)}
+.mixed-kpi{padding:8px 0 5px;gap:6px}
+.mixed-kpi output{font-size:clamp(30px,5cqw,46px)}
+.mixed-kpi p{font-size:10.5px}
+.mixed-model .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.mixed-model .metric{min-width:0;padding:10px 9px}
+.mixed-model .metric:nth-child(2n){border-left:1px solid var(--border-subtle)}
+.mixed-model .metric:nth-last-child(-n+2){border-bottom:0}
+.mixed-model .metric dt{font-size:10.5px;line-height:1.35}
+.mixed-model .metric dd{margin-top:4px;overflow-wrap:anywhere}
+.mixed-note{margin-top:auto;align-self:stretch;padding-top:10px;border-top:1px solid var(--border-subtle);font-size:10.5px;line-height:1.55}
+.mixed-setup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;min-width:0}
+.mixed-name{font-weight:600;color:var(--ink)}
+.mixed-name input{box-sizing:border-box;font:inherit;font-size:13px;font-weight:500;min-height:36px}
+.mixed-entry .number-field{min-width:0}
+.mixed-entry .number-field .field-heading{min-height:15px;gap:4px}
+.mixed-entry .number-field .field-heading label{font-size:11px;font-weight:600}
+.mixed-entry .number-input{min-height:36px;border-radius:5px}
+.mixed-entry .number-input input{font-size:16px;min-width:0}
+.mixed-section-label{display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--ink);font-size:11px;font-weight:650;line-height:1.4}
+.mixed-section-label>span:last-child:not(.metadata-badge){color:var(--muted);font-size:10px;font-weight:500}
+.mixed-compounds{padding-top:9px;border-top:1px solid var(--border-subtle);gap:5px}
+.mixed-compounds .compound-editor-head{padding:0 8px 0 10px;font-size:10px}
+.mixed-compounds .compound-card{padding:6px 7px 6px 8px}
+.mixed-compounds .compound-card-fields{gap:6px;align-items:start}
+.mixed-compounds .studio-compact-trigger,.mixed-compounds .number-input,.mixed-compounds .compound-card-remove{height:34px;min-height:34px;box-sizing:border-box}
+.mixed-compounds .studio-compound-kind{font-size:10px;margin-top:0}
+.mixed-compounds .compound-card-parts .number-input input{font-size:15px}
+.mixed-add{min-height:30px;background:transparent;border-style:dashed;color:var(--muted)}
+.mixed-add:hover:not(:disabled){border-color:var(--accent-ink);color:var(--strong)}
+.mixed-composition-summary{padding-top:4px}
+.mixed-composition-summary strong{color:var(--ink);font-weight:600;margin-left:4px}
+.mixed-composition-preview{display:grid;gap:8px;min-width:0}
+.mixed-composition-preview .mixed-composition-bar{height:8px;background:var(--panel);border:1px solid var(--border);box-sizing:content-box}
+.mixed-composition-tags{display:flex;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.mixed-composition-tags>span{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:1.4;color:var(--muted)}
+.mixed-composition-tags i{width:7px;height:7px;border-radius:2px;flex:none}
+.mixed-composition-tags b{font-weight:600;color:var(--ink)}
+.mixed-unreported-dot{background:var(--muted)}
+.mixed-reading-group{display:grid;gap:9px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.mixed-record{min-height:38px}
+.mixed-record:hover:not(:disabled){filter:brightness(.96);cursor:pointer}
+.mixed-empty{padding:28px 12px;text-align:center}
+.mixed-empty-icon{display:grid;place-items:center;width:40px;height:40px;background:var(--panel-inset);border:1px solid var(--border);border-radius:7px}
+.mixed-empty strong{color:var(--strong);font-size:12px;font-weight:650}
+.mixed-empty button{margin-top:4px}
+.mixed-table-scroll{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.mixed-table-scroll :is(td,th){font-variant-numeric:tabular-nums}
+.mixed-table-scroll tbody tr:hover{background:var(--hover)}
+.mixed-table-scroll :is(td,th):nth-child(3),.mixed-table-scroll :is(td,th):nth-child(4),.mixed-table-scroll :is(td,th):nth-child(5){text-align:right}
+.mixed-remove{border-color:transparent;background:transparent}
+.mixed-remove:hover{background:var(--hover);color:var(--strong)}
+.mixed-chart{padding:4px 0}
+.mixed-chart figcaption{padding-top:7px;border-top:1px solid var(--border-subtle)}
+.mixed-composition-list{margin-top:7px}
+@container mixed (max-width:640px){
+ .mixed-workbench .mixed-tabs{gap:12px}
+ .mixed-model,.mixed-entry{padding:12px;gap:11px}
+ .mixed-kpi{padding:3px 0}
+ .mixed-note{margin-top:0}
+}
+@container mixed (max-width:340px){
+ .mixed-runbar{align-items:flex-start}
+ .mixed-actions{width:100%;justify-content:flex-start}
+ .mixed-workbench .mixed-tabs{gap:6px}
+ .mixed-workbench .mixed-tabs>button{gap:4px;font-size:11px;padding-inline:4px}
+ .mixed-setup-fields{grid-template-columns:minmax(0,1fr)}
+ .mixed-board .mixed-panel-head{grid-template-columns:29px minmax(0,1fr) auto;gap:6px}
+ .mixed-board .mixed-panel-head>.mixed-panel-mark{width:29px;height:29px}
+ .mixed-panel-head p{font-size:10px}
+ .mixed-state{padding:4px;font-size:9px}
+ .mixed-compounds .compound-card-fields,.mixed-compounds .compound-editor-head{grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) 32px}
+ .mixed-compounds .compound-card-remove{width:32px}
+}
+@media(pointer:coarse){
+ .mixed-actions button,.mixed-workbench .mixed-tabs>button,.mixed-record,.mixed-add{min-height:42px}
+ .mixed-name input,.mixed-entry .number-input{min-height:42px;font-size:16px}
+ .mixed-compounds .studio-compact-trigger,.mixed-compounds .number-input,.mixed-compounds .compound-card-remove{height:42px;min-height:42px}
+}

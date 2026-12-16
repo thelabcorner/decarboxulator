@@ -71,3 +71,6 @@
 .studio-compact-menu[data-compact-options="true"] .studio-compact-item[aria-checked="true"]{background:var(--selected)}
 @media(pointer:coarse){.studio-compact-menu[data-compact-options="true"] .studio-compact-item{min-height:40px}}
 /* Menu identity is supplied by contextual controls, not chemical reaction arrows. */
+
+.studio-compact-option-icon{flex:none;color:var(--muted)}
+.studio-compact-item[aria-checked=true] .studio-compact-option-icon{color:var(--ink)}

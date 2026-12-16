@@ -12,8 +12,7 @@ export function FormulationWorkbench({mode}: {mode:'cartridge'|'extract'}) {
   const tool=getTool(mode);
   const counterpart=getTool(extract?'cartridge':'extract');
   return <div className="calculator-route-shell">
-    <ToolHeading section="Calculators / Formulation" title={tool.heading} description={tool.summary}
-      index={extract?'12':'11'} reference/>
+    <ToolHeading title={tool.heading} description={tool.summary}/>
     <div className="conversion-companion">
       <ArrowLeftRight size={14} strokeWidth={1.8} aria-hidden="true"/>
       <span>{extract?'Switch to cartridge view':'Switch to extract view'}</span>

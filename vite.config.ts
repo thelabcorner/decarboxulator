@@ -15,8 +15,8 @@ export default defineConfig({
         // With a GitHub Pages mount, crawled links carry the external base.
         // Prerender the actual route paths only; prevent a second /decarboxulator/
         // directory from accidentally becoming publicly indexable.
-        filter: ({ path }) => !process.env.VITE_BASE_PATH || process.env.VITE_BASE_PATH === '/' ||
-          !path.startsWith(process.env.VITE_BASE_PATH),
+        filter: ({ path }) => !path.includes('#') && !/^\/faq\/?$/.test(path) && (!process.env.VITE_BASE_PATH || process.env.VITE_BASE_PATH === '/' ||
+          !path.startsWith(process.env.VITE_BASE_PATH)),
         concurrency: 4,
         failOnError: true,
       },

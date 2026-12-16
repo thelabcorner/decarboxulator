@@ -34,7 +34,7 @@ try {
           assert((await trigger.textContent())?.includes('THCa'),key+' default THCa');
           const oldLabel=await page.locator('.calculator-app-kpi-caption').innerText();
            if (route.includes('thc-to-thca')) {
-             assert((await page.locator('h1').first().innerText()).includes('THC → THCa') &&
+             assert((await page.locator('h1').first().innerText()).includes('THCa ← THC') &&
                 (await page.getByText(/This is not a reverse chemical reaction/).count())>0,
                 key+' inverse heading and explicit non-reaction explanation');
              assert(await page.getByRole('button',{name:'Starting mass needed'}).getAttribute('aria-pressed')==='true',key+' inverse solve mode is target planning');

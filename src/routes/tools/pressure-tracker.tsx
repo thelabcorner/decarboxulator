@@ -1,8 +1,9 @@
+import { ToolHeading } from '../../components/ui';
 import { createFileRoute } from '@tanstack/react-router';
 import { PressureTrackerWorkbench } from '../../components/PressureTrackerWorkbench';
-import { ToolHeading } from '../../components/ui';
 import { ToolReference } from '../../components/ToolReference';
 import { ToolFAQ } from '../../components/ToolFAQ';
+import { PressureTrackerGuide } from '../../components/PressureTrackerGuide';
 import { getTool, pageHead } from '../../lib/site';
 
 const tool=getTool('pressure-tracker');
@@ -10,9 +11,9 @@ export const Route=createFileRoute('/tools/pressure-tracker')({
   head:()=>pageHead(tool),
   component:()=>(
     <div className="tracker-route-shell">
-      <ToolHeading section="Calculators / Measurement" title={tool.heading}
-        description={tool.summary} index="08" reference/>
+      <ToolHeading title={tool.name} description={tool.summary} experimental/>
       <PressureTrackerWorkbench/>
+      <PressureTrackerGuide/>
       <ToolReference>
         <h2>Why pressure can estimate evolved CO2</h2>
         <p>The ideal gas law gives gas inventory n=PV/(RT), where P is measured absolute

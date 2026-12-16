@@ -127,3 +127,10 @@ for(const path of ['pages/time-predictor.html','pages/time-predictor/index.html'
 }
 console.log('Generated '+redirects.length+' historical page redirects, '+redirects.filter(x=>x.legacy.startsWith('pages/')&&!x.legacy.endsWith('/index.html')).length+
   ' directory aliases, and two retired predictor notices.');
+
+// Preserve the retired FAQ address on static hosts, including query and section links.
+const faqDestination=publicBase+'learn/decarboxylation-math/';
+const faqCanonical=new URL('learn/decarboxylation-math/',site).href;
+const faqFile=join(root,'faq','index.html');
+mkdirSync(dirname(faqFile),{recursive:true});
+writeFileSync(faqFile,'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decarboxylation FAQ | Decarboxulator™</title><link rel="canonical" href="'+esc(faqCanonical)+'"><script>location.replace('+JSON.stringify(faqDestination)+'+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url='+esc(faqDestination)+'"></head><body><h1>Decarboxylation FAQ</h1><p><a href="'+esc(faqDestination)+'">Open the consolidated FAQ</a></p></body></html>\n');

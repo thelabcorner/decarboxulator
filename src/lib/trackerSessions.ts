@@ -142,6 +142,7 @@ export function migrateLegacyTracker(raw: string | null, now = Date.now()): Trac
 }
 
 export const openTrackerDatabase = openRecordDatabase;
+const compareTrackerSessions=(a:TrackerSession,b:TrackerSession)=>b.updatedAt-a.updatedAt||(a.id<b.id?-1:a.id>b.id?1:0);
 
 export function readTrackerCollection(db: IDBDatabase): Promise<TrackerCollection> {
   return new Promise((resolve,reject) => {
@@ -152,7 +153,7 @@ export function readTrackerCollection(db: IDBDatabase): Promise<TrackerCollectio
       const parsed=(sessionsReq.result as unknown[]).map(parseTrackerSession);
       if (parsed.some(s=>s===null))
         return reject(new Error('Some tracker records are damaged or use an unsupported schema. No records were modified.'));
-      const sessions=(parsed as TrackerSession[]).sort((a,b)=>b.updatedAt-a.updatedAt);
+      const sessions=(parsed as TrackerSession[]).sort(compareTrackerSessions);
       const activeId = activeReq.result?.value;
       resolve({sessions,activeId: typeof activeId === 'string' && sessions.some(s=>s.id===activeId)
         ? activeId : sessions[0]?.id ?? ''});
@@ -160,6 +161,27 @@ export function readTrackerCollection(db: IDBDatabase): Promise<TrackerCollectio
     tx.onerror=()=>reject(tx.error ?? new Error('Could not read tracker sessions'));
     tx.onabort=()=>reject(tx.error ?? new Error('Tracker read transaction aborted'));
   });
+}
+
+/** Compare validated domain values, not structured-clone property insertion order.
+ * Older v1 records can omit newly introduced optional fields. */
+export function sameTrackerSession(a:unknown,b:unknown):boolean {
+  if(a==null||b==null)return a==null&&b==null;
+  const left=parseTrackerSession(a),right=parseTrackerSession(b);
+  if(!left||!right)return false;
+  const key=(r:TrackerSession)=>JSON.stringify([
+    r.id,r.schemaVersion,r.title,r.notes,r.status,r.createdAt,r.updatedAt,r.startedAt,r.completedAt,
+    r.fields,r.readings,
+  ]);
+  return key(left)===key(right);
+}
+export class TrackerConflictError extends Error {
+  readonly runId:string;
+  constructor(runId:string){
+    super('This tracker run changed in another tab or the saved library. No changes were overwritten.');
+    this.name='TrackerConflictError';
+    this.runId=runId;
+  }
 }
 
 /** Session edits + active pointer commit together: never create a split state. */
@@ -171,6 +193,7 @@ export function writeTrackerDelta(
     let tx: IDBTransaction;
     let conflict:Error|null=null;
     try {
+      if(changes.some(s=>!parseTrackerSession(s)))throw new Error('Invalid tracker record. No changes were saved.');
       tx=db.transaction(['sessions','meta','calculations'],'readwrite',{durability:'strict'});
       const store=tx.objectStore('sessions');
       if(expected){
@@ -179,8 +202,8 @@ export function writeTrackerDelta(
           request.onsuccess=()=>{
             const recorded=request.result??null;
             const previously=expected.get(id)??null;
-            if(JSON.stringify(recorded)!==JSON.stringify(previously)){
-              conflict=new Error('This tracker run changed in another tab. No changes were overwritten. Export your unsaved run before reloading to reconcile.');
+            if(!sameTrackerSession(recorded,previously)){
+              conflict=new TrackerConflictError(id);
               tx.abort();
             }
           };
@@ -240,7 +263,7 @@ export async function initializeTrackerCollection(db: IDBDatabase, legacy: strin
       const sessions=(request.result as unknown[]).flatMap(item=>{
         const s=parseTrackerSession(item);
         return s?[s]:[];
-      }).sort((a,b)=>b.updatedAt-a.updatedAt);
+      }).sort(compareTrackerSessions);
       const activeId=activeRequest.result?.value;
       resolve({activeId:typeof activeId==='string' && sessions.some(s=>s.id===activeId)
         ?activeId:sessions[0]?.id??'',sessions});
@@ -262,10 +285,58 @@ export function trackerCollectionDelta(previous: TrackerCollection, current: Tra
   const old = new Map(previous.sessions.map(session => [session.id, session]));
   const next = new Set(current.sessions.map(session => session.id));
   return {
-    changed: current.sessions.filter(session => old.get(session.id) !== session),
+    changed: current.sessions.filter(session => !sameTrackerSession(old.get(session.id),session)),
     removed: previous.sessions.filter(session => !next.has(session.id)).map(session => session.id),
     activeId: current.activeId,
   };
 }
 
 export function canCreateTrackerSession(length: number, calculationCount=0) { return length+calculationCount < MAX_SESSIONS; }
+/** Recover a dirty snapshot in a single transaction. Existing saved runs stay
+ * untouched on conflict; only locally changed records are copied. Uncontested
+ * edits may update their originals. Stale deletions are deliberately not replayed. */
+export function recoverTrackerCollection(db:IDBDatabase,base:TrackerCollection|null,local:TrackerCollection):Promise<TrackerCollection>{
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['sessions','meta','calculations'],'readwrite',{durability:'strict'});
+    const store=tx.objectStore('sessions'),all=store.getAll(),count=tx.objectStore('calculations').count();
+    let ready=0,result:TrackerCollection|null=null,failure:Error|null=null;
+    const apply=()=>{
+      if(++ready!==2)return;
+      try{
+        const parsed=(all.result as unknown[]).map(parseTrackerSession);
+        if(parsed.some(s=>!s))throw new Error('Unsupported saved tracker data. No records were changed.');
+        const saved=new Map((parsed as TrackerSession[]).map(s=>[s.id,s]));
+        const prior=new Map(base?.sessions.map(s=>[s.id,s])??[]);
+        const remap=new Map<string,string>();
+        for(const candidate of local.sessions){
+          const clean=parseTrackerSession(candidate);
+          if(!clean)throw new Error('Invalid local tracker record. Export a backup before reloading.');
+          const old=prior.get(clean.id),remote=saved.get(clean.id);
+          if(sameTrackerSession(old,clean))continue;
+          if(sameTrackerSession(remote,clean))continue;
+          let next=clean;
+          // A missing remote record with an existing baseline is a deletion,
+          // not permission to resurrect its original ID.
+          if(!sameTrackerSession(remote,old)){
+            let id=newTrackerSession().id;
+            while(saved.has(id))id=newTrackerSession().id;
+            next={...clean,id,title:('Recovered: '+clean.title).slice(0,120),
+              status:clean.status==='running'?'paused':clean.status};
+            remap.set(clean.id,id);
+          }
+          saved.set(next.id,next);store.put(next);
+        }
+        if(saved.size+count.result>RECORD_LIBRARY_LIMIT)throw new Error('The shared 25,565-entry library limit would be exceeded. Export a backup or free space first.');
+        const sessions=[...saved.values()].sort(compareTrackerSessions);
+        const wanted=remap.get(local.activeId)??local.activeId;
+        const activeId=saved.has(wanted)?wanted:sessions[0]?.id??'';
+        tx.objectStore('meta').put({key:'activeId',value:activeId});
+        result={sessions,activeId};
+      }catch(e){failure=e instanceof Error?e:new Error('Unable to recover tracker runs');tx.abort();}
+    };
+    all.onsuccess=apply;count.onsuccess=apply;
+    tx.oncomplete=()=>{notifyLibraryChange();resolve(result!);};
+    tx.onerror=()=>reject(failure??tx.error??new Error('Tracker recovery failed'));
+    tx.onabort=()=>reject(failure??tx.error??new Error('Tracker recovery aborted'));
+  });
+}

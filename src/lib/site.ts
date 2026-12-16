@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, FlaskConical, Scale, BookOpen, House, Gauge, ListChecks, Syringe, Activity, Ruler, GaugeCircle, Beaker } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, FlaskConical, Scale, CircleHelp, House, Gauge, ListChecks, Syringe, Activity, Ruler, GaugeCircle, Beaker, Thermometer, ScanLine, Sigma } from 'lucide-react';
 import appManifest from '../../package.json';
 import { SCIENCE_FAQ } from './scienceFaq';
 import { TOOL_QUESTIONS, type ToolId } from './toolFaq';
@@ -19,7 +19,8 @@ export const SITE_DESCRIPTION = 'Convert THCa to THC using the 0.877 factor. Est
 
 export const TOOLS = [
   { id: 'conversion', path: '/tools/thca-to-thc', name: 'THCa → THC', short: 'Product yield', eyebrow: 'Stoichiometry', heading: 'THCa → THC', summary: 'Enter a THCa mass to calculate potential THC and CO2 released.', title: 'THCa → THC Calculator: Yield & CO2', description: 'Enter a THCa mass to calculate theoretical THC yield, CO2 released and retained mass using the 314.46/358.47 molar-mass ratio. Actual recovery may be lower.', icon: ArrowRight },
-  { id: 'reverse-conversion', path: '/tools/thc-to-thca', name: 'THC → THCa', short: 'Starting mass needed', eyebrow: 'Stoichiometry', heading: 'THC → THCa', summary: 'Enter a target THC mass to find its THCa starting-mass equivalent. This is not a reverse chemical reaction.', title: 'THC → THCa Calculator: Starting Mass', description: 'Inverse mass calculation: find starting THCa needed to yield target THC at complete decarboxylation. This does not convert THC back to THCa.', icon: ArrowLeft },
+  { id: 'reverse-conversion', path: '/tools/thc-to-thca', name: 'THCa ← THC', short: 'Starting mass needed', eyebrow: 'Stoichiometry', heading: 'THCa ← THC', summary: 'Enter a target THC mass to find its THCa starting-mass equivalent. This is not a reverse chemical reaction.', title: 'THCa ← THC Calculator: Starting Mass', description: 'Inverse mass calculation: find starting THCa needed to yield target THC at complete decarboxylation. This does not convert THC back to THCa.', icon: ArrowLeft },
+  { id: 'total-thc', path: '/tools/total-thc', name: 'Total THC', short: 'Potency reporting', eyebrow: 'Analytical', heading: 'Total THC calculator', summary: 'Calculate potential total THC from measured THC and THCa on a common sample basis.', title: 'Total THC Calculator: THC + THCa', description: 'Calculate potential total THC from laboratory THC and THCa concentrations, compare reporting factors, and normalize to dry weight using measured moisture.', icon: Sigma },
   { id: 'batch', path: '/tools/batch-yield', name: 'Batch yield', short: 'Batch yield', eyebrow: 'Production', heading: 'Batch yield', summary: 'Calculate THC, CO2 loss and remaining mass from batch weight and THCa percentage.', title: 'THCa Batch Yield Calculator', description: 'Estimate THC, CO2 loss and final sample weight from batch mass and THCa percentage. Other components are assumed unchanged in this theoretical model.', icon: Scale },
   { id: 'analysis', path: '/tools/thca-percentage', name: 'THCa analyzer', short: 'Mass-loss analysis', eyebrow: 'Analytical', heading: 'THCa from mass loss', summary: 'Compare initial and final weights to estimate starting THCa under a CO2-only loss model.', title: 'THCa Percent Analyzer (Mass Loss)', description: 'Estimate starting THCa percentage from before-and-after mass loss. Water, solvents and other volatile losses can make the CO2-based result inaccurate.', icon: ChartNoAxesColumnIncreasing },
   { id: 'edibles', path: '/tools/edible-dosage', name: 'Edible formulation', short: 'Edible dosage', eyebrow: 'Formulation', heading: 'Edible formulation', summary: 'Build a multi-ingredient recipe and calculate potential THC per serving.', title: 'Edible THC Dosage Calculator', description: 'Estimate THC mg per serving from ingredient weights and potency. Adjust THCa conversion, THC recovery and serving count independently for your recipe.', icon: FlaskConical },
@@ -27,9 +28,12 @@ export const TOOLS = [
   { id: 'tracker', path: '/tools/decarb-tracker', name: 'Progress tracker', short: 'Decarb tracker', eyebrow: 'Measurement', heading: 'Decarboxylation tracker', summary: 'Record vessel weight over time and inspect apparent CO2-based conversion.', title: 'Decarboxylation Progress Tracker', description: 'Log vessel weights, estimate CO2-based conversion and export decarb sessions. Weight loss alone cannot confirm chemical conversion or completed processing.', icon: ListChecks },
   { id: 'pressure-tracker', path: '/tools/pressure-tracker', name: 'Pressure tracker', short: 'Gas inventory tracker', eyebrow: 'Measurement', heading: 'Pressure tracker', summary: 'Track CO2-equivalent progress from measured pressure in sealed or vented systems.', title: 'Decarboxylation Pressure Progress Tracker', description: 'Estimate apparent CO2-equivalent progress from pressure, temperature-corrected gas inventory, vacuum baselines and measured vents. Not a safety model.', icon: Activity },
   { id: 'scale-resolution', path: '/tools/scale-resolution', name: 'Scale resolution', short: 'Balance readability finder', eyebrow: 'Instrumentation', heading: 'Scale resolution', summary: 'Find minimum and recommended balance readability for CO2 mass-loss progress measurements.', title: 'Scale Resolution Calculator', description: 'Calculate minimum and recommended balance display increments from sample mass, cannabinoid fraction and desired percentage-point sensitivity.', icon: Ruler },
+  { id: 'micron-calculator', path: '/tools/micron-calculator', name: 'Micron calculator', short: 'Micron range accounting', eyebrow: 'Instrumentation', heading: 'Micron calculator', summary: 'Inspect nominal aperture ranges, independently measured fractions and their combined interval labels.', title: 'Micron Calculator: Range Accounting', description: 'Calculate nominal micron size intervals and summarize measured fraction masses. Combined interval labels do not imply a measured particle size distribution.', icon: ScanLine },
   { id: 'gauge-resolution', path: '/tools/gauge-resolution', name: 'Gauge resolution', short: 'Pressure readability finder', eyebrow: 'Instrumentation', heading: 'Gauge resolution', summary: 'Find minimum and recommended gauge readability for pressure-derived apparent progress.', title: 'Pressure Gauge Resolution Calculator', description: 'Compute pressure gauge or transducer resolution for seal and measured-vent CO2 progress tracking, accounting for baseline and endpoint rounding.', icon: GaugeCircle },
   { id: 'cartridge', path: '/tools/cartridge-formulation', name: 'Cartridge formulation', short: 'Cart fill', eyebrow: 'Formulation', heading: 'Cartridge formulation', summary: 'Plan cartridge fill quantities, recipe weigh-out and recoverable mass with optional transfer loss.', title: 'Cartridge Formulation Calculator', description: 'Plan cartridge starting and finished masses with terpene ratios, theoretical decarboxylation, transfer loss and recovered yield.', icon: Syringe },
   { id: 'extract', path: '/tools/extract-formulation', name: 'Extract formulation', short: 'Extract blend', eyebrow: 'Formulation', heading: 'Extract formulation', summary: 'Plan extract blend portions, pre-terpene charge, material recovery and transfer losses.', title: 'Extract Blend Formulation Calculator', description: 'Plan cannabinoid extract blends with starting weights, terpene additions, theoretical decarboxylation, transfer loss and recoverable yield.', icon: Beaker },
+  { id: 'multi-cannabinoid-tracker', path: '/tools/multi-cannabinoid-tracker', name: 'Multi-cannabinoid tracker', short: 'Mixed sample observations', eyebrow: 'Experimental', heading: 'Multi-cannabinoid tracker', summary: 'Record mixed-sample composition and measured mass changes without inferring individual conversion.', title: 'Multi-Cannabinoid Measurement Tracker', description: 'Record reported cannabinoid composition and measured mass change in mixed samples. Gravimetry alone cannot establish individual conversion or completion.', icon: FlaskConical },
+  { id: 'terpene-equilibrium', path: '/tools/terpene-boiling-points', name: 'Terpene boiling', short: 'Vapor pressure', eyebrow: 'Physical chemistry', heading: 'Terpene boiling points', summary: 'Calculate pure-liquid saturation temperature or vapor pressure using published correlations.', title: 'Terpene Boiling Point & Vapor Pressure', description: 'Calculate pure terpene boiling temperatures and saturation vapor pressures using published Antoine and Wagner correlations, with explicit data validity ranges.', icon: Thermometer },
 ] as const satisfies ReadonlyArray<{id:string;path:string;name:string;short:string;eyebrow:string;title:string;description:string;heading:string;summary:string;icon:LucideIcon}>;
 
 /** Stable IDs avoid positional coupling between page routes and the tool directory. */
@@ -40,10 +44,11 @@ export function getTool(id: (typeof TOOLS)[number]['id']) {
 }
 
 export const GUIDE_PATH = '/learn/decarboxylation-math';
-export const FAQ_PATH = '/faq';
+/** The former FAQ URL redirects here; one canonical reference. */
+export const FAQ_PATH = GUIDE_PATH;
 export const HOME = { path: '/', title: 'THCa to THC Calculator & Decarb Tools', description: SITE_DESCRIPTION };
-export const FAQ = { path: FAQ_PATH, title: 'Decarboxylation FAQ: Chemistry & Safety', description: `Answers to ${SCIENCE_FAQ.length} questions about chemistry, processing, measurement, formulation and safe interpretation of decarboxylation models.` };
-export const GUIDE = { path: GUIDE_PATH, title: 'THCa to THC Conversion Rate & Formula', description: `Calculate the theoretical THCa to THC mass conversion using 0.87723 (314.46/358.47), understand CO2 loss, and distinguish mass yield from reaction completion.` };
+export const GUIDE = { path: GUIDE_PATH, title: 'Decarboxylation FAQ & Conversion Formula', description: `Explore ${SCIENCE_FAQ.length} questions, the theoretical 0.87723 THCa to THC mass ratio, CO2 loss, measurement limits and scientific references.` };
+export const FAQ = GUIDE;
 
 export function canonical(path: string) {
   const route = path.replace(/^\/+|\/+$/g, '');
@@ -175,9 +180,24 @@ url, description: page.description, inLanguage: 'en',
   };
 }
 
+/** User-facing navigation groups. Route definitions and stable tool IDs stay independent. */
+export const TOOL_GROUPS = [
+  {id:'conversion',label:'Conversion & yield',tools:['conversion','reverse-conversion','total-thc','batch','analysis','tracker']},
+  {id:'measurement',label:'Tracking & instruments',tools:['scale-resolution','gauge-resolution','micron-calculator']},
+  {id:'properties',label:'Physical chemistry',tools:['pressure','terpene-equilibrium']},
+  {id:'formulation',label:'Formulation',tools:['edibles','cartridge','extract']},
+  {id:'experimental',label:'Experimental',tools:['pressure-tracker','multi-cannabinoid-tracker']},
+] as const satisfies ReadonlyArray<{id:string;label:string;tools:readonly ToolId[]}>;
+
+export const TOOL_NAV_GROUPS = TOOL_GROUPS.map(group=>({
+  id:group.id,label:group.label,
+  items:group.tools.map(id=>{
+    const tool=getTool(id);
+    return {path:tool.path,name:tool.name,icon:tool.icon,version:APP_MAJOR_VERSION};
+  }),
+}));
 export const NAV_ITEMS = [
   { path: '/', name: 'Overview', icon: House, version: null },
-  ...TOOLS.map(tool => ({path:tool.path, name: tool.name, icon:tool.icon, version: APP_MAJOR_VERSION})),
-  { path: FAQ_PATH, name: 'FAQ', icon: BookOpen, version: null },
-  { path: GUIDE_PATH, name: 'The science', icon: BookOpen, version: null },
+  ...TOOL_NAV_GROUPS.flatMap(group=>group.items),
+  { path: FAQ_PATH, name: 'FAQ', icon: CircleHelp, version: null },
 ];

@@ -106,7 +106,7 @@ export function InstallAppDialog({ open, onClose }: { open: boolean; onClose: ()
     <section ref={ref} className="install-dialog" role="dialog" aria-modal="true" aria-labelledby="install-heading">
       <div className="install-header">
         <span className="install-mark"><DcxrMark/></span>
-        <span className="install-header-copy"><span className="install-eyebrow">DECARBOXULATOR / V4</span>
+        <span className="install-header-copy"><span className="install-eyebrow metadata-badge">Decarboxulator v4</span>
           <strong id="install-heading">{installed ? 'Already installed' : 'Install the app'}</strong></span>
         <button type="button" className="install-icon-button" aria-label="Close install guide" data-dialog-initial onClick={onClose}><X size={16}/></button>
       </div>

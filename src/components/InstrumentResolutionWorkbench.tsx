@@ -1,8 +1,12 @@
-import { useMemo } from 'react';
+import {MEASUREMENT_TERMS as T} from '../lib/measurementTerms';
+import { BreakdownCard, BreakdownGrid, BreakdownNotes } from './BreakdownDashboard';
+import { useMemo, useState } from 'react';
+import { SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { CalculatorStudio } from './CalculatorStudio';
+import { AdvancedFields } from './AdvancedFields';
 import { CannabinoidSelector } from './CannabinoidSelector';
-import { HeadspaceEditor } from './HeadspaceEditor';
+import { HeadspaceEditor, HeadspaceMethodToggle } from './HeadspaceEditor';
 import { NumberField } from './NumberField';
 import { ResolutionSlider } from './ResolutionSlider';
 import { WorkspaceActions } from './WorkspaceActions';
@@ -14,7 +18,7 @@ import { formatNumber, parseAmount } from '../lib/decarb';
 import { HEADSPACE_DEFAULTS, resolveHeadspace } from '../lib/headspace';
 import { gaugeResolution, scaleResolution } from '../lib/instrumentResolution';
 
-const DEFAULTS={
+export const DEFAULTS={
   unit:'g' as const,
   cannabinoid:DEFAULT_ACID_CANNABINOID,
   sampleG:'10',
@@ -42,6 +46,7 @@ function fmt(n:number) {
 export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
   const ws=useCalculatorWorkspace(kind+'-resolution',DEFAULTS);
   const s=ws.values;
+  const [showSliders,setShowSliders]=useState(false);
   const pressure=kind==='gauge';
   const sample=parseAmount(s.sampleG,{min:Number.MIN_VALUE});
   const acid=parseAmount(s.acidPercent,{min:Number.MIN_VALUE,max:100});
@@ -79,9 +84,9 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
   const minimumMass=margin!==null&&margin>0&&sample.value!==null?sample.value*2/margin:null;
   const clearMass=margin!==null&&margin>0&&sample.value!==null?sample.value*5/margin:null;
   const status=margin===null?null:margin<2?'below':margin<5?'marginal':'clear';
-  const statusText=status==='below'?'Below display threshold'
-    :status==='marginal'?'Visible with limited margin'
-    :status==='clear'?'Clearly within display range':'Enter measurements';
+  const statusText=status==='below'?'Small modeled margin'
+    :status==='marginal'?'Limited modeled margin'
+    :status==='clear'?'Large modeled margin':'Enter measurements';
   const possibleSteps=pressure?[0.001,0.01,0.1,1]:[0.0001,0.001,0.01,0.1];
   const signal=result&&observed.value!==null
     ?pressure&&volume.value!==null&&current.value!==null
@@ -100,8 +105,7 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
     metrics={[
       {label:'Selected display rounding bound',value:implied===null?'-':fmt(implied),unit:'pp'},
       {label:'Expected signal at selected progress',value:signal===null?'-':fmt(signal),unit:signalUnit},
-      {label:'2× minimum sample mass',value:minimumMass===null?'-':fmt(minimumMass),unit:'g'},
-      {label:'5× clear sample mass',value:clearMass===null?'-':fmt(clearMass),unit:'g'},
+
     ]}
     overviewExtra={status&&margin!==null&&minimumMass!==null&&clearMass!==null
       ?<div className="instrument-live-status" data-status={status}
@@ -111,23 +115,23 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
           <strong>{fmt(margin)}×</strong>
         </div>
         <div className="instrument-live-track" role="img"
-          aria-label={'Signal-to-rounding margin: '+fmt(margin)+'. Below 2 is below threshold, 2 to 5 is limited, 5 or higher is clear.'}>
+          aria-label={'Signal-to-rounding margin: '+fmt(margin)+'. Below 2 is a small modeled margin, 2 to 5 is limited, 5 or higher is a large modeled margin.'}>
           <span className="instrument-live-fill"
             style={{width:Math.max(0,Math.min(100,margin/8*100))+'%'}}/>
           <span className="instrument-live-threshold" data-mark="2"/>
           <span className="instrument-live-threshold" data-mark="5"/>
         </div>
         <div className="instrument-live-markers">
-          <span>0×</span><span>2× · minimum</span><span>5× · clear</span><span>8×+</span>
+          <span>0×</span><span>2×</span><span>5×</span><span>8×+</span>
         </div>
-        <div className="instrument-minimums">
+        <details className="instrument-sensitivity-details"><summary>Sensitivity details <ChevronDown size={13} aria-hidden="true"/></summary><div className="instrument-minimums">
           <div className="instrument-minimum">
-            <small>Minimum sample · 2×</small>
+            <small>Sample reference · 2×</small>
             <strong>{fmt(minimumMass)} g</strong>
             <button type="button" onClick={()=>applyThreshold(minimumMass)}>Try this mass</button>
           </div>
           <div className="instrument-minimum">
-            <small>Clearer signal · 5×</small>
+            <small>Sample reference · 5×</small>
             <strong>{fmt(clearMass)} g</strong>
             <button type="button" onClick={()=>applyThreshold(clearMass)}>Try this mass</button>
           </div>
@@ -138,47 +142,52 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
             <strong>{step} {unit}</strong>
             <small>{increment.value!==null?fmt(margin*increment.value/step):'-'}×</small>
           </div>)}
-        </div>
+        </div></details>
       </div>:null}
-    input={<Panel title="Instrument selection" detail="Readability ≠ accuracy"
+    input={<Panel title="Instrument selection"
       action={<WorkspaceActions onReset={ws.reset} shareUrl={ws.shareUrl}
         tool={name} result={result?`Maximum ${fmt(result.minimumStep)} ${unit}`:null}/>}>
-      <div className="input-stack">
-        <CannabinoidSelector context="tracker" value={s.cannabinoid}
-          onChange={v=>ws.setField('cannabinoid',v)}/>
-        <div className="instrument-resolution-sliders">
-          <ResolutionSlider id="resolution-readability" label="Instrument display increment"
+      <div className="input-stack instrument-input-stack">
+        <section className="instrument-input-section instrument-display-section" aria-label="Instrument display">
+          <ResolutionSlider id="resolution-readability" label="Display increment"
             value={s.readingIncrement} onChange={v=>ws.setField('readingIncrement',v)}
             unit={unit} min={0.00000001} max={1000}
             sliderMin={possibleSteps[0]} sliderMax={possibleSteps[3]} presets={possibleSteps}
-            hint="Use the display increment."/>
-          <ResolutionSlider id="resolution-sample" label="Starting sample mass"
+            help="The smallest displayed change, not instrument accuracy or calibration."/>
+        </section>
+        <section className="instrument-input-section" aria-label="Sample"><div className="instrument-section-heading"><span>Sample & reference</span><button type="button" className="instrument-sliders-toggle" aria-pressed={showSliders} onClick={()=>setShowSliders(v=>!v)}><SlidersHorizontal size={13} aria-hidden="true"/> Sliders <i aria-hidden="true"/></button></div>
+        <CannabinoidSelector context="instrument" value={s.cannabinoid}
+          onChange={v=>ws.setField('cannabinoid',v)}/>
+        <div className="instrument-resolution-sliders instrument-sample-grid">
+          <ResolutionSlider showSlider={showSliders} id="resolution-sample" label={T.startingSampleMass.label} help={T.startingSampleMass.definition}
             value={s.sampleG} onChange={v=>ws.setField('sampleG',v)}
             unit="g" min={0.000001} max={1000000} sliderMin={0.001} sliderMax={1000}
             mode="log" digits={4}/>
-          <ResolutionSlider id="resolution-acid" label={s.cannabinoid+' fraction'}
+          <ResolutionSlider showSlider={showSliders} id="resolution-acid" label={s.cannabinoid+' fraction'} help={T.fraction.definition}
             value={s.acidPercent} onChange={v=>ws.setField('acidPercent',v)}
             unit="%" min={0.000001} max={100} sliderMin={0.1} sliderMax={100}
             mode="log" digits={3}/>
-          <ResolutionSlider id="resolution-observed" label="Reaction progress to observe"
+          <ResolutionSlider showSlider={showSliders} id="resolution-observed" label="Apparent progress"
             value={s.observedPercent} onChange={v=>ws.setField('observedPercent',v)}
             unit="%" min={0.000001} max={100} sliderMin={1} sliderMax={100} digits={3}/>
-        </div>
-        {pressure&&<>
-          <HeadspaceEditor fields={s} sampleMassG={s.sampleG} manualFloz={s.headspaceFloz}
+        </div></section>
+        {pressure&&<section className="instrument-input-section instrument-gas-section" aria-label="Gas conditions" data-headspace={s.headspaceMode}><div className="instrument-section-heading"><span>Gas conditions</span><HeadspaceMethodToggle fields={s} onField={(key,value)=>ws.setFields({[key]:value})}/></div>
+          <HeadspaceEditor compact externalMethod fields={s} sampleMassG={s.sampleG} manualFloz={s.headspaceFloz}
             onField={(key,value)=>ws.setFields({[key]:value})}
             onManual={v=>ws.setField('headspaceFloz',v)}/>
           <div className="instrument-resolution-sliders">
             <div className="instrument-slider-pair">
-              <ResolutionSlider id="resolution-initial-temp" label="Initial gas temperature"
+              <ResolutionSlider showSlider={showSliders} id="resolution-initial-temp" label="Initial gas temp."
                 value={s.initialTempC} unit="°C" onChange={v=>ws.setField('initialTempC',v)}
                 min={-273.14} max={1000} sliderMin={-20} sliderMax={200} digits={3}/>
-              <ResolutionSlider id="resolution-current-temp" label="Observed gas temperature"
+              <ResolutionSlider showSlider={showSliders} id="resolution-current-temp" label="Observed gas temp."
                 value={s.currentTempC} unit="°C" onChange={v=>ws.setField('currentTempC',v)}
                 min={-273.14} max={1000} sliderMin={-20} sliderMax={250} digits={3}/>
             </div>
           </div>
-          <Selector label="Gas accounting" value={s.accountingMode}
+        </section>}
+        <div className="instrument-advanced-row">
+          {pressure&&<AdvancedFields title="Gas accounting" summary={s.accountingMode==='seal'?'Seal model':'Vent model'} initiallyOpen={!ventsValid}><Selector label="Gas accounting" value={s.accountingMode}
             onChange={v=>ws.setField('accountingMode',v)}
             options={[{value:'seal',label:'Seal'},{value:'vent',label:'Vent'}]}/>
           {s.accountingMode==='vent'&&<>
@@ -195,9 +204,8 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
               <NumberField id="resolution-vent-after" label="Gas temperature after vent" value={s.ventAfterTempC}
                 onChange={v=>ws.setField('ventAfterTempC',v)} suffix="°C" error={after.error} min={-273.149999}/>
             </FieldGrid>
-          </>}
-        </>}
-        <div className="instrument-section-label">Planning tolerance <small>Apparent completion, percentage points</small></div>
+          </>}</AdvancedFields>}
+        <AdvancedFields title="Rounding tolerance" summary={minimum.value===null||recommended.value===null||recommended.value>=minimum.value?'Check targets':`${s.minimumPp} / ${s.recommendedPp} pp`} initiallyOpen={minimum.value===null||recommended.value===null||recommended.value>=minimum.value}>
         <FieldGrid>
           <NumberField id="resolution-minimum" label="Minimum target" value={s.minimumPp}
             onChange={v=>ws.setField('minimumPp',v)} suffix="pp" error={minimum.error}/>
@@ -206,20 +214,22 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
             error={recommended.error??(recommended.value!==null&&minimum.value!==null&&
               recommended.value>=minimum.value?'Must be below the minimum target':null)}/>
         </FieldGrid>
+        </AdvancedFields>
+        </div>
       </div>
     </Panel>}
     output={<Panel title="Readability requirements" detail="Worst-case rounding model for the listed readings">
-      {result?<>
-        <Metrics>
+      {result?<BreakdownGrid>
+        <BreakdownCard title="Display increments" kind="result"><Metrics>
           <Metric label="Maximum permissible increment" value={fmt(result.minimumStep)} suffix={unit} accent/>
           <Metric label="Recommended increment" value={fmt(result.recommendedStep)} suffix={unit}/>
-          <Metric label="Expected CO2 mass" value={fmt(result.theoreticalCo2G)} suffix="g"/>
+</Metrics></BreakdownCard><BreakdownCard title="Measurement model" kind="metrics"><Metrics>          <Metric label="Expected CO2 mass" value={fmt(result.theoreticalCo2G)} suffix="g"/>
           <Metric label={`Sensitivity per 1 ${unit} readout step`}
             value={fmt(result.percentagePointsPerUnit)} suffix="pp"/>
           <Metric label="Your instrument step" value={increment.value===null?'-':fmt(increment.value)} suffix={unit}/>
           <Metric label="Your instrument worst-case bound" value={implied===null?'-':fmt(implied)} suffix="pp"/>
-        </Metrics>
-        {implied!==null&&<Notice>{implied<=recommended.value!
+        </Metrics></BreakdownCard>
+        <BreakdownNotes>{implied!==null&&<Notice>{implied<=recommended.value!
           ?'Meets the recommended rounding target.'
           :implied<=minimum.value!
           ?'Meets minimum only.'
@@ -231,7 +241,7 @@ export function InstrumentResolutionWorkbench({kind}:{kind:'scale'|'gauge'}) {
           The gauge finder uses the dry ideal-gas sensitivity; optional Henry-law absorption changes that sensitivity and is not included here.
           For the operating model, open the <Link to={pressure?'/tools/pressure-tracker':'/tools/decarb-tracker'}>
           {pressure?'Pressure tracker':'Progress tracker'}</Link>.</p>
-      </>:<Unavailable>Enter valid positive sample, target, and measurement inputs.</Unavailable>}
+      </BreakdownNotes></BreakdownGrid>:<Unavailable>Enter valid positive sample, target, and measurement inputs.</Unavailable>}
     </Panel>}
   />;
 }

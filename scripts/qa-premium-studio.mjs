@@ -29,8 +29,8 @@ for (const width of [1920, 1600, 1440, 1120, 1024, 768, 760, 390]) {
     const overview = snapshot.metrics['.calculator-app-overview'];
     const shelf = snapshot.metrics['.workspace-shelf'];
     const overflowing = snapshot.scrollWidth > width;
-    const ordered = width <= 760 ? input.y <= overview.y : true;
-    const shouldHaveShelf = width >= 1500;
+    const ordered = width <= 760 ? input.y <= overview.y : (Math.abs(input.y-overview.y)>2 || overview.x+overview.width<=input.x+2);
+    const shouldHaveShelf = false;
     const shelfCorrect = Boolean(shelf && shelf.width > 100) === shouldHaveShelf;
     const pass = !overflowing && ordered && shelfCorrect && pageErrors.length === 0;
     if (!pass) failures++;
@@ -38,11 +38,12 @@ for (const width of [1920, 1600, 1440, 1120, 1024, 768, 760, 390]) {
     if ((width === 1920 || width === 1440 || width === 390) && theme === 'dark') await page.screenshot({path:'artifacts/studio-desktop-'+width+'.png',fullPage:false});
   }
   if (width === 1920) {
-    const hide=page.getByRole('button',{name:'Hide saved workspace'}).first();
-    await hide.click();
-    if (await page.locator('.workspace-shelf').count()) {failures++;diagnostics.push({event:'shelf-close',pass:false})}
-    await page.getByRole('button',{name:'Show saved workspace'}).click();
-    if (!await page.locator('.workspace-shelf').count()) {failures++;diagnostics.push({event:'shelf-reopen',pass:false})}
+    const library=page.locator('.studio-rail').getByRole('button',{name:'Saved library'});
+    await library.click();
+    await page.getByRole('dialog',{name:'Saved library'}).waitFor();
+    if (!await page.locator('#saved-library-dock').count()) {failures++;diagnostics.push({event:'library-open',pass:false})}
+    await page.getByRole('button',{name:'Close saved library'}).click();
+    if (await page.locator('#saved-library-dock').count()) {failures++;diagnostics.push({event:'library-close',pass:false})}
   }
   await page.close();
 }

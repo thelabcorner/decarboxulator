@@ -1,8 +1,24 @@
 export type Faq = { question: string; answer: string };
-export type ToolId = 'conversion' | 'reverse-conversion' | 'batch' | 'analysis' | 'edibles' | 'pressure' | 'tracker' | 'pressure-tracker' | 'cartridge' | 'extract' | 'scale-resolution' | 'gauge-resolution';
+export type ToolId = 'conversion' | 'reverse-conversion' | 'batch' | 'analysis' | 'edibles' | 'pressure' | 'tracker' | 'pressure-tracker' | 'cartridge' | 'extract' | 'scale-resolution' | 'gauge-resolution' | 'terpene-equilibrium' | 'multi-cannabinoid-tracker' | 'micron-calculator' | 'total-thc';
 
 /** Indexable questions remain in SSR markup; native disclosures minimize workspace clutter. */
 export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
+  'total-thc': [
+    {question:'What is the total THC formula?',answer:'Potential total delta-9 THC equals measured THC plus measured THCa multiplied by the selected molecular-mass factor. Both values must use the same sample-mass basis.'},
+    {question:'Why are there two factors?',answer:'The Decarboxulator model uses 314.46 divided by 358.47, approximately 0.87723. Published laboratory reporting methods use the rounded factor 0.877. Select the convention used by the report.'},
+    {question:'How is dry-weight total THC calculated?',answer:'For as-received concentrations, divide the result by the measured dry-matter fraction, which is one minus the moisture fraction. Do not correct concentrations that are already dry-weight values.'},
+    {question:'Is this a measurement or a legal compliance decision?',answer:'No. The calculator combines entered assay values. It does not establish measurement uncertainty, actual processing recovery, or legal status.'},
+  ],
+  'micron-calculator': [
+    {question:'How are nominal micron intervals defined?',answer:'Sorted distinct aperture labels define lower-inclusive and upper-exclusive geometric intervals, including the lower and upper tails. Actual classification can differ.'},
+    {question:'How are fraction mass percentages calculated?',answer:'Each entered independent mass is divided by the total recorded mass. Unweighed entries remain unknown and are excluded from the denominator.'},
+    {question:'What does a combined interval mean?',answer:'The combined label is the mathematical union of selected recorded intervals. Disjoint intervals remain disjoint, and overlapping labels do not reveal mass within their intersection.'},
+  ],
+  'multi-cannabinoid-tracker': [
+    {question:'Can one weight measurement identify each cannabinoid conversion?',answer:'No. Aggregate mass change does not uniquely identify individual chemical changes. Independent compound-specific measurements are necessary.'},
+    {question:'What does the unreported fraction represent?',answer:'The difference between 100% and the sum of entered composition fractions. It is not assigned a chemical identity.'},
+    {question:'Is the mass change percentage a completion percentage?',answer:'No. It describes the signed relative weight change from the recorded starting scale weight, not chemical conversion or reaction completion.'},
+  ],
   conversion: [
     { question: 'How much THC can 1 gram of THCa theoretically produce?',
       answer: 'At complete conversion, 1 gram of pure THCa corresponds to about 0.877 grams of THC. The remaining mass is released as carbon dioxide. This is a stoichiometric ceiling, not a guaranteed measured yield.' },
@@ -62,8 +78,13 @@ export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
       answer: 'No. The equation does not evaluate glass strength, closures, temperature gradients or failure modes. Ordinary jars are not pressure-rated processing equipment.' },
   ],
   tracker: [
+    { question: 'How do Quick and Detailed differ?', answer: 'Quick uses starting scale weight (vessel plus sample) and selected acid mass. Detailed separately defines tare (empty vessel weight) and sample composition; modeled composition percentages are unavailable in Quick mode.' },
+    { question: 'Why does a reading show Outside model?', answer: 'A measurement outside the model bounds is retained as a raw weight but has no supported apparent percentage. Other volatile losses, weight changes, or measurement errors may explain the discrepancy.' },
+    { question: 'What does scale readability mean?', answer: 'It is the smallest displayed increment, not accuracy or calibration. The analysis uses it for a conditional rounding-noise estimate.' },
+    { question: 'What do kinetic forecasts mean?', answer: 'They are empirical extrapolations of the observed mass-loss series when a fit is identifiable. They do not establish chemical conversion or a recommended processing endpoint.' },
+    { question: 'Does recording temperature change the kinetic model?', answer: 'No. Temperature is optional recorded context. The current kinetic model does not normalize rates for temperature.' },
     { question: 'What does the apparent completion percentage measure?',
-      answer: 'The percentage compares measured mass loss against the theoretical CO2 mass that could be released from the entered THCa. Water, solvents and other volatile losses can make the displayed percentage too high.' },
+      answer: 'The percentage compares measured mass loss against the theoretical CO2 mass associated with the selected starting acid. Water, solvents and other volatile losses can bias the displayed percentage.' },
     { question: 'Does a stable weight prove decarboxylation has finished?',
       answer: 'No. A mass-loss plateau can occur for reasons unrelated to cannabinoid conversion. Chemical analysis is needed to establish the remaining THCa and formed THC.' },
     { question: 'Where are tracker sessions saved?',
@@ -100,6 +121,15 @@ export const TOOL_QUESTIONS: Record<ToolId, readonly Faq[]> = {
       answer: 'Yes. Both modes use the same formulation and mass-balance calculations. Switch to Extract formulation for portion and extract-batch terminology, or keep Cartridge formulation for fill-oriented labels. No ingredients or numerical assumptions change between modes.' },
     { question: 'How does transfer loss affect starting mass and available yield?',
       answer: 'Transfer loss is the entered percentage of the completed blend lost during handling after decarboxylation and terpene addition. Target mode scales the starting ingredient weights upward so recovered mass can meet the desired fill target. Available-batch mode reduces recoverable yield and complete cartridge count. Reaction CO2 loss is modeled separately. The default is 0%.' },
+  ],
+  'terpene-equilibrium': [
+    {question:'How do I read the phase diagram?',answer:'Temperature increases to the right and absolute pressure increases upward on a logarithmic scale. The curve is the saturation boundary for a pure liquid. The operating marker represents the entered temperature and pressure; above the curve liquid is favored, below it vapor is favored, and on it liquid and vapor can coexist. Solid phases are not plotted.'},
+    {question:'What does the boiling badge mean?',answer:'Boiling favored means the calculated pure-liquid saturation pressure exceeds the entered total pressure. Not boiling means it is lower. At boiling point means the two values are numerically equal within the calculation tolerance. Unknown means the inputs or source interval do not support a comparison. These are equilibrium conditions, not observations of bubbles or a guarantee of phase state in a mixture.'},
+    {question:'Can a liquid evaporate when the badge says not boiling?',answer:'Yes. Evaporation depends on the species partial pressure above the liquid, while the pure-liquid boiling criterion compares saturation pressure with total pressure. A liquid can evaporate below its boiling point.'},
+    {question:'Can vapor pressure and volume determine an effusion rate?',answer:'No. The ideal gas law gives gas inventory from species partial pressure, gas volume, temperature and molar mass. Molecular effusion also needs an aperture area and a verified free-molecular flow regime. Mass flow in mg/hr is unambiguous; a liquid-equivalent volume rate would additionally require liquid density. The gas-only model does not predict evaporation from liquid or replenishment.'},
+    {question:'Why does boiling temperature change with pressure?',answer:'At pure-liquid saturation, the equilibrium vapor pressure equals the surrounding absolute pressure. A lower pressure therefore corresponds to a lower saturation temperature within the valid liquid-vapor correlation.'},
+    {question:'Why are some compound results unavailable?',answer:'Each empirical correlation has a supported temperature interval. Results outside that interval are withheld rather than extrapolated. The supported pressure interval follows from the correlation at its endpoints.'},
+    {question:'Does boiling point predict evaporation or mixture behavior?',answer:'No. Evaporation can occur below the boiling point. Mixture equilibrium depends on composition and molecular interactions, and evaporation rate depends on heat and mass transfer. This tool reports pure-component equilibrium properties only.'},
   ],
   extract: [
     { question: 'Can this calculator plan extract formulations without cartridges?',

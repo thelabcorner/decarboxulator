@@ -3,10 +3,11 @@ import { startQASnapshot } from './qa-snapshot-server.mjs';
 import assert from 'node:assert/strict';
 
 const expected = [
- ['THCa → THC','thca-to-thc'], ['THC → THCa','thc-to-thca'], ['Batch yield','batch-yield'],
- ['THCa analyzer','thca-percentage'], ['Edible formulation','edible-dosage'], ['Vessel pressure','max-pressure'],
- ['Progress tracker','decarb-tracker'], ['Pressure tracker','pressure-tracker'], ['Scale resolution','scale-resolution'],
- ['Gauge resolution','gauge-resolution'], ['Cartridge formulation','cartridge-formulation'], ['Extract formulation','extract-formulation']
+ ['THCa → THC','thca-to-thc'], ['THCa ← THC','thc-to-thca'], ['Batch yield','batch-yield'],
+ ['THCa analyzer','thca-percentage'],
+ ['Progress tracker','decarb-tracker'], ['Scale resolution','scale-resolution'],
+ ['Gauge resolution','gauge-resolution'], ['Vessel pressure','max-pressure'], ['Terpene boiling','terpene-boiling-points'],
+ ['Edible formulation','edible-dosage'], ['Cartridge formulation','cartridge-formulation'], ['Extract formulation','extract-formulation'], ['Pressure tracker','pressure-tracker'], ['Multi-cannabinoid tracker','multi-cannabinoid-tracker']
 ];
 const snapshot = await startQASnapshot({snapshotName:'qa-integrated-studio-'+process.pid});
 const failures=[]; let passes=0;
@@ -27,8 +28,8 @@ try {
      await page.locator('.workspace-stage').waitFor();
      await page.waitForFunction(theme=>document.documentElement.style.colorScheme===theme,theme,{timeout:5000});
      const nav=page.locator('.studio-tool-list');
-     assert.equal(await nav.locator('a').count(),12);
-     assert.equal(await nav.locator('a').filter({hasText:'v4'}).count(),12);
+     assert.equal(await nav.locator('a').count(),expected.length);
+     assert.equal(await nav.locator('a').filter({hasText:'v4'}).count(),expected.length);
      assert.deepEqual(await nav.locator('.studio-nav-title').allTextContents(),expected.map(x=>x[0]));
      assert.equal(await nav.locator('[data-active="true"] .studio-nav-title').textContent(),label);
      const info=await page.evaluate(()=>{
@@ -53,6 +54,23 @@ try {
       assert.equal(await studio.getByRole('tab',{name:'Breakdown'}).evaluate(e=>e===document.activeElement),true);
       await studio.locator('.calculator-app-return').click();
       assert.equal(await studio.getByRole('tab',{name:'Calculator'}).evaluate(e=>e===document.activeElement),true);
+     }
+     const positions=await page.evaluate(()=>{
+       const pairs=[
+        ['.calculator-app-body','.calculator-app-overview','.calculator-app-input'],
+        ['.tracker-dashboard-board','.tracker-dashboard-model','.tracker-dashboard-entry'],
+        ['.pressure-workspace-grid','.pressure-landscape-pane','.pressure-controls'],
+       ];
+       return pairs.flatMap(([parent,left,right])=>{
+        const host=document.querySelector(parent),a=host?.querySelector(left),b=host?.querySelector(right);
+        if(!host||!a||!b)return [];
+        const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+        const columns=getComputedStyle(host).gridTemplateColumns.split(' ').length;
+        return [{parent,columns,left:ar.left,right:br.left,leftEdge:ar.right,rightEdge:br.right,topA:ar.top,topB:br.top}];
+       });
+     });
+     for(const position of positions){
+       if(position.columns===2)assert.ok(position.leftEdge<=position.right+2&&position.left<position.right,JSON.stringify(position));
      }
      assert.equal(errors.length,0,errors.join(';'));
      passes++;

@@ -1,8 +1,10 @@
+import { parseApertures, parseRecordedFractions, parseMicronValues, MAX_MICRON_BOUNDARIES, MAX_MICRON_OBSERVATIONS } from './micron';
 import { COMPOUND_TYPES, type CompoundRow } from './cartridge';
 import { parseEdibleRows, type EdibleRow } from './edibleFormula';
 import { MAX_INPUT, parseAmount, UNIT_KEYS } from './decarb';
 import { isAcidCannabinoid } from './cannabinoids';
 import { parsePressureLog, parseVentLog } from './pressureTracker';
+import { TERPENES, PRESSURE_UNITS } from './terpeneEquilibrium';
 
 export const MAX_COMPOUND_ROWS = 20;
 // IndexedDB-backed runs support extended multi-hour/multi-day campaigns.
@@ -55,12 +57,36 @@ export function parseTrackerReadings(raw: string): TrackerReading[] | null {
 /** Every restored value is typed against the declared workspace field, not just its length. */
 export function validWorkspaceValue(key: string, proposed: unknown, initial: string) {
   if (typeof proposed !== 'string') return false;
+  if (key === 'assayUnit') return proposed==='percent'||proposed==='mg-g';
+  if (key === 'assayBasis') return proposed==='as-received'||proposed==='dry';
+  if (key === 'assayFactor') return proposed==='molecular'||proposed==='reporting';
+  if (key === 'assayThc'||key==='assayThca') return proposed===''||proposed.length<=40&&parseAmount(proposed,{max:1000}).value!==null;
+  if (key === 'assayMoisture') return proposed===''||proposed.length<=40&&parseAmount(proposed,{max:100}).value!==null&&Number(proposed)<100;
+  if (key === 'micronBags') return parseApertures(proposed)!==null;
+  if (key === 'micronFractions') return parseRecordedFractions(proposed)!==null;
+  if (key === 'micronUnit') return proposed==='um'||proposed==='mm';
+  if (key === 'micronBoundaries') return parseMicronValues(proposed,MAX_MICRON_BOUNDARIES,false)!==null;
+  if (key === 'micronSamples') return parseMicronValues(proposed,MAX_MICRON_OBSERVATIONS,true)!==null;
+  if (key === 'headspaceMode') return proposed==='manual'||proposed==='estimate';
+  if (key === 'vesselCapacityUnit') return proposed==='ml'||proposed==='floz';
+  if (key === 'displacementMode') return proposed==='measured'||proposed==='density';
+  if (key === 'co2Dissolution') return proposed==='off'||proposed==='on';
+  if (key === 'accountingMode') return proposed==='seal'||proposed==='vent';
+  if (['initialTempC','currentTempC','ventBeforeTempC','ventAfterTempC','sealTemp'].includes(key))
+    return proposed.length<=40 && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(proposed) && Number.isFinite(Number(proposed));
+  if (key === 'terpeneId') return TERPENES.some(m=>m.id===proposed);
+  if (key === 'terpeneSolve') return proposed==='temperature'||proposed==='pressure';
+  if (key === 'terpenePressureUnit') return Object.hasOwn(PRESSURE_UNITS,proposed);
+  if (key === 'terpeneTemperatureUnit') return ['C','F','K'].includes(proposed);
+  if (key === 'terpenePressure'||key === 'terpeneTemperature') return proposed.length<=40 && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(proposed) && Number.isFinite(Number(proposed)) && (key==='terpeneTemperature'||Number(proposed)>0);
   if (key === 'unit') return UNIT_KEYS.includes(proposed as typeof UNIT_KEYS[number]);
   if (key === 'cannabinoid') return isAcidCannabinoid(proposed);
   if (key === 'direction') return proposed === 'decarb' || proposed === 'reverse';
-  if (key === 'tempUnit') return proposed === 'C' || proposed === 'F';
+  if (key === 'tempUnit') return proposed === 'C' || proposed === 'F' || proposed === 'K';
   if (key === 'pressureBasis' || key === 'sealPressureBasis') return proposed === 'psia' || proposed === 'psig';
   if (key === 'pressureTrackerMode') return proposed === 'seal' || proposed === 'vent';
+  if (key === 'pressureRunStarted') return proposed === 'yes' || proposed === 'no';
+  if (proposed === '' && ['initialPressure','currentPressure','initialGasTemp','currentGasTemp'].includes(key)) return initial === '';
   if (key === 'ventAccounting') return proposed === 'counted' || proposed === 'recorded';
   if (key === 'ventLog') return parseVentLog(proposed) !== null;
   if (key === 'pressureLog') return parsePressureLog(proposed) !== null;

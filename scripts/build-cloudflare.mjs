@@ -42,13 +42,15 @@ for (const { legacy: path, target, reverseHash } of legacy) {
     add('/' + path.replace(/\.html$/, '/'), target);
   }
 }
+add('/faq','/learn/decarboxylation-math/');
+add('/faq/','/learn/decarboxylation-math/');
 writeFileSync(join(output, '_redirects'), lines.join('\n') + '\n');
 const rootHtml = readFileSync(join(output, 'index.html'), 'utf8');
 if (!rootHtml.includes('https://dcxr.thedabcorner.site/') ||
     rootHtml.includes('https://thelabcorner.github.io/decarboxulator/')) {
   throw new Error('Cloudflare HTML contains an incorrect canonical URL');
 }
-for (const required of ['tools/thca-to-thc/index.html','faq/index.html','og/faq.png','sitemap.xml']) {
+for (const required of ['tools/thca-to-thc/index.html','faq/index.html','og/learn-decarboxylation-math.png','sitemap.xml']) {
   if (!existsSync(join(output,required))) throw new Error('Missing deployment asset: '+required);
 }
 console.log(`Cloudflare Pages release prepared: ${seen.size} server-side redirects, canonical hostname dcxr.thedabcorner.site.`);

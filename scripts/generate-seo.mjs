@@ -6,7 +6,7 @@ const siteUrl = (process.env.VITE_SITE_URL || 'https://dcxr.thedabcorner.site/')
 
 function collectPages(directory, files = []) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.isDirectory() && !(directory === base && entry.name === 'pages')) collectPages(join(directory, entry.name), files);
+    if (entry.isDirectory() && !(directory === base && ['pages','faq'].includes(entry.name))) collectPages(join(directory, entry.name), files);
     else if (entry.name === 'index.html') files.push(join(directory, entry.name));
   }
   return files;

@@ -12,7 +12,7 @@ export function ResearchArticle({ entry, tool }: { entry: ArticleEntry; tool: Re
   return (
     <article className="research-article">
       <header className="research-head">
-        <span className="research-eyebrow"><BookOpenText size={14}/> {entry.topic}</span>
+        <span className="research-eyebrow metadata-badge"><BookOpenText size={11} aria-hidden="true"/> {entry.topic}</span>
         <h1>{entry.title}</h1>
         <p className="research-dek">{entry.dek}</p>
         <div className="research-byline">
@@ -27,13 +27,13 @@ export function ResearchArticle({ entry, tool }: { entry: ArticleEntry; tool: Re
           {entry.sections.map((section, index) => (
             <div key={section.id}>
               <section className="research-section" id={section.id}>
-                <span className="research-section-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="research-section-index metadata-badge">{String(index + 1).padStart(2, '0')}</span>
                 <h2>{section.heading}</h2>
                 {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
               </section>
               {index === 1 && <section className="research-embedded" id="calculator">
                 <div className="research-embedded-head">
-                  <div><span className="research-section-index">CALCULATION / INTERACTIVE</span>
+                  <div><span className="research-section-index metadata-badge">Interactive calculation</span>
                     <h2>{entry.toolLabel}</h2>
                     <p>The model runs here. Change the inputs and review its assumptions alongside the explanation.</p>
                   </div>
@@ -56,7 +56,7 @@ export function ResearchArticle({ entry, tool }: { entry: ArticleEntry; tool: Re
             </details>)}
           </section>
           <nav aria-label="Further reading" className="research-related">
-            <span className="research-section-index">FURTHER READING</span>
+            <span className="research-section-index metadata-badge">FURTHER READING</span>
             <Link to={GUIDE_PATH}>THCa conversion formula and scientific references <ArrowRight size={14}/></Link>
             {ARTICLES.filter(item => item.path !== entry.path).map(item =>
               <Link key={item.path} to={item.path}>{item.title} <ArrowRight size={14}/></Link>)}

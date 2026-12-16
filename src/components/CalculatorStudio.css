@@ -1,24 +1,5 @@
-/* The workspace toolbar already exposes the active calculator route. Match
-   the tracker's compact identity line instead of another article-sized hero. */
-.calculator-route-shell .tool-heading {margin:0 0 10px;padding:0;border:0;}
-.calculator-route-shell .tool-heading-row {align-items:center;gap:8px;}
-.calculator-route-shell .tool-heading-primary {display:flex;align-items:baseline;
-  flex-wrap:wrap;gap:4px 12px;min-width:0;flex:1;}
-.calculator-route-shell .tool-heading-context {display:none;}
-.calculator-route-shell .tool-heading h1 {font-size:14px;line-height:1.25;
-  letter-spacing:-.25px;font-weight:700;margin:0;}
-.calculator-route-shell .tool-heading p {font-size:10px;line-height:1.3;margin:0;
-  max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.calculator-route-shell .tool-heading-reference {flex:0 0 auto;height:27px;
-  min-height:27px;min-width:27px;padding:4px 7px;margin:0;}
 .calculator-route-shell .conversion-companion {margin:0 0 9px;}
 .calculator-route-shell .workbench-reference {margin-top:10px;}
-@media(max-width:760px) {
-  .calculator-route-shell .tool-heading {margin-bottom:8px;}
-  .calculator-route-shell .tool-heading p {display:none;}
-  .calculator-route-shell .tool-heading h1 {font-size:13px;}
-  .calculator-route-shell .tool-heading-reference span {display:none;}
-}
 /* Decarboxulator V4; unified desktop/mobile calculation workstation.
    Matches Tracker Monitor without reproducing its session-specific controls. */
 .calculator-studio {display:grid;gap:9px;min-width:0;max-width:100%;
@@ -53,8 +34,8 @@
 .calculator-app-tabs button:not([aria-selected="true"]):hover {background:var(--hover);color:var(--ink);}
 .calculator-app-tabs button:focus-visible,.calculator-app-breakdown:focus-visible,
 .calculator-app-return:focus-visible {outline:2px solid var(--accent-ink);outline-offset:-3px;}
-.calculator-app-body {display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
-  grid-template-areas:"input overview";gap:10px;align-items:start;min-width:0;}
+.calculator-app-body {display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+  grid-template-areas:"overview input";gap:10px;align-items:start;min-width:0;}
 .calculator-app-input {grid-area:input;min-width:0;}
 .calculator-app-overview {grid-area:overview;display:flex;flex-direction:column;min-width:0;
   border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--panel);}

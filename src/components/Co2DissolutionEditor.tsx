@@ -1,4 +1,6 @@
+import { PRESSURE_HELP } from '../lib/pressureTrackerHelp';
 import { NumberField } from './NumberField';
+import { AdvancedFields } from './AdvancedFields';
 import { FieldGrid, Selector, Notice } from './ui';
 import { parseAmount } from '../lib/decarb';
 import type { Co2Dissolution } from '../lib/co2Dissolution';
@@ -27,16 +29,17 @@ export function Co2DissolutionEditor({fields,onChange,disabled=false}:{
   const enabled=fields.co2Dissolution==='on';
   const validation=getDissolution(fields);
   return <section className="studio-dissolution" aria-label="Dissolved CO2 accounting">
+    <AdvancedFields title="CO2 dissolution" summary={enabled?(validation.error?'Check inputs':'Henry model on'):'Off · gas only'} initiallyOpen={enabled&&!!validation.error}>
     <fieldset disabled={disabled} className="studio-fieldset">
-    <Selector label="Dissolved CO2 correction" value={fields.co2Dissolution}
+    <Selector label="Dissolved CO2 correction" help={PRESSURE_HELP.dissolution} value={fields.co2Dissolution}
       onChange={v=>onChange('co2Dissolution',v)}
       options={[{value:'off',label:'Off (ideal gas)'},{value:'on',label:'On (Henry)'}]}/>
     {enabled&&<div className="studio-dissolution-inputs">
       <FieldGrid>
-        <NumberField label="Liquid phase volume" value={fields.co2LiquidMl} suffix="mL"
+        <NumberField label="Liquid phase volume" help={PRESSURE_HELP.liquid} value={fields.co2LiquidMl} suffix="mL"
           onChange={v=>onChange('co2LiquidMl',v)} min={Number.MIN_VALUE}
           hint="Liquid that can actually absorb CO2"/>
-        <NumberField label="Henry solubility coefficient" value={fields.co2Henry} suffix="mol/L/atm"
+        <NumberField label="Henry solubility coefficient" help={PRESSURE_HELP.henry} value={fields.co2Henry} suffix="mol/L/atm"
           onChange={v=>onChange('co2Henry',v)} min={Number.MIN_VALUE}
           hint="For the actual liquid and temperature"/>
       </FieldGrid>
@@ -48,5 +51,6 @@ export function Co2DissolutionEditor({fields,onChange,disabled=false}:{
       </details>
     </div>}
     </fieldset>
+    </AdvancedFields>
   </section>;
 }

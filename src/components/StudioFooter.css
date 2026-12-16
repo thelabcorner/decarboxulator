@@ -1,0 +1,55 @@
+/* Resource Gates-inspired closing surface with a low-resolution animated edge. */
+.studio-closing-footer{
+ position:relative;isolation:isolate;container:closing-footer / inline-size;
+ box-sizing:border-box;min-width:0;width:100%;max-width:1120px;margin:10px auto 0;
+ padding:22px 16px 10px;border:1px solid var(--border);border-radius:7px;
+ background:var(--panel);color:var(--muted);overflow:hidden;
+}
+.studio-closing-art{position:absolute;z-index:-1;inset:0 0 auto;height:24px;pointer-events:none;overflow:hidden;opacity:.58;mask-image:linear-gradient(90deg,#000, #0008 42%,transparent 85%)}
+.studio-closing-art canvas{display:block;max-width:none;max-height:none;image-rendering:pixelated}
+.studio-closing-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel),transparent)}
+:root:not(.dark) .studio-closing-art{opacity:.78;mix-blend-mode:normal}
+:root:not(.dark) .studio-closing-art::after{background:linear-gradient(0deg,var(--panel) 0%,transparent 100%)}
+.studio-closing-top{display:grid;grid-template-columns:minmax(0,1fr);gap:17px;min-width:0}
+.studio-closing-brand{min-width:0}
+.studio-closing-lockup{display:inline-flex;align-items:center;gap:7px;color:var(--strong);font-size:14px;font-weight:700;letter-spacing:-.25px;text-decoration:none;max-width:100%;flex-wrap:wrap}
+.studio-closing-lockup .dcxr-mark{width:29px;height:29px}
+.studio-closing-lockup sup{font-size:8px;margin-left:1px}
+.studio-closing-brand p{font-size:11px;line-height:1.55;color:var(--muted);margin:7px 0 10px;max-width:24ch}
+.studio-closing-source,.studio-closing-home{display:inline-flex;align-items:center;gap:5px;min-height:27px;padding:4px 7px;border:1px solid var(--border);background:var(--panel-inset);border-radius:4px;color:var(--muted);font-size:10.5px;font-weight:550;text-decoration:none}
+.studio-closing-source:hover,.studio-closing-home:hover{color:var(--strong);border-color:var(--accent-ink)}
+.studio-closing-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;min-width:0}
+.studio-closing-column{display:grid;align-content:start;gap:10px;min-width:0}
+.studio-closing-group{min-width:0}
+.studio-closing-heading{display:flex;align-items:baseline;gap:6px;margin:0 0 4px;font-size:10.5px;font-weight:650;line-height:1.4;color:var(--strong);letter-spacing:0}
+.studio-closing-heading::before{content:"";width:4px;height:4px;flex:none;background:var(--accent-ink);align-self:center}
+.studio-closing-group[data-experimental=true] .studio-closing-heading{color:var(--warning-ink,var(--muted))}
+.studio-closing-group[data-experimental=true] .studio-closing-heading::before{background:var(--warning-ink,var(--muted))}
+.studio-closing-group ul{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.studio-closing-group li{min-width:0}
+.studio-closing-group a{display:inline-flex;align-items:center;gap:5px;min-height:23px;font-size:11px;line-height:1.4;color:var(--muted);text-decoration:none;overflow-wrap:anywhere}
+.studio-closing-group a svg{flex:0 0 12px;opacity:.68;color:var(--muted)}
+.studio-closing-group a span{min-width:0;overflow-wrap:anywhere}
+.studio-closing-group a:hover svg,.studio-closing-group a[aria-current=page] svg{color:var(--accent-ink);opacity:1}
+.studio-closing-group a:hover,.studio-closing-group a[aria-current=page]{color:var(--accent-ink)}
+.studio-closing-base{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding-top:9px;border-top:1px solid var(--border-subtle);font-size:10.5px;line-height:1.5}
+.studio-closing-base>span a{color:var(--ink);text-decoration:none}
+.studio-closing-base>span a:hover{color:var(--accent-ink)}
+.studio-closing-footer a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;border-radius:3px}
+@container closing-footer (min-width:610px){
+ .studio-closing-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .studio-closing-brand p{max-width:none}
+}
+@container closing-footer (min-width:890px){
+ .studio-closing-top{grid-template-columns:minmax(175px,.9fr) minmax(0,3.1fr);gap:20px}
+ .studio-closing-brand p{max-width:24ch}
+}
+@container closing-footer (max-width:380px){
+ .studio-closing-top{gap:13px}
+ .studio-closing-nav{gap:12px 9px}
+ .studio-closing-base{gap:7px;font-size:10px}
+}
+@media(pointer:coarse){
+ .studio-closing-group a{min-height:32px}
+ .studio-closing-source,.studio-closing-home{min-height:36px}
+}

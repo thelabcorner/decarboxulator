@@ -33,13 +33,13 @@ try{
         await page.goto(snapshot.base+'/tools/thca-to-thc/',{waitUntil:'networkidle'});
         await waitForHydrate(page);
         check((await page.locator('.tool-heading h1').innerText())==='THCa → THC',label+' forward route name');
-        check(await page.getByRole('button',{name:/THC → THCa.*Starting mass needed/}).count()===1,
+        check(await page.getByRole('button',{name:/THCa ← THC.*Starting mass needed/}).count()===1,
           label+' inverse tab identity and objective');
         await page.goto(snapshot.base+'/tools/thc-to-thca/',{waitUntil:'networkidle'});
         await waitForHydrate(page);
-        check((await page.locator('.tool-heading h1').innerText())==='THC → THCa',label+' inverse route name');
+        check((await page.locator('.tool-heading h1').innerText())==='THCa ← THC',label+' inverse route name');
         const nav=page.locator('.studio-nav-title');
-        check(await nav.filter({hasText:'THC → THCa'}).count()===1,label+' sidebar uses chemical names');
+        check(await nav.filter({hasText:'THCa ← THC'}).count()===1,label+' sidebar uses chemical names');
 
         await page.goto(snapshot.base+'/tools/pressure-tracker/',{waitUntil:'networkidle'});
         await waitForHydrate(page);

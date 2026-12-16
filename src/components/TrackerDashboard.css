@@ -80,15 +80,17 @@
 }
 .tracker-dashboard { min-width: 0; }
 .tracker-dashboard-board {
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-areas: "model entry";
   align-items: stretch; border: 1px solid var(--border);
   border-radius: 10px; overflow: hidden; background: var(--panel);
   min-height: 472px;
 }
 .tracker-dashboard-entry, .tracker-dashboard-model { display: flex; flex-direction: column; min-width: 0; }
-.tracker-dashboard-entry { padding: 24px; }
+.tracker-dashboard-entry { grid-area: entry; padding: 24px; }
 .tracker-dashboard-model {
-  border-left: 1px solid var(--border);
+  grid-area: model;
+  border-right: 1px solid var(--border);
   background: var(--panel-inset); padding: 24px 25px 20px;
 }
 .tracker-dashboard-panel-heading, .tracker-dashboard-model-header {
@@ -119,6 +121,15 @@
 .tracker-dashboard-state[data-status="running"] > span { background: var(--accent-ink); }
 .tracker-dashboard-state[data-status="paused"] > span { background: #ca9d58; }
 .tracker-dashboard-controls { display: flex; flex-direction: column; gap: 16px; min-width: 0; flex: 1 0 auto; }
+.tracker-setup-method-row,.tracker-auto-balance-row{display:flex;align-items:center;gap:6px;min-width:0}
+.tracker-help-text-field{display:grid;gap:4px;min-width:0}
+.tracker-help-caption{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
+.tracker-help-text-field :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border);border-radius:5px;background:var(--panel-inset);color:var(--strong);padding:10px 12px;outline-offset:2px;font-size:13px;font-weight:470}
+.tracker-help-text-field input{height:39px}
+.tracker-help-text-field textarea{min-height:63px;line-height:1.5;resize:vertical}
+@media(pointer:coarse){.tracker-help-text-field :is(input,textarea){font-size:16px}}
+.tracker-dashboard-model-metrics .field-help-trigger,.tracker-dashboard-model-bound .field-help-trigger,.kinetic-fit-stats .field-help-trigger,.readings-table .field-help-trigger{width:18px;height:18px}
+@media(pointer:coarse){.tracker-dashboard-model-metrics .field-help-trigger,.tracker-dashboard-model-bound .field-help-trigger,.kinetic-fit-stats .field-help-trigger,.readings-table .field-help-trigger{width:28px;height:28px}}
 .tracker-dashboard-method {
   display: inline-flex; align-self: flex-start; align-items: center;
   padding: 3px; gap: 3px; min-height: 36px;
@@ -342,9 +353,9 @@
   .tracker-dashboard-model-metrics strong { font-size: 17px; }
 }
 @media (max-width: 910px) {
-  .tracker-dashboard-board { grid-template-columns: minmax(0,1fr); }
+  .tracker-dashboard-board { grid-template-columns: minmax(0,1fr); grid-template-areas: "entry" "model"; }
   .tracker-dashboard-entry { border-bottom: 1px solid var(--border); }
-  .tracker-dashboard-model { border-left: 0; }
+  .tracker-dashboard-model { border-right: 0; }
   .tracker-dashboard-entry, .tracker-dashboard-model { padding: 22px; }
   .tracker-dashboard-model-metrics { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .tracker-dashboard-model-metrics > div { min-height: 75px; padding: 12px 10px; border-top: 0 !important; }
@@ -406,4 +417,99 @@
 @media (prefers-reduced-motion: reduce) {
   .tracker-dashboard-primary, .tracker-dashboard-progress-rail > span,
   .tracker-mode-bar > button, .tracker-dashboard-optional > summary svg:last-child { transition: none; }
+}
+
+/* Session controls are a secondary utility row, not the calculator heading. */
+.tracker-workbench > .tracker-session-toolbar{min-height:36px;padding:5px 0 8px;gap:8px 12px;align-items:center}
+.tracker-session-toolbar .tracker-run-identity{gap:0}
+.tracker-session-toolbar .tracker-run-copy>span{font-size:11px;gap:6px}
+.tracker-session-toolbar .tracker-runbar-actions .tracker-mini-button{min-height:30px;padding:0 9px}
+@media(max-width:760px){
+ .tracker-workbench>.tracker-session-toolbar{min-height:0;gap:7px;padding:4px 0 8px;align-items:stretch}
+ .tracker-session-toolbar .tracker-runbar-actions{flex-wrap:wrap;justify-content:flex-end}
+ .tracker-session-toolbar .tracker-runbar-actions .tracker-mini-button{min-height:34px}
+}
+
+/* Progress dashboard: compact, content-width responsive, measurement-first. */
+.tracker-workbench{container:progress-workbench / inline-size}
+.tracker-workbench .tracker-dashboard-board{min-height:0;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-areas:"model entry";border-radius:7px}
+.tracker-workbench .tracker-dashboard-entry,.tracker-workbench .tracker-dashboard-model{padding:18px;min-width:0}
+.tracker-workbench .tracker-dashboard-entry{border-bottom:0;container:progress-entry / inline-size}
+.tracker-workbench .tracker-dashboard-model{border-right:1px solid var(--border)}
+.tracker-dashboard-panel-heading{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;min-height:34px;margin-bottom:14px;align-items:center}
+.tracker-dashboard-panel-icon{width:32px;height:32px;display:grid;border-radius:6px}
+.tracker-dashboard-panel-title{gap:3px}
+.tracker-dashboard-panel-title h2,.tracker-dashboard-model-title h2{font-size:13px;line-height:1.35}
+.tracker-dashboard-panel-title p{font-size:10.5px}
+.tracker-dashboard-state,.tracker-dashboard-model-state{font-size:10px;padding:4px 6px;white-space:nowrap}
+.tracker-dashboard-controls{gap:10px;flex:0 1 auto}
+.tracker-setup-method-row{gap:8px}
+.tracker-dashboard-method{min-height:32px;padding:2px;gap:2px}
+.tracker-dashboard-method>button{min-height:27px;min-width:84px;padding:3px 10px}
+.tracker-workbench .tracker-dashboard-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px;align-items:start}
+.tracker-dashboard-fields .field-heading{min-height:20px;margin-bottom:4px;align-items:center}
+.tracker-dashboard-fields .field-heading label{font-size:11px;line-height:1.35}
+.tracker-dashboard-fields .number-input{height:40px;padding-inline:9px}
+.tracker-dashboard-fields .number-input input{font-size:17px}
+.tracker-dashboard-fields .field-hint{margin:4px 0 0;min-height:0;font-size:10px}
+.tracker-dashboard-fields .field-error{margin-top:4px}
+.tracker-dashboard-controls .selector-heading{align-items:center}
+.tracker-dashboard-controls .studio-chemical-hint{font-size:10px}
+.tracker-dashboard-guidance{font-size:10.5px;gap:6px}
+.tracker-measurement-key{padding:6px 0}
+.tracker-measurement-key strong{color:var(--ink);font-weight:650}
+.tracker-dashboard-primary{min-height:40px;font-size:12px;gap:7px}
+.tracker-dashboard-action-note{margin-top:-3px;min-height:0;font-size:10px}
+.tracker-dashboard-entry-bottom{margin-top:12px;padding-top:7px;gap:4px}
+.tracker-dashboard-optional>summary{min-height:33px;padding:5px 0;gap:6px}
+.tracker-disclosure-caption{margin-left:auto;color:var(--muted);font-size:9.5px;font-weight:450;text-align:right}
+.tracker-dashboard-optional>summary .tracker-disclosure-caption+svg{margin-left:0;flex:none}
+.tracker-dashboard-optional-fields{gap:9px;padding:7px 0 10px}
+.tracker-dashboard-baseline-summary{gap:5px 8px;flex-wrap:wrap;align-items:center}
+.tracker-dashboard-baseline-summary strong{white-space:normal;overflow-wrap:anywhere;text-align:right;flex:1;min-width:0}
+.tracker-dashboard-baseline-summary button{flex:none}
+.tracker-dashboard-baseline-readout{gap:4px;padding:6px 0}
+.tracker-workbench .tracker-dashboard-reading{grid-template-columns:minmax(0,1fr)}
+.tracker-dashboard-reading .number-input{height:50px}
+.tracker-dashboard-reading .number-input input{font-size:23px}
+.tracker-dashboard-model-header{min-height:32px;margin-bottom:17px}
+.tracker-dashboard-figure-label{font-size:11px}
+.tracker-dashboard-figure-value{min-height:0;align-items:baseline}
+.tracker-dashboard-figure-value output{font-size:clamp(39px,5cqw,64px);letter-spacing:-1.7px}
+.tracker-dashboard-figure-value[data-empty=true] output{font-size:38px;line-height:1.1}
+.tracker-dashboard-figure-value>span{font-size:21px}
+.tracker-dashboard-figure p{min-height:0;font-size:10.5px}
+.tracker-dashboard-progress{margin:13px 0}
+.tracker-dashboard-progress-rail{height:8px}
+.tracker-dashboard-progress-ticks{margin-top:6px}
+.tracker-workbench .tracker-dashboard-model-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tracker-workbench .tracker-dashboard-model-metrics>div{min-height:55px;gap:4px;padding:8px 9px;border:0}
+.tracker-workbench .tracker-dashboard-model-metrics>div:nth-child(odd){padding-left:0;border-right:1px solid var(--border)}
+.tracker-workbench .tracker-dashboard-model-metrics>div:nth-child(n+3){border-top:1px solid var(--border)!important}
+.tracker-dashboard-model-metrics strong{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+.tracker-dashboard-model-bound{padding:9px 0}
+.tracker-dashboard-disclaimer{padding-top:12px;font-size:10.5px}
+.tracker-dashboard-foot{min-height:38px;padding:7px 0 0;gap:10px}
+@container progress-workbench (max-width:730px){
+ .tracker-workbench .tracker-dashboard-board{grid-template-columns:minmax(0,1fr);grid-template-areas:"entry" "model"}
+ .tracker-workbench .tracker-dashboard-entry{border-bottom:1px solid var(--border)}
+ .tracker-workbench .tracker-dashboard-model{border-right:0}
+ .tracker-workbench .tracker-dashboard-entry,.tracker-workbench .tracker-dashboard-model{padding:13px}
+ .tracker-dashboard-panel-heading{margin-bottom:12px}
+ .tracker-dashboard-model-header{margin-bottom:10px}
+ .tracker-dashboard-disclaimer{margin-top:0}
+ .tracker-dashboard-foot>div{width:auto}
+}
+@container progress-entry (max-width:290px){
+ .tracker-workbench .tracker-dashboard-fields{grid-template-columns:minmax(0,1fr);gap:9px}
+ .tracker-dashboard-full{grid-column:1}
+ .tracker-dashboard-panel-heading{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .tracker-dashboard-panel-icon{display:none}
+ .tracker-dashboard-state{font-size:9px}
+ .tracker-disclosure-caption{display:none}
+}
+@media(pointer:coarse){
+ .tracker-dashboard-fields .number-input,.tracker-dashboard-primary{min-height:44px}
+ .tracker-dashboard-optional>summary,.tracker-dashboard-method>button{min-height:40px}
+ .tracker-dashboard-fields .number-input input{font-size:16px}
 }

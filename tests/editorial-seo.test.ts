@@ -23,7 +23,7 @@ const EMPTY_PROMISES = /\b(?:delve|foster|leverage|utilize|facilitate|empower|st
 
 describe('scientific editorial and search copy', () => {
   it('separates concise in-app workbench headings from route-specific search descriptions', () => {
-    expect(TOOLS).toHaveLength(12);
+    expect(TOOLS).toHaveLength(16);
     expect(new Set(TOOLS.map(tool => tool.heading)).size).toBe(TOOLS.length);
     expect(new Set(TOOLS.map(tool => tool.description)).size).toBe(TOOLS.length);
     for (const tool of TOOLS) {
@@ -68,7 +68,7 @@ describe('scientific editorial and search copy', () => {
   });
 
   it('keeps static OG copy in step with the actual routes, not fabricated page counts', () => {
-    const routes = [HOME, ...TOOLS, FAQ, GUIDE, ...ARTICLES];
+    const routes = [HOME, ...TOOLS, GUIDE, ...ARTICLES];
     expect(OG_PAGES.map(page => page.path)).toEqual(routes.map(page => page.path));
     expect(OG_PAGES[0].value).toBe(String(TOOLS.length).padStart(2, '0'));
     expect(OG_PAGES[0].valueLabel).toBe('CALCULATOR ROUTES');
@@ -81,14 +81,14 @@ describe('scientific editorial and search copy', () => {
   it('provides Snapchat-compatible and general Open Graph preview metadata for every route', () => {
     // Preserve the user's required plain-text chemical notation in snippets
     // and generated previews; Unicode subscripts are harder to search for.
-    const searchable = [HOME, ...TOOLS, FAQ, GUIDE, ...ARTICLES];
+    const searchable = [HOME, ...TOOLS, GUIDE, ...ARTICLES];
     for (const route of searchable) {
       const head = pageHead(route);
       const authored = [route.title, route.description,
         ...head.meta.map(item => item.content ?? '')];
       expect(authored.join(' '), route.path).not.toContain('CO₂');
     }
-    const routes = [HOME, ...TOOLS, FAQ, GUIDE, ...ARTICLES];
+    const routes = [HOME, ...TOOLS, GUIDE, ...ARTICLES];
     for (const route of routes) {
       const head = pageHead(route);
       const get = (name: string) => head.meta.find(item => 'property' in item

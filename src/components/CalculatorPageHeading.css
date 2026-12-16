@@ -1,0 +1,12 @@
+/* Compact reference-style hero. Decorative field and optional status metadata; no actions. */
+.calculator-page-heading{position:relative;isolation:isolate;display:grid;align-items:center;min-width:0;min-height:84px;margin:0 0 12px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--strong);overflow:hidden;container:calculator-heading / inline-size}
+.calculator-heading-copy{position:relative;z-index:1;display:grid;gap:5px;min-width:0;padding:13px 16px;width:74%}
+.calculator-heading-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0}
+.calculator-heading-title .calculator-heading-experimental{color:var(--warning-ink);background:var(--warning-bg);border-color:var(--warning-border);flex:none;font-size:10px;line-height:1.3;min-height:17px}
+.calculator-page-heading h1{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.65px;font-weight:690;overflow-wrap:anywhere}
+.calculator-page-heading p{margin:0;max-width:68ch;color:var(--muted);font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.calculator-heading-art{position:absolute;inset:0 0 0 auto;width:40%;pointer-events:none;overflow:hidden;background:#151517}
+.calculator-heading-art canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.calculator-heading-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--panel) 0%,transparent 55%),radial-gradient(ellipse at 70% 50%,transparent 25%,#0e0e1055 100%)}
+@container calculator-heading (max-width:600px){.calculator-heading-copy{width:83%;padding:12px 13px}.calculator-page-heading h1{font-size:21px}.calculator-heading-art{width:32%}.calculator-heading-art::after{background:linear-gradient(90deg,var(--panel) 0%,transparent 72%)}}
+@container calculator-heading (max-width:340px){.calculator-heading-copy{width:90%;padding:11px 10px}.calculator-page-heading h1{font-size:19px}.calculator-page-heading p{font-size:11px}.calculator-heading-art{width:23%;opacity:.75}}

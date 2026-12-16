@@ -1,0 +1,74 @@
+.terpene-chart{padding:12px;min-width:0;border-top:1px solid var(--border-subtle)}
+.terpene-chart-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink);flex-wrap:wrap}
+.terpene-chart-title span{color:var(--muted);font-size:10px}
+.terpene-chart > svg,.terpene-chart .saturation-plot-frame > svg{display:block;width:100%;height:auto;margin-top:8px;color:var(--muted);font:11px Inter,system-ui,sans-serif;overflow:visible}
+.terpene-chart > svg text,.terpene-chart .saturation-plot-frame > svg text{fill:currentColor}
+.terpene-range{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:5px;padding:9px 10px;font-size:11px;color:var(--muted)}
+.terpene-range strong{color:var(--ink)}
+.terpene-range[data-status="in-range"] strong{color:var(--accent-ink)}
+.terpene-range:not([data-status="in-range"]){border-color:var(--warning-border);background:var(--warning-bg);color:var(--warning-ink)}
+.terpene-range:not([data-status="in-range"]) strong{color:inherit}
+.terpene-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:5px;overflow:hidden;margin-bottom:10px}
+.terpene-data>div{display:grid;gap:4px;background:var(--panel);padding:9px;min-width:0;overflow-wrap:anywhere}
+.terpene-data span,.terpene-comparison small{color:var(--muted);font-size:10px}
+.terpene-data strong{color:var(--strong);font-size:12px;font-variant-numeric:tabular-nums}
+.terpene-comparison{display:grid;gap:5px}
+.terpene-comparison>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;border:1px solid var(--border);border-radius:5px;padding:10px 8px;background:var(--panel-inset);font-size:11px}
+.terpene-comparison>div>span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.terpene-comparison i{width:8px;height:8px;border-radius:2px;flex:none}
+.terpene-comparison strong{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.terpene-chart,.terpene-phase-summary,.terpene-comparison{--phase-liquid:#5e9cc8;--phase-vapor:#e6a052}
+.terpene-phase-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--muted)}
+.terpene-phase-badge{display:inline-flex;align-items:center;gap:5px;justify-self:start;max-width:100%;font-size:10px;line-height:1.4;font-weight:650;border:1px solid currentColor;border-radius:5px;padding:3px 6px;color:var(--muted);white-space:normal}
+.terpene-phase-badge>i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.terpene-phase-badge[data-phase="not-boiling"]{color:var(--ink);background:color-mix(in srgb,var(--phase-liquid) 15%,var(--panel))}
+.terpene-phase-badge[data-phase="boiling-favored"]{color:var(--ink);background:color-mix(in srgb,var(--phase-vapor) 24%,var(--panel))}
+.terpene-phase-badge[data-phase="at-boundary"]{color:var(--accent-ink);background:var(--panel)}
+.terpene-chart-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:10px;color:var(--muted)}
+.terpene-chart-legend span{display:flex;align-items:center;gap:5px}
+.terpene-chart-legend i{width:8px;height:8px;border-radius:2px;background:var(--phase-liquid)}
+.terpene-chart-legend i[data-region="vapor"]{background:var(--phase-vapor)}
+.terpene-chart-legend i[data-region="point"]{background:var(--ink);border-radius:50%}
+.effusion-results{margin:0}
+.terpene-temperature-input{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:9px;min-width:0}
+.terpene-temperature-input>.number-field,.terpene-temperature-input>.temperature-unit-field{min-width:0}
+.terpene-temperature-input .field-heading{margin-bottom:5px}
+.terpene-temperature-input .number-field .number-input{height:35px}
+@container(max-width:740px){.terpene-temperature-input{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.terpene-temperature-input .number-field .number-input{height:44px}}
+@media(max-width:420px){.terpene-comparison>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.terpene-comparison>div>strong{grid-column:2;grid-row:1}.terpene-comparison>div>.terpene-phase-badge{grid-column:1/-1}}
+
+/* A single aligned inspector grid; no card around individual field groups. */
+.calculator-studio .terpene-input-stack{container:terpene-inspector / inline-size;gap:9px}
+.terpene-condition-grid{display:grid;gap:8px;min-width:0}
+.terpene-condition-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start;min-width:0}
+.terpene-condition-row>*{min-width:0}
+.calculator-studio .terpene-input-stack :is(.field-heading,.studio-field-caption,.temperature-unit-field legend,.selector-field>label){font-size:10.5px;line-height:1.4;margin:0 0 5px;min-height:15px}
+.calculator-studio .terpene-input-stack :is(.number-input,.studio-compact-trigger,.temperature-unit-radio,.segmented-control){height:36px;min-height:36px;box-sizing:border-box}
+.calculator-studio .terpene-input-stack .number-field-prominent input{font-size:16px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.calculator-studio .terpene-input-stack .studio-compact-trigger{padding-inline:9px}
+.terpene-input-stack .terpene-correlation-status{padding:7px 0;border:0;border-radius:0;background:transparent;gap:5px}
+.terpene-input-stack .terpene-correlation-status:not([data-status="in-range"]){border-left:2px solid var(--warning-ink);padding-left:8px}
+.terpene-model-note{border-top:1px solid var(--border-subtle);padding:7px 0 0}
+.terpene-model-note .notice{padding:0;margin:0;background:transparent;border:0;font-size:10.5px;line-height:1.5}
+.terpene-advanced-group{display:grid;gap:0;min-width:0;border-top:1px solid var(--border-subtle)}
+.terpene-advanced-group .advanced-fields{border:0;background:transparent;border-radius:0}
+.terpene-advanced-group .advanced-fields>summary{padding-inline:0;min-height:32px}
+.terpene-advanced-group .advanced-fields-body{padding:8px 0}
+.terpene-advanced-group .formula-box{border-top:1px solid var(--border-subtle);padding-top:0}
+.terpene-phase-summary{padding:8px 12px;min-height:36px}
+.terpene-chart{padding:10px 12px}
+.terpene-chart-title{gap:6px}
+.terpene-chart > svg{margin-top:5px}
+.terpene-chart-legend{gap:5px 12px;padding-top:4px}
+.terpene-comparison>div{border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--border-subtle)}
+.terpene-comparison>div:last-child{border-bottom:0}
+@container terpene-inspector (max-width:205px){
+ .terpene-condition-row{grid-template-columns:minmax(0,1fr);gap:6px}
+}
+@media(pointer:coarse){
+ .calculator-studio .terpene-input-stack :is(.number-input,.studio-compact-trigger,.temperature-unit-radio,.segmented-control){min-height:44px;height:44px}
+ .terpene-advanced-group .advanced-fields>summary{min-height:44px}
+}
+.calculator-studio .terpene-input-stack .studio-compact-select>.studio-field-caption{display:block}
+.terpene-reference-catalog{display:grid;gap:0}.terpene-reference-catalog a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:6px 2px;border-bottom:1px solid var(--border-subtle);font-size:11px;color:var(--ink);text-decoration:none}.terpene-reference-catalog a:hover{color:var(--accent-ink)}.terpene-reference-catalog a>span:not(.metadata-badge){color:var(--muted);font-size:10px}.terpene-reference-catalog a>strong{overflow-wrap:anywhere}

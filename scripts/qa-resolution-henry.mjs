@@ -38,6 +38,8 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
   const pressure=page.locator('.pressure-workbench');
   const initialGauge=number(await pressure.locator('.pressure-kpi-primary strong').innerText());
   const editor=pressure.locator('.studio-dissolution');
+  assert(await editor.locator('.advanced-fields').evaluate(e=>!e.open),'advanced dissolution starts collapsed');
+  await editor.locator('.advanced-fields > summary').click();
   assert(await editor.getByRole('button',{name:'Off (ideal gas)'}).getAttribute('aria-pressed')==='true','dissolution default off');
   await editor.getByRole('button',{name:'On (Henry)'}).click();
   assert(await editor.getByLabel('Liquid phase volume').count()===1,'liquid field');
@@ -50,8 +52,9 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
   await tracker.getByLabel('Current pressure',{exact:true}).fill('20');
   const dry=number(await tracker.locator('.pressure-tracker-primary output').innerText());
   const tEditor=tracker.locator('.studio-dissolution');
+  await tEditor.locator('.advanced-fields > summary').click();
   await tEditor.getByRole('button',{name:'On (Henry)'}).click();
-  assert(await tEditor.getByText(/no gas analyzer required/i).count()===1,'no gas analyzer');
+  assert(await tEditor.getByText(/not a gas-composition measurement/i).count()===1,'conditional inference disclosed');
   assert(await tEditor.getByLabel(/CO2 partial pressure/i).count()===0,'partial pressure not requested');
   await tEditor.getByLabel('Liquid phase volume').fill('100');
   await tEditor.getByLabel('Henry solubility coefficient').fill('0.035');

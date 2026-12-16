@@ -1,0 +1,105 @@
+/* Zoomport controls: one compact plot toolbar, no nested card stack. */
+.terpene-chart.saturation-explorer{container:saturation / inline-size;padding:8px 10px;min-width:0;position:relative}
+.saturation-title-meta,.saturation-toolbar,.saturation-tools,.saturation-chips,.saturation-range,.saturation-help,.saturation-picker-head{display:flex;align-items:center;gap:4px;min-width:0}
+.saturation-title-meta .metadata-badge{font-size:9px;padding:1px 4px;min-height:0;line-height:1.3}
+.saturation-zoom{font-variant-numeric:tabular-nums}
+.saturation-toolbar{justify-content:space-between;margin-top:7px;gap:8px;align-items:center}
+.saturation-toolbar>button{flex:none;height:32px;padding:0 8px}
+.saturation-toolbar svg,.saturation-picker svg,.saturation-chips svg{display:block;width:14px;height:14px;flex:0 0 14px;margin:0;overflow:visible;color:inherit}
+.saturation-toolbar>button .metadata-badge{font-size:9px;padding:1px 4px;min-height:0;line-height:1.2}
+.saturation-chips svg{width:11px;height:11px;flex-basis:11px}
+.saturation-toolbar button,.saturation-picker button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 6px;min-height:26px;border:1px solid var(--border);border-radius:4px;background:var(--panel);color:var(--muted);font:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap}
+.saturation-tools{display:flex;gap:3px;padding:2px;flex:none;border:1px solid var(--border);border-radius:6px;background:var(--panel-inset);box-sizing:border-box}
+.saturation-toolbar .saturation-tools button{display:grid;place-items:center;width:26px;height:26px;min-height:26px;flex:0 0 26px;padding:0;border:0;border-radius:3px;background:transparent;box-sizing:border-box}
+.saturation-tools button:nth-child(3),.saturation-tools button:nth-child(5){position:relative;margin-left:5px}
+.saturation-tools button:nth-child(3)::before,.saturation-tools button:nth-child(5)::before{content:'';position:absolute;left:-5px;top:5px;bottom:5px;width:1px;background:var(--border)}
+.saturation-toolbar button:hover:not(:disabled),.saturation-toolbar button[aria-pressed=true]{background:var(--panel);color:var(--accent-ink)}
+.saturation-toolbar .saturation-tools button[aria-pressed=true]{background:var(--selected);color:var(--accent-ink)}
+.saturation-toolbar button:disabled,.saturation-picker button:disabled{opacity:.45;cursor:default}
+.saturation-picker{position:fixed;z-index:1500;box-sizing:border-box;border:1px solid var(--border);border-radius:7px;background:var(--panel);box-shadow:0 8px 28px #0003;padding:7px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;color:var(--ink);font:inherit}
+.saturation-picker *{box-sizing:border-box}
+.saturation-picker-head{flex:none;flex-wrap:wrap}
+.saturation-picker-head>button:last-child{width:26px;padding:0}
+.saturation-picker svg{display:block;width:14px;height:14px;flex:0 0 14px;margin:0;color:inherit}
+.saturation-picker-scroll{flex:1 1 auto;min-height:0;max-height:228px;touch-action:pan-y}
+.saturation-picker-scroll .scroll-view__viewport{min-height:0;overscroll-behavior:contain}
+.saturation-picker-scroll .scroll-view__content{padding-right:10px}
+.saturation-picker-list button>i{width:8px;height:8px;border-radius:2px;flex:none}
+.saturation-picker-list button>span:not(.saturation-check){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.saturation-check{display:grid;place-items:center;width:15px;height:15px;flex:0 0 15px;border:1px solid var(--border);border-radius:3px;color:var(--accent-ink)}
+.saturation-picker-list button[aria-pressed=true] .saturation-check{border-color:var(--accent-ink);background:var(--panel)}
+.saturation-picker-empty{margin:0;padding:14px 4px;font-size:11px;text-align:center;color:var(--muted)}
+.saturation-picker .saturation-picker-done{flex:none;min-height:28px;color:var(--strong);font-weight:650;background:var(--panel-inset)}
+.saturation-picker :is(button,input):focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px}
+.saturation-picker input{flex:none;width:100%}
+.saturation-picker .metadata-badge{font-size:9px;white-space:nowrap}
+.saturation-chip-scroll{margin-top:6px;max-width:100%}
+.saturation-chip-scroll .scroll-view__content{padding-bottom:3px}
+
+.saturation-picker-head{justify-content:space-between;font-size:11px;color:var(--strong)}
+.saturation-picker-head strong{flex:1}
+.saturation-picker-head button{min-height:23px;padding:2px 5px}
+.saturation-picker input{height:30px;background:var(--panel-inset);color:var(--ink);border:1px solid var(--border);border-radius:4px;padding:4px 7px;font:inherit;font-size:11px;min-width:0}
+.saturation-picker-list{display:grid;gap:2px;min-width:0}
+.saturation-picker-list button{border:0;background:transparent;justify-content:start;text-align:left;min-width:0;min-height:29px;padding:4px 7px;gap:8px;width:100%;overflow:hidden}
+.saturation-picker-list button[aria-pressed=true]{color:var(--strong);background:var(--panel-inset)}
+.saturation-picker-list button small{margin-left:auto;color:var(--muted);font-size:9px}
+.saturation-chips{white-space:nowrap;min-height:21px;flex-wrap:nowrap;width:max-content;max-width:none}
+.saturation-chips .metadata-badge{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:10px;padding:1px 4px;min-height:18px}
+.saturation-chips button{display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;padding:1px}
+.saturation-explorer i{width:7px;height:7px;border-radius:2px;flex:none}
+.saturation-plot-frame{position:relative;min-width:0;margin-top:3px}
+.saturation-plot-frame svg[role=img]{font-size:10px;margin:0;pointer-events:none}
+.saturation-gesture-viewport{position:absolute;touch-action:pan-y;cursor:crosshair;outline:none;user-select:none}
+.saturation-gesture-viewport[data-pan=true]{touch-action:none;cursor:grab}
+.saturation-gesture-viewport[data-pan=true]:active{cursor:grabbing}
+.saturation-gesture-viewport:focus-visible{outline:1px dashed var(--accent-ink);outline-offset:2px}
+.saturation-explorer :is(button,input):focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px}
+.saturation-range{justify-content:space-between;font-size:10px;color:var(--muted);border-bottom:1px solid var(--border-subtle);padding:4px 0;font-variant-numeric:tabular-nums}
+.saturation-readout{display:grid;gap:3px;font-size:10px;padding-top:4px;min-width:0}
+.saturation-readout>strong{color:var(--strong)}
+.saturation-readout-scroll{max-height:105px;min-height:0}
+.saturation-readout-scroll .scroll-view__viewport{touch-action:pan-y;overscroll-behavior:contain}
+.saturation-readout-scroll .scroll-view__content{padding-right:12px}
+.saturation-readout-rows{display:grid;gap:2px;min-width:0}
+.saturation-readout-rows>span{display:flex;align-items:center;gap:5px;color:var(--muted);flex-wrap:wrap;min-height:16px}
+.saturation-readout b{margin-left:auto;color:var(--ink);font-weight:550}
+.saturation-readout-empty{min-height:18px;color:var(--muted)}
+.saturation-help{justify-content:space-between;flex-wrap:wrap;padding-top:4px;color:var(--muted);font-size:9px;line-height:1.35}
+.saturation-touch-hint{display:none}
+@media(pointer:coarse){.saturation-desktop-hint{display:none}.saturation-touch-hint{display:inline}}
+.saturation-explorer .terpene-chart-legend{padding-top:2px;gap:4px 8px;font-size:9px}
+@container saturation (max-width:320px){.saturation-toolbar{flex-wrap:wrap;gap:5px}.saturation-tools{max-width:100%;flex-wrap:wrap}}
+@media(pointer:coarse){
+ .saturation-toolbar{flex-wrap:wrap}
+ .saturation-toolbar button{min-height:44px}
+ .saturation-toolbar .saturation-tools button{width:44px;height:44px;min-height:44px;flex-basis:44px}
+ .saturation-toolbar>button{height:44px}
+ .saturation-toolbar svg{width:17px;height:17px;flex-basis:17px}
+ .saturation-tools{gap:2px}
+ .saturation-tools button:nth-child(3),.saturation-tools button:nth-child(5){margin-left:0}
+ .saturation-tools button:nth-child(3)::before,.saturation-tools button:nth-child(5)::before{display:none}
+ .saturation-picker{padding:8px;gap:7px}.saturation-picker-head button{min-height:44px}.saturation-picker-head>button:last-child{width:44px}.saturation-picker .saturation-picker-done{min-height:44px}.saturation-picker-scroll{max-height:220px}
+ .saturation-picker-list button{min-height:44px}
+ .saturation-picker input{font-size:16px;min-height:44px}
+ .saturation-chips .metadata-badge{min-height:28px}
+ .saturation-chips button{min-width:28px;min-height:28px}
+}
+@media(pointer:coarse){@container saturation (max-width:295px){.saturation-tools{display:grid;grid-template-columns:repeat(3, minmax(44px,1fr));width:100%}.saturation-toolbar .saturation-tools button{width:100%}}}
+@container saturation (max-width:285px){.saturation-readout b{margin-left:0}.saturation-readout span{justify-content:space-between}}
+
+/* Fullscreen is a presentation mode of the existing Zoomport camera. */
+.saturation-host{min-width:0}
+.saturation-fullscreen-toggle{display:grid;place-items:center;width:28px;height:28px;padding:0;flex:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);background:var(--panel-inset);cursor:pointer}
+.saturation-fullscreen-toggle:hover{color:var(--accent-ink);background:var(--panel)}
+.saturation-fullscreen-toggle svg{display:block;margin:0}
+.terpene-chart.saturation-explorer[data-expanded=true]{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;z-index:2000;border:0;border-radius:0;background:var(--panel);color:var(--ink);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain}
+.saturation-explorer[data-expanded=true]>*:not(.saturation-plot-frame):not(.saturation-picker){flex:none}
+.saturation-explorer[data-expanded=true] .saturation-plot-frame{flex:1 0 140px;min-height:140px;overflow:hidden;margin:0}
+.terpene-chart.saturation-explorer[data-expanded=true] .saturation-plot-frame>svg{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.saturation-explorer[data-expanded=true] .saturation-toolbar{margin-top:0}
+.saturation-explorer[data-expanded=true] .saturation-chip-scroll{margin-top:0}
+.saturation-explorer[data-expanded=true] .saturation-readout-scroll{max-height:min(105px,15dvh)}
+.saturation-explorer[data-expanded=true] .saturation-fullscreen-toggle{color:var(--accent-ink)}
+@media(pointer:coarse){.saturation-fullscreen-toggle{width:44px;height:44px}.saturation-fullscreen-toggle svg{width:18px;height:18px}}
+@media(max-height:500px){.saturation-explorer[data-expanded=true]{gap:2px}.saturation-explorer[data-expanded=true] .saturation-help{display:none}.saturation-explorer[data-expanded=true] .saturation-readout-scroll{max-height:55px}}

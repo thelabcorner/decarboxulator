@@ -8,7 +8,7 @@ const tool=getTool('gauge-resolution');
 export const Route=createFileRoute('/tools/gauge-resolution')({
   head:()=>pageHead(tool),
   component:()=> <div className="calculator-route-shell">
-    <ToolHeading section="Calculators / Instrumentation" title={tool.heading} description={tool.summary} index="10" reference/>
+    <ToolHeading title={tool.heading} description={tool.summary} experimental/>
     <InstrumentResolutionWorkbench kind="gauge"/>
     <ToolReference>
       <h2>Readability is not instrument accuracy</h2>

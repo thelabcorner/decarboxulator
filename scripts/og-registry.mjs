@@ -27,6 +27,8 @@ function discover(dir = ROOT, paths = new Set()) {
     if (path.includes('$') || path.includes('*')) {
       throw new Error('Dynamic social preview route needs an explicit finite path inventory: ' + path);
     }
+    // Redirect-only compatibility routes are not indexable documents.
+    if (path === '/faq') continue;
     if (paths.has(path)) throw new Error('Duplicate social preview route: ' + path);
     paths.add(path);
   }

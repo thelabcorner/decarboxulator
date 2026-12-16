@@ -1,5 +1,5 @@
 /* A compact ingredient ledger, shared by both formulation routes. */
-.compound-editor {display:grid;gap:6px;min-width:0}
+.compound-editor {display:grid;gap:6px;min-width:0;container:compound-editor / inline-size}
 .compound-editor-head,.compound-card-fields {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) 32px;gap:8px;align-items:start}
 .compound-editor-head {padding:0 9px 0 12px;color:var(--muted);font-size:10px;font-weight:620}
 .compound-editor-list {gap:5px}
@@ -17,9 +17,25 @@
 .compound-card-remove:focus-visible {outline:2px solid var(--accent-ink);outline-offset:-2px}
 .compound-card-remove:disabled {opacity:.35;cursor:default}
 .compound-editor-hint {margin:0;color:var(--muted);font-size:10.5px;line-height:1.4}
+.edible-compound-editor[data-variant="weight"] .compound-editor-head,
+.edible-compound-editor[data-variant="weight"] .compound-card-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(55px,.55fr) 32px}
+.edible-compound-editor[data-variant="concentration"] .compound-editor-head,
+.edible-compound-editor[data-variant="concentration"] .compound-card-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr) 32px}
+@container compound-editor (max-width:360px){
+ .edible-compound-editor:not([data-variant="desired"]) .compound-editor-head{display:none}
+ .edible-compound-editor:not([data-variant="desired"]) .compound-card-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
+ .edible-compound-editor:not([data-variant="desired"]) .studio-compound-identity{grid-column:1/3;grid-row:1}
+ .edible-compound-editor:not([data-variant="desired"]) .compound-card-remove{grid-column:3;grid-row:1}
+ .edible-compound-editor:not([data-variant="desired"]) .compound-card-parts{grid-row:2}
+ .edible-compound-editor:not([data-variant="desired"]) .compound-card-parts .field-heading{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+ .edible-compound-editor:not([data-variant="desired"]) .edible-card-secondary .studio-compact-select::before{content:"Unit";display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
+}
 @media(pointer:coarse) {
  .compound-editor-head,.compound-card-fields {grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) 42px}
  .compound-card .studio-compact-trigger,.calculator-studio .compound-card-parts .number-input,.compound-card-remove {height:42px}
  .compound-card-remove {width:42px}
+ .edible-compound-editor[data-variant="weight"] .compound-editor-head,.edible-compound-editor[data-variant="weight"] .compound-card-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(55px,.55fr) 42px}
+ .edible-compound-editor[data-variant="concentration"] .compound-editor-head,.edible-compound-editor[data-variant="concentration"] .compound-card-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr) 42px}
  .calculator-studio .compound-card-parts .number-input input {font-size:16px}
+ @container compound-editor (max-width:360px){.edible-compound-editor:not([data-variant="desired"]) .compound-card-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px}}
 }

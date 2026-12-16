@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
-import { APP_MAJOR_VERSION, TOOLS } from '../lib/site';
+import { APP_MAJOR_VERSION, TOOL_GROUPS, getTool } from '../lib/site';
 import { VersionBadge } from './VersionBadge';
 
 /** One compact, consistent directory for the overview and calculator routes. */
 export function CalculatorDirectory({currentPath}:{currentPath?:string}) {
-  const entries=currentPath?TOOLS.filter(tool=>tool.path!==currentPath):TOOLS;
+  const tools=TOOL_GROUPS.flatMap(group=>group.tools.map(getTool));
+  const entries=currentPath?tools.filter(tool=>tool.path!==currentPath):tools;
   return <section className="workbench-tools calculator-directory" aria-label={currentPath?'Other calculators':'Calculators'}>
     <div className="workbench-section-heading">
       <h2>{currentPath?'Other calculators':'Calculators'}</h2>

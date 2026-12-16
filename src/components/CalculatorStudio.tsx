@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Activity, BarChart3, ChevronRight, FlaskConical, Grid2x2, Info } from 'lucide-react';
+import { Activity, BarChart3, ChevronRight, FlaskConical, Grid2x2 } from 'lucide-react';
+import { useRecordPreview } from '../lib/recordPreview';
 import './CalculatorStudio.css';
+import './BreakdownDashboard.css';
 
 type Tab = 'calculate' | 'results' | 'comparison';
 type Metric = { label: string; value: string; unit?: string };
@@ -30,6 +32,7 @@ export function CalculatorStudio({
   name, category, summary, label, value, unit, note, metrics = [],
   input, output, comparison, comparisonLabel = 'Comparison', overviewExtra,
 }: CalculatorStudioProps) {
+  const preview=useRecordPreview();
   const id = useId().replace(/:/g, '');
   const [tab, setTab] = useState<Tab>('calculate');
   const navigation = useRef<HTMLDivElement>(null);
@@ -52,6 +55,15 @@ export function CalculatorStudio({
     const buttons = navigation.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     buttons?.[nextIndex]?.focus();
   }
+  if(preview)return <section className="saved-model-preview calculator-studio" aria-label={name+' recalculated details'}>
+    <div className="saved-model-preview-summary">
+      <div className="saved-model-summary-label"><strong>{label}</strong><span className="metadata-badge">{category}</span></div><output>{value??'Unavailable'} {value===null?'':unit}</output>
+      {note&&<p>{note}</p>}
+      {metrics.length>0&&<dl className="calculator-app-stats">{metrics.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value} {item.unit&&<small>{item.unit}</small>}</dd></div>)}</dl>}
+    </div>
+    <div className="breakdown-surface">{output}</div>
+    {comparison&&<details className="saved-model-comparison"><summary>{comparisonLabel}</summary><div className="breakdown-surface">{comparison}</div></details>}
+  </section>;
   return (
     <section className="calculator-studio" data-calculator={name} data-active-tab={tab}>
       <header className="calculator-app-header">
@@ -101,17 +113,17 @@ export function CalculatorStudio({
           </button>
         </aside>
       </div>}
-      {tab === 'results' && <div className="calculator-app-details" role="tabpanel" id={id + '-panel-results'}
+      {tab === 'results' && <div className="calculator-app-details breakdown-surface" role="tabpanel" id={id + '-panel-results'}
         aria-labelledby={id + '-tab-results'}>
-        <div className="calculator-app-details-caption"><Info size={13} aria-hidden="true" />
-          Live results · Saved records unchanged
+        <div className="breakdown-toolbar">
+          <span className="breakdown-toolbar-label"><Activity size={14} aria-hidden="true"/> Live result · Saved records unchanged</span>
+          <button type="button" className="calculator-app-return" onClick={() => openTab('calculate')}>
+            Edit inputs <ChevronRight size={13} aria-hidden="true"/>
+          </button>
         </div>
         {output}
-        <button type="button" className="calculator-app-return" onClick={() => openTab('calculate')}>
-          <Activity size={13} aria-hidden="true" /> Back to calculator <ChevronRight size={13} aria-hidden="true" />
-        </button>
       </div>}
-      {tab === 'comparison' && comparison && <div className="calculator-app-details" role="tabpanel"
+      {tab === 'comparison' && comparison && <div className="calculator-app-details breakdown-surface" role="tabpanel"
         id={id + '-panel-comparison'} aria-labelledby={id + '-tab-comparison'}>
         {comparison}
         <button type="button" className="calculator-app-return" onClick={() => openTab('calculate')}>

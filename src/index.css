@@ -373,6 +373,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   --workspace: #f8f8f9;
   --pane-width: 214px;
   --rail-width: 52px;
+  --studio-header-height: 48px;
 }
 :root.dark {
   --rail: #101012;
@@ -402,7 +403,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
 .studio-rail {
   flex: 0 0 var(--rail-width); width: var(--rail-width); min-height: 0;
   border-right: 1px solid var(--border); background: var(--rail);
-  display: flex; flex-direction: column; align-items: center; padding: 8px 7px;
+  display: flex; flex-direction: column; align-items: center; padding: calc((var(--studio-header-height) - 36px) / 2) 7px 8px;
 }
 .dcxr-mark { display: inline-block; position: relative; flex-shrink: 0; width: 32px; height: 32px; }
 .dcxr-mark img { display: block; width: 100%; height: 100%; }
@@ -429,8 +430,8 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
   overflow: hidden; background: var(--panel);
 }
 .studio-pane-heading {
-  display: flex; justify-content: space-between; align-items: center; min-height: 53px;
-  padding: 0 15px; border-bottom: 1px solid var(--border-subtle); gap: 8px;
+  display: flex; justify-content: space-between; align-items: center; flex: 0 0 var(--studio-header-height); min-height: var(--studio-header-height);
+  padding: 0 15px; border-bottom: 1px solid var(--border); gap: 8px;
 }
 .studio-pane-title { font-size: 13px; font-weight: 720; letter-spacing: -.4px; white-space: nowrap; color: var(--strong); }
 .studio-pane-title .brand-trademark { font-size: 8px; font-weight: 620; vertical-align: top; }
@@ -443,14 +444,24 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
   letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .studio-pane-body { padding: 12px 8px 16px; flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-.studio-pane-group + .studio-pane-group { margin-top: 19px; }
+.studio-pane-group + .studio-pane-group { margin-top: 10px; }
 .studio-group-heading {
   display: flex; justify-content: space-between; align-items: center;
   height: 22px; padding: 0 9px; margin-bottom: 5px;
   font-size: 10px; color: var(--muted); font-weight: 650;
 }
 .studio-group-heading span { font-size: 10px; color: var(--subtle); }
-.studio-tool-list { display: grid; gap: 2px; }
+.studio-tool-list { display: grid; gap: 5px; }
+.studio-tool-category { display:grid; gap:1px; min-width:0; }
+.studio-tool-category + .studio-tool-category { padding-top:3px; }
+.studio-category-heading { display:flex; align-items:center; justify-self:start; max-width:calc(100% - 14px); margin:0 0 2px 7px; padding:2px 5px; border:1px solid var(--border); border-radius:4px; background:var(--panel-inset); font-size:9px; line-height:1.15; font-weight:600; color:var(--muted); white-space:nowrap; }
+.studio-tool-category .studio-nav-link { height:27px; gap:7px; padding-inline:9px; }
+.studio-tool-category[data-category="experimental"] .studio-category-heading { color:var(--warning-ink); border-color:var(--warning-border); background:var(--warning-bg); }
+.studio-nav-link > svg:first-child { flex:none; }
+.studio-tool-category .calculator-version-badge { opacity:.67; }
+.studio-tool-category .studio-nav-link:is(:hover,[data-active="true"]) .calculator-version-badge { opacity:1; }
+.studio-nav-link:focus-visible { outline:2px solid var(--accent-ink); outline-offset:-2px; }
+@media(pointer:coarse) { .studio-tool-category .studio-nav-link { height:40px; } .studio-tool-list {gap:6px;} }
 .studio-nav-link {
   height: 31px; display: flex; align-items: center; gap: 9px; min-width: 0;
   padding: 0 10px; border-radius: 5px; color: var(--muted);
@@ -481,7 +492,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
 .pane-collapse:hover { background: var(--hover); color: var(--strong); }
 .workspace-stage { flex: 1; min-width: 0; height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .workspace-toolbar {
-  flex: 0 0 48px; min-height: 48px; display: flex; justify-content: space-between;
+  flex: 0 0 var(--studio-header-height); min-height: var(--studio-header-height); display: flex; justify-content: space-between;
   align-items: center; gap: 12px; background: var(--panel); border-bottom: 1px solid var(--border);
   padding: 0 17px; z-index: 30;
 }
@@ -600,7 +611,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
     content: ""; position: absolute; left: 0; width: 2px; height: 23px;
     background: var(--accent-ink); border-radius: 2px;
   }
-  .workspace-toolbar { min-height: 47px; flex-basis: 47px; padding: 0 11px; }
+  .workspace-toolbar { padding: 0 11px; }
   .desktop-pane-button { display: none !important; }
   .workspace-toolbar-section { display: none; }
   .workspace-toolbar-leading .toolbar-chevron { display: none; }
@@ -608,7 +619,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
   .workspace-toolbar-actions { gap: 3px; }
   .workspace-toolbar .icon-button { width: 38px; height: 38px; }
   .toolbar-search { min-width: 38px; width: 38px; height: 38px; justify-content: center; background: transparent; border: 0; padding: 0; }
-  .studio-nav-link { height: 39px; font-size: 12px; }
+  .studio-nav-link, .studio-tool-category .studio-nav-link { height: 39px; font-size: 12px; }
   .preset { min-height: 36px; }
   .toolbar-search span, .toolbar-search kbd { display: none; }
   .toolbar-theme-button { display: none !important; }
@@ -650,7 +661,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
 /* Overlay surfaces belong to the content stage, never the persistent navigation rail. */
 .workspace-stage { position: relative; isolation: isolate; }
 .tool-search-layer {
-   position: absolute; top: 48px; bottom: max(29px, var(--dialog-visual-bottom-inset, 0px)); left: 0; right: 0;
+   position: absolute; top: var(--studio-header-height); bottom: max(29px, var(--dialog-visual-bottom-inset, 0px)); left: 0; right: 0;
   inset-inline: 0; width: 100%; min-height: 0; height: auto;
   display: flex; justify-content: center; align-items: flex-start;
   padding: clamp(16px, 5dvh, 42px) clamp(9px, 2.5vw, 20px) 16px;
@@ -678,7 +689,7 @@ pre, code, kbd, output, input { font-family: var(--numeric-font); font-variant-n
 .saved-library-inspector-scroll.scroll-view {
   padding: 0; overflow: hidden; min-height: 0;
 }
-.studio-pane-body > .scroll-view__viewport { padding: 12px 8px 16px; }
+.studio-pane-body > .scroll-view__viewport { padding: 9px 8px 14px; }
 .content-main > .scroll-view__viewport { padding: 22px clamp(16px, 2.6vw, 34px) 28px; }
 .content-main > .scroll-view__viewport { overflow-anchor: none; }
 .saved-library-list > .scroll-view__viewport { padding: 0 6px 12px; }

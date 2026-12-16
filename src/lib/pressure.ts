@@ -17,13 +17,14 @@ export const PSI_PER_PA = 1 / 6894.757293168;
 export const FLOZ_TO_M3 = 29.5735295625e-6;       // US fluid ounce
 export const P_ATM_PSI = 14.695948775513449;
 
-export type TempUnit = 'F' | 'C';
+export type TempUnit = 'F' | 'C' | 'K';
+export const temperatureUnitLabel=(unit:TempUnit)=>unit==='K'?'K':`°${unit}`;
 
 export function toKelvin(temp: number, unit: TempUnit): number {
-  return unit === 'F' ? (temp - 32) * 5 / 9 + 273.15 : temp + 273.15;
+  return unit === 'K' ? temp : unit === 'F' ? (temp - 32) * 5 / 9 + 273.15 : temp + 273.15;
 }
 export function fromKelvin(tempK: number, unit: TempUnit): number {
-  return unit === 'F' ? (tempK - 273.15) * 9 / 5 + 32 : tempK - 273.15;
+  return unit === 'K' ? tempK : unit === 'F' ? (tempK - 273.15) * 9 / 5 + 32 : tempK - 273.15;
 }
 export function convertTemp(value: number, from: TempUnit, to: TempUnit): number {
   return from === to ? value : fromKelvin(toKelvin(value, from), to);
@@ -90,7 +91,7 @@ export function computePressure(input: PressureInput): PressureResult | null {
   const fraction = input.efficiency ?? 1;
   const tempK = toKelvin(tempValue, tempUnit);
   const sealK = toKelvin(sealTempF, 'F');
-  if (tempUnit !== 'C' && tempUnit !== 'F') return null;
+  if (tempUnit !== 'C' && tempUnit !== 'F' && tempUnit !== 'K') return null;
   if (![weightG,thcaPct,tempValue,headspaceFloz,sealTempF,ambientPsi,sealPsi,fraction,tempK,sealK].every(Number.isFinite) ||
       weightG <= 0 || thcaPct < 0 || thcaPct > 100 || headspaceFloz <= 0 ||
       sealK <= 0 || tempK <= 0 || ambientPsi <= 0 || sealPsi < 0 || fraction < 0 || fraction > 1) return null;
@@ -174,7 +175,7 @@ export function buildPressureHeatmap(input: PressureSweep): HeatmapCell[][] {
 export function buildHeatmap(weightG:number,thcaPct:number,tempUnit:TempUnit):HeatmapCell[][] {
   return buildPressureHeatmap({
     weightG,thcaPct,tempUnit,
-    tempValue:tempUnit==='F'?240:convertTemp(240,'F','C'),
+    tempValue:convertTemp(240,'F',tempUnit),
     headspaceFloz:16,
   });
 }

@@ -8,7 +8,7 @@ const tool=getTool('scale-resolution');
 export const Route=createFileRoute('/tools/scale-resolution')({
   head:()=>pageHead(tool),
   component:()=> <div className="calculator-route-shell">
-    <ToolHeading section="Calculators / Instrumentation" title={tool.heading} description={tool.summary} index="09" reference/>
+    <ToolHeading title={tool.heading} description={tool.summary}/>
     <InstrumentResolutionWorkbench kind="scale"/>
     <ToolReference>
       <h2>Readability is not instrument accuracy</h2>

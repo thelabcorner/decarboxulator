@@ -15,6 +15,10 @@ export const METHOD_EQUATIONS: Record<string, readonly MethodEquation[]> = {
       "caption": "Back-solves the forward pathway, not chemical conversion of THC into THCa."
     }
   ],
+  "/tools/total-thc": [
+    {label:"01 / TOTAL THC",tex:"C_{total}=C_{THC}+kC_{THCa}",caption:"Measured concentrations must share a mass basis. Use the molecular-mass ratio or the rounded reporting convention."},
+    {label:"02 / DRY-WEIGHT NORMALIZATION",tex:"C_{dry}=C_{as-received}/(1-w)",caption:"w is the measured moisture fraction; do not apply twice."}
+  ],
   "/tools/batch-yield": [
     {
       "label": "01 / THEORETICAL BATCH",

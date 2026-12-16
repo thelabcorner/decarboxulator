@@ -1,0 +1,10 @@
+.field-help{display:inline-flex;align-items:center;flex:none;vertical-align:middle}
+.field-help-trigger{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);cursor:help}
+.field-help-trigger:hover,.field-help-trigger[aria-expanded=true]{background:var(--hover);color:var(--strong)}
+.field-help-trigger:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px}
+.field-help-popover{position:fixed;z-index:3000;width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 8px 28px #0004;font-size:12px;line-height:1.5}
+.field-help-popover strong{display:block;color:var(--strong);font-size:12px;font-weight:680;margin-bottom:4px}
+.field-help-popover p{margin:0;color:var(--ink)}
+.field-heading:has(.field-help),.selector-heading{display:flex;align-items:center;gap:4px;min-width:0}
+.selector-heading>label{color:var(--muted);font-size:11px;font-weight:550}
+@media(pointer:coarse){.field-help-trigger{width:30px;height:30px}}

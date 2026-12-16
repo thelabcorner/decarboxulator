@@ -1,6 +1,8 @@
+import { FieldHelp } from './FieldHelp';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronRight, Info, Sigma } from 'lucide-react';
+import { ChevronDown, ChevronRight, FlaskConical, Info, Sigma } from 'lucide-react';
 import { MathNotation } from './MathNotation';
+import { ScienceCaustics } from './ScienceCaustics';
 import { UNITS, UNIT_KEYS, type UnitKey } from '../lib/decarb';
 
 /** WebSeal-size status chip: compact, filled, and intentionally not all-caps. */
@@ -32,11 +34,11 @@ export function FieldGrid({ children }: {children: ReactNode}) {
 }
 
 export function Selector<T extends string>({
-  label, value, onChange, options,
-}: {label: string; value: T; onChange: (value:T)=>void; options:ReadonlyArray<{value:T;label:string}>}) {
+  label, value, onChange, options, help,
+}: {label: string; value: T; onChange: (value:T)=>void; options:ReadonlyArray<{value:T;label:string}>;help?:string}) {
   return (
     <div className="selector-field">
-      <label>{label}</label>
+              {help?<div className="selector-heading"><label>{label}</label><FieldHelp label={label}>{help}</FieldHelp></div>:<label>{label}</label>}
       <div className="segmented-control" role="group" aria-label={label}>
         {options.map(option => (
           <button key={option.value} type="button" aria-pressed={value===option.value}
@@ -91,25 +93,12 @@ export function Trail({ section, title }: {section:string;title:string}) {
   return <div className="trail"><span>{section}</span><ChevronRight size={12} /><span>{title}</span></div>;
 }
 
-export function ToolHeading({ section, title, description, index, reference = false }: {section:string;title:string;description:string;index?:string;reference?:boolean}) {
-  return (
-    <header className="tool-heading">
-      <div className="tool-heading-row">
-        <div className="tool-heading-primary">
-          <div className="tool-heading-context">
-            <span className="tool-heading-context-dot" aria-hidden="true"/>
-            <span>{section.replace('Calculators / ', '')}</span>
-            {index ? <span className="tool-heading-ordinal">Tool {index}</span> : null}
-          </div>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-        {reference ? <a href="#tool-reference" className="tool-heading-reference" title="Open calculation method" onClick={() => { const details = document.getElementById("tool-reference"); if (details instanceof HTMLDetailsElement) details.open = true; }}> 
-          <span>Method</span><ArrowUpRight size={14} strokeWidth={1.8}/>
-        </a> : null}
-      </div>
-    </header>
-  );
+/** Shared, noninteractive page identity. Workspace actions belong to their own toolbars. */
+export function ToolHeading({title,description,experimental=false}:{title:string;description:string;experimental?:boolean}){
+  return <header className="calculator-page-heading">
+    <div className="calculator-heading-copy"><div className="calculator-heading-title"><h1>{title}</h1>{experimental&&<span className="metadata-badge calculator-heading-experimental"><FlaskConical size={11} aria-hidden="true"/> Experimental</span>}</div><p>{description}</p></div>
+    <ScienceCaustics variant="header"/>
+  </header>;
 }
 
 /** Real mathematical typesetting, while keeping live controls above the fold. */

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
+import { FieldHelp } from './FieldHelp';
 
 interface NumberFieldProps {
   id?: string;
@@ -8,6 +9,7 @@ interface NumberFieldProps {
   onChange: (value: string) => void;
   suffix?: string;
   hint?: string;
+  help?: string;
   error?: string | null;
   max?: number;
   min?: number;
@@ -16,7 +18,7 @@ interface NumberFieldProps {
 }
 
 export function NumberField({
-  id, label, value, onChange, suffix, hint, error, max, min = 0, aside, prominent = false,
+  id, label, value, onChange, suffix, hint, help, error, max, min = 0, aside, prominent = false,
 }: NumberFieldProps) {
   const generated = useId();
   const inputId = id ?? generated;
@@ -25,6 +27,7 @@ export function NumberField({
     <div className={prominent ? 'number-field number-field-prominent' : 'number-field'}>
       <div className="field-heading">
         <label htmlFor={inputId}>{label}</label>
+        {help&&<FieldHelp label={label}>{help}</FieldHelp>}
         {aside ? <span className="field-aside">{aside}</span> : null}
       </div>
       <div className="number-input" data-invalid={invalid}>

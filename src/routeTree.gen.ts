@@ -23,11 +23,15 @@ import { Route as ToolsEdibleDosageRouteImport } from './routes/tools/edible-dos
 import { Route as ToolsExtractFormulationRouteImport } from './routes/tools/extract-formulation'
 import { Route as ToolsGaugeResolutionRouteImport } from './routes/tools/gauge-resolution'
 import { Route as ToolsMaxPressureRouteImport } from './routes/tools/max-pressure'
+import { Route as ToolsMicronCalculatorRouteImport } from './routes/tools/micron-calculator'
+import { Route as ToolsMultiCannabinoidTrackerRouteImport } from './routes/tools/multi-cannabinoid-tracker'
 import { Route as ToolsPressureTrackerRouteImport } from './routes/tools/pressure-tracker'
 import { Route as ToolsScaleResolutionRouteImport } from './routes/tools/scale-resolution'
+import { Route as ToolsTerpeneBoilingPointsRouteImport } from './routes/tools/terpene-boiling-points'
 import { Route as ToolsThcToThcaRouteImport } from './routes/tools/thc-to-thca'
 import { Route as ToolsThcaPercentageRouteImport } from './routes/tools/thca-percentage'
 import { Route as ToolsThcaToThcRouteImport } from './routes/tools/thca-to-thc'
+import { Route as ToolsTotalThcRouteImport } from './routes/tools/total-thc'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -103,6 +107,17 @@ const ToolsMaxPressureRoute = ToolsMaxPressureRouteImport.update({
   path: '/tools/max-pressure',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsMicronCalculatorRoute = ToolsMicronCalculatorRouteImport.update({
+  id: '/tools/micron-calculator',
+  path: '/tools/micron-calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsMultiCannabinoidTrackerRoute =
+  ToolsMultiCannabinoidTrackerRouteImport.update({
+    id: '/tools/multi-cannabinoid-tracker',
+    path: '/tools/multi-cannabinoid-tracker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToolsPressureTrackerRoute = ToolsPressureTrackerRouteImport.update({
   id: '/tools/pressure-tracker',
   path: '/tools/pressure-tracker',
@@ -113,6 +128,12 @@ const ToolsScaleResolutionRoute = ToolsScaleResolutionRouteImport.update({
   path: '/tools/scale-resolution',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsTerpeneBoilingPointsRoute =
+  ToolsTerpeneBoilingPointsRouteImport.update({
+    id: '/tools/terpene-boiling-points',
+    path: '/tools/terpene-boiling-points',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToolsThcToThcaRoute = ToolsThcToThcaRouteImport.update({
   id: '/tools/thc-to-thca',
   path: '/tools/thc-to-thca',
@@ -126,6 +147,11 @@ const ToolsThcaPercentageRoute = ToolsThcaPercentageRouteImport.update({
 const ToolsThcaToThcRoute = ToolsThcaToThcRouteImport.update({
   id: '/tools/thca-to-thc',
   path: '/tools/thca-to-thc',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsTotalThcRoute = ToolsTotalThcRouteImport.update({
+  id: '/tools/total-thc',
+  path: '/tools/total-thc',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -144,11 +170,15 @@ export interface FileRoutesByFullPath {
   '/tools/extract-formulation': typeof ToolsExtractFormulationRoute
   '/tools/gauge-resolution': typeof ToolsGaugeResolutionRoute
   '/tools/max-pressure': typeof ToolsMaxPressureRoute
+  '/tools/micron-calculator': typeof ToolsMicronCalculatorRoute
+  '/tools/multi-cannabinoid-tracker': typeof ToolsMultiCannabinoidTrackerRoute
   '/tools/pressure-tracker': typeof ToolsPressureTrackerRoute
   '/tools/scale-resolution': typeof ToolsScaleResolutionRoute
+  '/tools/terpene-boiling-points': typeof ToolsTerpeneBoilingPointsRoute
   '/tools/thc-to-thca': typeof ToolsThcToThcaRoute
   '/tools/thca-percentage': typeof ToolsThcaPercentageRoute
   '/tools/thca-to-thc': typeof ToolsThcaToThcRoute
+  '/tools/total-thc': typeof ToolsTotalThcRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -165,11 +195,15 @@ export interface FileRoutesByTo {
   '/tools/extract-formulation': typeof ToolsExtractFormulationRoute
   '/tools/gauge-resolution': typeof ToolsGaugeResolutionRoute
   '/tools/max-pressure': typeof ToolsMaxPressureRoute
+  '/tools/micron-calculator': typeof ToolsMicronCalculatorRoute
+  '/tools/multi-cannabinoid-tracker': typeof ToolsMultiCannabinoidTrackerRoute
   '/tools/pressure-tracker': typeof ToolsPressureTrackerRoute
   '/tools/scale-resolution': typeof ToolsScaleResolutionRoute
+  '/tools/terpene-boiling-points': typeof ToolsTerpeneBoilingPointsRoute
   '/tools/thc-to-thca': typeof ToolsThcToThcaRoute
   '/tools/thca-percentage': typeof ToolsThcaPercentageRoute
   '/tools/thca-to-thc': typeof ToolsThcaToThcRoute
+  '/tools/total-thc': typeof ToolsTotalThcRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -187,11 +221,15 @@ export interface FileRoutesById {
   '/tools/extract-formulation': typeof ToolsExtractFormulationRoute
   '/tools/gauge-resolution': typeof ToolsGaugeResolutionRoute
   '/tools/max-pressure': typeof ToolsMaxPressureRoute
+  '/tools/micron-calculator': typeof ToolsMicronCalculatorRoute
+  '/tools/multi-cannabinoid-tracker': typeof ToolsMultiCannabinoidTrackerRoute
   '/tools/pressure-tracker': typeof ToolsPressureTrackerRoute
   '/tools/scale-resolution': typeof ToolsScaleResolutionRoute
+  '/tools/terpene-boiling-points': typeof ToolsTerpeneBoilingPointsRoute
   '/tools/thc-to-thca': typeof ToolsThcToThcaRoute
   '/tools/thca-percentage': typeof ToolsThcaPercentageRoute
   '/tools/thca-to-thc': typeof ToolsThcaToThcRoute
+  '/tools/total-thc': typeof ToolsTotalThcRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -210,11 +248,15 @@ export interface FileRouteTypes {
     | '/tools/extract-formulation'
     | '/tools/gauge-resolution'
     | '/tools/max-pressure'
+    | '/tools/micron-calculator'
+    | '/tools/multi-cannabinoid-tracker'
     | '/tools/pressure-tracker'
     | '/tools/scale-resolution'
+    | '/tools/terpene-boiling-points'
     | '/tools/thc-to-thca'
     | '/tools/thca-percentage'
     | '/tools/thca-to-thc'
+    | '/tools/total-thc'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -231,11 +273,15 @@ export interface FileRouteTypes {
     | '/tools/extract-formulation'
     | '/tools/gauge-resolution'
     | '/tools/max-pressure'
+    | '/tools/micron-calculator'
+    | '/tools/multi-cannabinoid-tracker'
     | '/tools/pressure-tracker'
     | '/tools/scale-resolution'
+    | '/tools/terpene-boiling-points'
     | '/tools/thc-to-thca'
     | '/tools/thca-percentage'
     | '/tools/thca-to-thc'
+    | '/tools/total-thc'
   id:
     | '__root__'
     | '/'
@@ -252,11 +298,15 @@ export interface FileRouteTypes {
     | '/tools/extract-formulation'
     | '/tools/gauge-resolution'
     | '/tools/max-pressure'
+    | '/tools/micron-calculator'
+    | '/tools/multi-cannabinoid-tracker'
     | '/tools/pressure-tracker'
     | '/tools/scale-resolution'
+    | '/tools/terpene-boiling-points'
     | '/tools/thc-to-thca'
     | '/tools/thca-percentage'
     | '/tools/thca-to-thc'
+    | '/tools/total-thc'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -274,11 +324,15 @@ export interface RootRouteChildren {
   ToolsExtractFormulationRoute: typeof ToolsExtractFormulationRoute
   ToolsGaugeResolutionRoute: typeof ToolsGaugeResolutionRoute
   ToolsMaxPressureRoute: typeof ToolsMaxPressureRoute
+  ToolsMicronCalculatorRoute: typeof ToolsMicronCalculatorRoute
+  ToolsMultiCannabinoidTrackerRoute: typeof ToolsMultiCannabinoidTrackerRoute
   ToolsPressureTrackerRoute: typeof ToolsPressureTrackerRoute
   ToolsScaleResolutionRoute: typeof ToolsScaleResolutionRoute
+  ToolsTerpeneBoilingPointsRoute: typeof ToolsTerpeneBoilingPointsRoute
   ToolsThcToThcaRoute: typeof ToolsThcToThcaRoute
   ToolsThcaPercentageRoute: typeof ToolsThcaPercentageRoute
   ToolsThcaToThcRoute: typeof ToolsThcaToThcRoute
+  ToolsTotalThcRoute: typeof ToolsTotalThcRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -381,6 +435,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsMaxPressureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/micron-calculator': {
+      id: '/tools/micron-calculator'
+      path: '/tools/micron-calculator'
+      fullPath: '/tools/micron-calculator'
+      preLoaderRoute: typeof ToolsMicronCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/multi-cannabinoid-tracker': {
+      id: '/tools/multi-cannabinoid-tracker'
+      path: '/tools/multi-cannabinoid-tracker'
+      fullPath: '/tools/multi-cannabinoid-tracker'
+      preLoaderRoute: typeof ToolsMultiCannabinoidTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/pressure-tracker': {
       id: '/tools/pressure-tracker'
       path: '/tools/pressure-tracker'
@@ -393,6 +461,13 @@ declare module '@tanstack/react-router' {
       path: '/tools/scale-resolution'
       fullPath: '/tools/scale-resolution'
       preLoaderRoute: typeof ToolsScaleResolutionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/terpene-boiling-points': {
+      id: '/tools/terpene-boiling-points'
+      path: '/tools/terpene-boiling-points'
+      fullPath: '/tools/terpene-boiling-points'
+      preLoaderRoute: typeof ToolsTerpeneBoilingPointsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools/thc-to-thca': {
@@ -416,6 +491,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsThcaToThcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/total-thc': {
+      id: '/tools/total-thc'
+      path: '/tools/total-thc'
+      fullPath: '/tools/total-thc'
+      preLoaderRoute: typeof ToolsTotalThcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -434,11 +516,15 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsExtractFormulationRoute: ToolsExtractFormulationRoute,
   ToolsGaugeResolutionRoute: ToolsGaugeResolutionRoute,
   ToolsMaxPressureRoute: ToolsMaxPressureRoute,
+  ToolsMicronCalculatorRoute: ToolsMicronCalculatorRoute,
+  ToolsMultiCannabinoidTrackerRoute: ToolsMultiCannabinoidTrackerRoute,
   ToolsPressureTrackerRoute: ToolsPressureTrackerRoute,
   ToolsScaleResolutionRoute: ToolsScaleResolutionRoute,
+  ToolsTerpeneBoilingPointsRoute: ToolsTerpeneBoilingPointsRoute,
   ToolsThcToThcaRoute: ToolsThcToThcaRoute,
   ToolsThcaPercentageRoute: ToolsThcaPercentageRoute,
   ToolsThcaToThcRoute: ToolsThcaToThcRoute,
+  ToolsTotalThcRoute: ToolsTotalThcRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

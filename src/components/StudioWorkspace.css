@@ -11,125 +11,11 @@
   overflow: hidden;
 }
 .workspace-shell > .workspace-stage { flex: 1 1 0; width: auto; min-width: 0; }
-.workspace-shelf-slot {
-  display: flex;
-  flex: 0 0 0;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--panel);
-}
-.workspace-shell[data-shelf-open="true"] > .workspace-shelf-slot {
-  flex-basis: 264px;
-  border-left: 1px solid var(--border);
-}
-.workspace-shelf {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  background: var(--panel);
-  color: var(--ink);
-}
-.workspace-shelf-header {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px 0 14px;
-  border-bottom: 1px solid var(--border);
-}
-.workspace-shelf-heading { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.workspace-shelf-heading > svg { color: var(--muted); }
-.workspace-shelf-heading strong {
-  font-size: 12px; font-weight: 600; letter-spacing: -.12px;
-  color: var(--strong); white-space: nowrap;
-}
-.workspace-shelf-close, .workspace-shelf-detail {
-  border: 0; width: 25px; height: 25px; flex: 0 0 25px;
-  display: inline-grid; place-items: center;
-  border-radius: 5px; background: transparent; color: var(--muted);
-}
-.workspace-shelf-close:hover, .workspace-shelf-detail:hover { color: var(--strong); background: var(--hover); }
-.workspace-shelf-summary {
-  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
-  border-bottom: 1px solid var(--border-subtle);
-}
-.workspace-shelf-summary > div { display: flex; flex-direction: column; gap: 3px; padding: 14px 15px; }
-.workspace-shelf-summary > div + div { border-left: 1px solid var(--border-subtle); }
-.workspace-shelf-summary strong {
-  font-size: 23px; font-weight: 620; letter-spacing: -.7px; line-height: 1.15;
-  color: var(--strong); font-variant-numeric: tabular-nums;
-}
-.workspace-shelf-summary span { font-size: 10.5px; color: var(--muted); }
-.workspace-shelf-section {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 6px; min-height: 40px; padding: 0 13px;
-}
-.workspace-shelf-section > span { color: var(--ink); font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
-.workspace-shelf-section > span svg { color: var(--muted); }
-.workspace-shelf-section button, .workspace-shelf-footer button {
-  display: flex; align-items: center; gap: 3px; font-size: 10.5px;
-  border: 0; background: transparent; color: var(--muted); padding: 5px 2px;
-}
-.workspace-shelf-section button:hover, .workspace-shelf-footer button:hover { color: var(--strong); }
-.workspace-shelf-list {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
-  overscroll-behavior: contain; padding: 0 7px 12px;
-}
-.workspace-shelf-item {
-  display: flex; align-items: center; min-width: 0; position: relative;
-  border-radius: 6px; margin-bottom: 2px;
-}
-.workspace-shelf-item:hover, .workspace-shelf-item:focus-within { background: var(--hover); }
-.workspace-shelf-item-link {
-  display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1 1 auto;
-  padding: 9px 2px 9px 7px;
-}
-.workspace-shelf-item-icon {
-  flex: 0 0 24px; width: 24px; height: 24px; border-radius: 5px;
-  display: grid; place-items: center; color: var(--muted);
-  background: var(--panel-inset);
-}
-.workspace-shelf-item-copy { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
-.workspace-shelf-item-copy strong {
-  font-size: 11px; font-weight: 600; color: var(--strong);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.workspace-shelf-item-copy small {
-  color: var(--muted); font-size: 10px; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
-}
-.workspace-shelf-item-copy > span {
-  color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere; line-height: 1.4;
-}
-.workspace-shelf-favorite { color: var(--accent-ink); margin: 12px 3px 0 0; flex: 0 0 auto; }
-.workspace-shelf-detail { align-self: center; opacity: 0; margin-right: 3px; }
-.workspace-shelf-item:hover .workspace-shelf-detail,
-.workspace-shelf-item:focus-within .workspace-shelf-detail { opacity: 1; }
-.workspace-shelf-item .workspace-shelf-bookmark { opacity: .8; color: var(--accent-ink); }
-.workspace-shelf-empty {
-  display: flex; flex-direction: column; align-items: center;
-  padding: 48px 19px; text-align: center; gap: 10px; color: var(--muted);
-}
-.workspace-shelf-empty strong { color: var(--strong); font-size: 12px; font-weight: 600; }
-.workspace-shelf-empty p { margin: 0; line-height: 1.5; font-size: 11px; }
-.workspace-shelf-footer {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 5px; min-height: 39px; padding: 0 12px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 10px; color: var(--muted);
-}
-.workspace-toolbar .desktop-shelf-button[aria-expanded="true"] {
-  background: var(--selected); color: var(--strong);
-}
 .content-main > .scroll-view__viewport { padding-inline: clamp(18px, 2.3vw, 34px); }
 .content-main .studio-home { margin-inline: auto; max-width: 1120px; }
 .content-main .calculator-route-shell { margin-inline: auto; max-width: 1120px; }
-.content-main .tracker-route-shell { margin-inline: auto; max-width: 1260px; }
+.content-main .tracker-route-shell { margin-inline: auto; max-width: 1120px; }
+.content-main .tracker-route-shell > .workbench-reference { width:100%; max-width:1120px; margin-inline:auto; box-sizing:border-box; }
 /* Calculator discovery is deliberately quieter than the active workbench. */
 .content-main .calculator-directory { max-width: 1120px; margin-inline: auto; }
 .calculator-directory .workbench-section-heading { align-items: center; }
@@ -163,7 +49,8 @@
 .calculator-studio .calculator-app-body,
 .calculator-studio .calculator-app-details { grid-column: 1 / -1; min-width: 0; }
 .calculator-studio .calculator-app-body {
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-areas: "overview input";
   gap: 12px; align-items: start;
 }
 .calculator-studio .calculator-app-overview {
@@ -188,10 +75,6 @@
   .calculator-studio .calculator-app-overview { position: static; }
   .calculator-studio .calculator-app-header { display: none; }
   .calculator-studio .calculator-app-tabs { grid-column: 1 / -1; width: 100%; }
-}
-@media (max-width: 1499px) {
-  .workspace-shell > .workspace-shelf-slot { display: none; }
-  .workspace-toolbar .desktop-shelf-button { display: none; }
 }
 /* Compact screens still get a full-width workbench; the navigation turns into
    a commandable rail instead of claiming 248px permanently. */

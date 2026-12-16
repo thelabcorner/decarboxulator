@@ -66,12 +66,10 @@ try{
   },null,{timeout:10000});
   check(await page.locator('#convert-amount').inputValue()==='35',
     'latest live inputs survive refresh');
-  // The desktop shelf is expanded by default; test both the default-open
-  // and previously user-collapsed states without assuming either setting.
-  const showShelf=page.getByRole('button',{name:'Show saved workspace'});
-  if(await showShelf.isVisible().catch(()=>false))await showShelf.click();
-  check(await page.locator('.workspace-shelf').isVisible(),
-    'saved workspace shelf is available on desktop');
+  const library=page.locator('.studio-rail').getByRole('button',{name:'Saved library'});
+  await library.click();
+  check(await page.getByRole('dialog',{name:'Saved library'}).isVisible(),'canonical library is available on desktop');
+  check(await page.locator('.workspace-shelf').count()===0,'no duplicate saved workspace shelf');
   console.log(JSON.stringify({pass:failures.length===0,failures,recordCount:all.length},null,2));
 }catch(error){failures.push(String(error));console.error(error);}
 finally{await browser.close();await snapshot?.close();}

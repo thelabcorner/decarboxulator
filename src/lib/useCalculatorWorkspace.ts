@@ -4,6 +4,7 @@ import type { UnitKey } from './decarb';
 import { rescaleMassInput } from './massUnits';
 import { migrateLegacyWorkspace, validWorkspaceValue } from './workspacePayload';
 import { buildShareUrl, readSharedState } from './share';
+import { useRecordPreview } from './recordPreview';
 
 type Fields = Record<string, string>;
 type FieldKey<T extends Fields> = Extract<keyof T, string>;
@@ -18,12 +19,14 @@ const NO_ENTRY_FIELDS: readonly never[] = [];
 export function useCalculatorWorkspace<T extends Fields & {unit: UnitKey}>(
   id: string, defaults: T, {entryFields = NO_ENTRY_FIELDS}: {entryFields?: readonly FieldKey<T>[]} = {},
 ) {
+  const preview=useRecordPreview();
   const initial = useRef(defaults);
   const [values, setValues] = useState<T>(defaults);
   const [ready, setReady] = useState(false);
   const routeHref = useRouterState({ select: state => state.location.href });
 
   useEffect(() => {
+    if(preview)return;
     initial.current = defaults;
     const saved = (() => {
       try {
@@ -49,23 +52,26 @@ export function useCalculatorWorkspace<T extends Fields & {unit: UnitKey}>(
     }
     setValues(migrateLegacyWorkspace(id, source, restored));
     setReady(true);
-  }, [id, routeHref, defaults, entryFields]);
+  }, [id, routeHref, defaults, entryFields, preview]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (preview || !ready) return;
     try { window.localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(values)); }
     catch { /* The calculator stays usable in private/restricted storage modes. */ }
-  }, [id, ready, values]);
+  }, [id, ready, values, preview]);
 
   const setField = useCallback(<K extends FieldKey<T>>(field: K, value: T[K]) => {
+    if(preview)return;
     setValues(current => ({...current, [field]: value}));
-  }, []);
+  }, [preview]);
 
   const setFields = useCallback((patch: Partial<T>) => {
+    if(preview)return;
     setValues(current => ({...current, ...patch}));
-  }, []);
+  }, [preview]);
 
   const setMassUnit = useCallback((nextUnit: UnitKey, massKeys: ReadonlyArray<FieldKey<T>>) => {
+    if(preview)return;
     setValues(current => {
       if (current.unit === nextUnit) return current;
       const next = {...current};
@@ -77,15 +83,15 @@ export function useCalculatorWorkspace<T extends Fields & {unit: UnitKey}>(
       next.unit = nextUnit;
       return next;
     });
-  }, []);
+  }, [preview]);
 
   const reset = useCallback(() => {
-    setValues({...initial.current});
-  }, []);
+    if(!preview)setValues({...initial.current});
+  }, [preview]);
 
   const shareUrl = useCallback(() => {
     return buildShareUrl(window.location.href, values, initial.current);
   }, [values]);
 
-  return {values, setField, setFields, setMassUnit, reset, shareUrl, ready};
+  return {values:preview?preview as T:values, setField, setFields, setMassUnit, reset, shareUrl, ready:preview?true:ready};
 }

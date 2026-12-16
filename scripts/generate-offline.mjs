@@ -41,7 +41,7 @@ const output = walk(root).sort();
 // Legacy redirect pages are intentionally excluded: they are historical
 // navigation shims, not offline-capable calculator documents. Precache only
 // canonical application pages, consistently with SEO's route inventory.
-const pages = output.filter(file => file.endsWith('index.html') && !file.startsWith('pages/'));
+const pages = output.filter(file => file.endsWith('index.html') && !file.startsWith('pages/') && file!=='faq/index.html');
 const routes = pages.map(file => file.slice(0, -'index.html'.length));
 const assets = output.filter(file => {
   if (file.endsWith('index.html') || file === 'sw.js') return false;
@@ -96,6 +96,7 @@ const worker = [
   '  if (event.request.mode === "navigate") {',
   '    // URL snapshots are path-canonical: query values must never become cache keys.',
   '    const path = routePaths.has(url.pathname) ? url.pathname : url.pathname + "/";',
+  '    if (path === new URL("faq/",scope).pathname) { event.respondWith(Response.redirect(new URL("learn/decarboxylation-math/",scope).href+url.search,302)); return; }',
   '    if (!routePaths.has(path)) return; // Unknown routes retain their real 404 semantics.',
   '    key = new URL(path, scope.origin).href;',
   '  } else {',

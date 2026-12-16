@@ -11,7 +11,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
 const pages = [];
 function walk(directory) {
   for (const item of readdirSync(directory, {withFileTypes:true})) {
-    if (item.isDirectory() && !(directory === base && item.name === 'pages'))
+    if (item.isDirectory() && !(directory === base && ['pages','faq'].includes(item.name)))
       walk(join(directory,item.name));
     else if (item.name === 'index.html') pages.push(join(directory,item.name));
   }

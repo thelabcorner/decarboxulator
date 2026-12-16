@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
 import { ScrollView } from './ScrollView';
+import { FieldHelp } from './FieldHelp';
 import './CompactSelect.css';
 
-export type CompactOption<T extends string> = { value: T; label: string; description?: string; color?: string };
+export type CompactOption<T extends string> = { value: T; label: string; description?: string; color?: string; icon?: LucideIcon };
 type Props<T extends string> = {
   id?: string;
   label?: string;
@@ -17,6 +18,7 @@ type Props<T extends string> = {
   title?: string;
   compactOptions?: boolean;
   hideLabel?: boolean;
+  help?: string;
 };
 type MenuPosition = { top: number; left: number; width: number; maxHeight: number };
 
@@ -26,7 +28,7 @@ type MenuPosition = { top: number; left: number; width: number; maxHeight: numbe
  * No global listeners while closed; one menu is mounted per opened control.
  */
 export function CompactSelect<T extends string>({
-  id, label, ariaLabel, value, options, onChange, disabled = false, className = '', title, compactOptions = false, hideLabel = false,
+  id, label, ariaLabel, value, options, onChange, disabled = false, className = '', title, compactOptions = false, hideLabel = false, help,
 }: Props<T>) {
   const generated = useId();
   const triggerId = id ?? generated;
@@ -181,7 +183,7 @@ export function CompactSelect<T extends string>({
   }
 
   return <div className={`studio-compact-select ${className}`}>
-    {label && !hideLabel && <label className="studio-field-caption" htmlFor={triggerId}>{label}</label>}
+    {label && !hideLabel && (help?<div className="selector-heading"><label className="studio-field-caption" htmlFor={triggerId}>{label}</label><FieldHelp label={label}>{help}</FieldHelp></div>:<label className="studio-field-caption" htmlFor={triggerId}>{label}</label>)}
     <button id={triggerId} ref={trigger} type="button"
       className="studio-compact-trigger" title={title ?? name} aria-label={name}
       aria-haspopup="menu" aria-controls={open ? menuId : undefined}
@@ -192,6 +194,7 @@ export function CompactSelect<T extends string>({
           event.preventDefault(); setPosition(null); setOpen(true);
         }
       }}>
+      {selected?.icon && <selected.icon className="studio-compact-option-icon" size={13} strokeWidth={1.75} aria-hidden="true"/>}
       {selected?.color && <span className="studio-compact-swatch" style={{background:selected.color}} aria-hidden="true"/>}
       <span className="studio-compact-value">{selected?.label ?? 'Choose…'}</span>
       <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true"/>
@@ -212,6 +215,7 @@ export function CompactSelect<T extends string>({
           <span className="studio-compact-check" aria-hidden="true">
             {value===option.value && <Check size={13} strokeWidth={2}/>}
           </span>
+          {option.icon && <option.icon className="studio-compact-option-icon" size={14} strokeWidth={1.75} aria-hidden="true"/>}
           {option.color && <span className="studio-compact-swatch" style={{background:option.color}} aria-hidden="true"/>}
           <span className="studio-compact-choice"><span>{option.label}</span>
             {option.description && <small>{option.description}</small>}

@@ -7,7 +7,7 @@
       "Calculator studio"
     ],
     "description": "Conversion, batch yields, mass-loss analysis, edible and cartridge formulas, gas pressure and tracking.",
-    "value": "12",
+    "value": "16",
     "valueLabel": "CALCULATOR ROUTES",
     "input": "THCa + parameters",
     "output": "Model-dependent results",
@@ -31,7 +31,7 @@
     "path": "/tools/thc-to-thca",
     "section": "STOICHIOMETRY / REVERSE",
     "title": [
-      "THC → THCa",
+      "THCa ← THC",
       "planning"
     ],
     "description": "Starting THCa required for a target THC mass at complete conversion. Inverse calculation only.",
@@ -40,6 +40,20 @@
     "input": "10.000 g target THC",
     "output": "11.400 g starting THCa",
     "detail": "INVERSE MASS EQUIVALENCE"
+  },
+  {
+    "path": "/tools/total-thc",
+    "section": "ANALYTICAL / POTENCY REPORTING",
+    "title": [
+      "Total THC",
+      "calculator"
+    ],
+    "description": "Combine measured THC and THCa concentrations on a common sample-mass basis.",
+    "value": "0.877",
+    "valueLabel": "REPORTING CONVENTION",
+    "input": "THC + THCa assay",
+    "output": "Total THC (%)",
+    "detail": "POTENTIAL MASS EQUIVALENCE"
   },
   {
     "path": "/tools/batch-yield",
@@ -114,7 +128,10 @@
   {
     "path": "/tools/pressure-tracker",
     "section": "ANALYTICAL / PRESSURE TRACKER",
-    "title": ["Pressure progress", "tracker"],
+    "title": [
+      "Pressure progress",
+      "tracker"
+    ],
     "description": "Estimate CO2-equivalent apparent conversion from measured gas pressure, initial vacuum or atmospheric baselines, and vent accounting.",
     "value": "PV/RT",
     "valueLabel": "IDEAL-GAS INVENTORY",
@@ -125,7 +142,10 @@
   {
     "path": "/tools/scale-resolution",
     "section": "INSTRUMENTATION / BALANCE",
-    "title": ["Scale", "resolution"],
+    "title": [
+      "Scale",
+      "resolution"
+    ],
     "description": "Find the balance display increment needed to track a chosen apparent decarboxylation progress increment.",
     "value": "0.1 pp",
     "valueLabel": "EDITABLE READABILITY TARGET",
@@ -134,9 +154,26 @@
     "detail": "READABILITY, NOT ACCURACY"
   },
   {
+    "path": "/tools/micron-calculator",
+    "section": "INSTRUMENTATION / APERTURE",
+    "title": [
+      "Micron",
+      "calculator"
+    ],
+    "description": "Nominal aperture ranges and independently measured fraction accounting.",
+    "value": "μm",
+    "valueLabel": "APERTURE RANGE",
+    "input": "Nominal aperture + mass",
+    "output": "Size intervals and fraction totals",
+    "detail": "NOMINAL INTERVALS ONLY"
+  },
+  {
     "path": "/tools/gauge-resolution",
     "section": "INSTRUMENTATION / PRESSURE",
-    "title": ["Gauge", "resolution"],
+    "title": [
+      "Gauge",
+      "resolution"
+    ],
     "description": "Find gauge readability from headspace, temperature, cannabinoid mass, and measured vent count.",
     "value": "0.1 pp",
     "valueLabel": "EDITABLE READABILITY TARGET",
@@ -173,24 +210,41 @@
     "detail": "TRANSFER AND CO2 LOSSES"
   },
   {
-    "path": "/faq",
-    "section": "Reference / Knowledge base",
-    "title": ["Decarboxylation", "questions & answers"],
-    "description": "Explore chemistry, mass balance, processing, analytical assumptions and model limitations.",
-    "value": "FAQ",
-    "valueLabel": "EVIDENCE-INFORMED REFERENCE",
-    "input": "Chemical & process questions",
-    "output": "Assumptions and answers",
-    "detail": "SCIENCE / REFERENCE"
+    "path": "/tools/multi-cannabinoid-tracker",
+    "section": "EXPERIMENTAL / OBSERVATIONS",
+    "title": [
+      "Multi-cannabinoid",
+      "tracker"
+    ],
+    "description": "Record reported sample composition and measured mass changes without inferring individual chemical conversion.",
+    "value": "Mass",
+    "valueLabel": "OBSERVED CHANGE",
+    "input": "Composition and readings",
+    "output": "Measured mass series",
+    "detail": "NOT A CHEMICAL ASSAY"
+  },
+  {
+    "path": "/tools/terpene-boiling-points",
+    "section": "PHYSICAL CHEMISTRY / EQUILIBRIUM",
+    "title": [
+      "Terpene",
+      "boiling points"
+    ],
+    "description": "Pure-liquid saturation temperature and vapor pressure from published correlations with explicit validity ranges.",
+    "value": "P = Psat",
+    "valueLabel": "SATURATION CONDITION",
+    "input": "Absolute pressure / temperature",
+    "output": "Equilibrium property",
+    "detail": "PURE LIQUID ONLY"
   },
   {
     "path": "/learn/decarboxylation-math",
     "section": "REFERENCE / CHEMISTRY",
     "title": [
       "Decarboxylation",
-      "math"
+      "FAQ & science"
     ],
-    "description": "Stoichiometric derivations, reference molar masses, and model limitations.",
+    "description": "Scientific questions, mass balance, conversion formulas and research sources.",
     "value": "44.01",
     "valueLabel": "CO2 MOLAR MASS · g/mol",
     "input": "THCa → THC + CO2",
@@ -200,7 +254,10 @@
   {
     "path": "/learn/thca-mass-loss",
     "section": "RESEARCH / GRAVIMETRY",
-    "title": ["THCa from", "observed CO2 loss"],
+    "title": [
+      "THCa from",
+      "observed CO2 loss"
+    ],
     "description": "Reverse the THCa-to-CO2 mass relation and inspect where the gravimetric assumption breaks down.",
     "value": "12.277%",
     "valueLabel": "THCA MASS LOST AS CO2",
@@ -211,7 +268,10 @@
   {
     "path": "/learn/total-thc-formula",
     "section": "RESEARCH / POTENCY",
-    "title": ["Total THC", "from THC + THCa"],
+    "title": [
+      "Total THC",
+      "from THC + THCa"
+    ],
     "description": "Combine laboratory THC and THCa percentages on the same sample-mass basis.",
     "value": "0.87723",
     "valueLabel": "THCA-TO-THC MASS FACTOR",
@@ -222,7 +282,10 @@
   {
     "path": "/learn/decarb-vessel-pressure",
     "section": "RESEARCH / GAS PRESSURE",
-    "title": ["THCa decarb", "vessel pressure"],
+    "title": [
+      "THCa decarb",
+      "vessel pressure"
+    ],
     "description": "Inspect trapped-air heating, CO2 generation, headspace assumptions and missing vapor physics.",
     "value": "nRT/V",
     "valueLabel": "IDEAL GAS RELATIONSHIP",
@@ -233,7 +296,10 @@
   {
     "path": "/learn/decarb-progress-by-weight",
     "section": "RESEARCH / PROGRESS",
-    "title": ["THCa decarb", "progress by weight"],
+    "title": [
+      "THCa decarb",
+      "progress by weight"
+    ],
     "description": "Follow apparent progress by comparing observed weight loss with the maximum CO2 released by a known THCa mass.",
     "value": "50%",
     "valueLabel": "HALF THE EXPECTED CO2",

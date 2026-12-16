@@ -20,7 +20,7 @@ describe('textbook math typography', () => {
         count++;
       }
     }
-    expect(count).toBe(14);
+    expect(count).toBe(16);
   });
 
   it('renders semantic MathML and a local horizontally scrollable equation frame in SSR', () => {

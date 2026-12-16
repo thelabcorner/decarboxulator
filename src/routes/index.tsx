@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronRight, Info } from 'lucide-react';
 import { ConversionCalculator } from '../components/Calculators';
-import { CONVERSION_RATIO } from '../lib/decarb';
-import { CREATOR_NAME, CREATOR_URL, FAQ_PATH, GUIDE_PATH, HOME, SOURCE_URL, pageHead } from '../lib/site';
+import { ToolHeading } from '../components/ui';
+import { CREATOR_NAME, CREATOR_URL, FAQ_PATH, HOME, SOURCE_URL, pageHead } from '../lib/site';
 import { CalculatorDirectory } from '../components/CalculatorDirectory';
 import { ARTICLES } from '../lib/articles';
 
@@ -14,16 +14,7 @@ export const Route = createFileRoute('/')({
 function HomePage() {
   return (
     <div className="studio-home">
-      <div className="workbench-heading">
-        <div className="workbench-heading-title">
-          <span className="workbench-eyebrow">Calculator / Conversion</span>
-          <h1>THCa to THC</h1>
-          <p>Theoretical THC and CO2 from a starting THCa mass</p>
-        </div>
-        <div className="workbench-factor" title="Molar-mass ratio of THC to THCa">
-          <span>MW ratio</span><strong>{CONVERSION_RATIO.toFixed(5)}</strong>
-        </div>
-      </div>
+      <ToolHeading title="THCa to THC" description="Theoretical THC and CO2 from a starting THCa mass."/>
       <ConversionCalculator/>
       <CalculatorDirectory/>
       <section className="workbench-tools" aria-labelledby="research-directory-heading">
@@ -42,14 +33,14 @@ function HomePage() {
       </section>
       <section className="workbench-explainer" aria-labelledby="decarb-explainer-heading">
         <div className="workbench-explainer-intro">
-          <span className="workbench-eyebrow">Scientific basis / THCa conversion</span>
+          <div className="workbench-eyebrow metadata-badge-group"><span className="metadata-badge">Scientific basis</span><span className="metadata-badge">THCa conversion</span></div>
           <h2 id="decarb-explainer-heading">How the THCa to THC calculator works</h2>
           <p>Decarboxylation releases one molecule of CO2 for every molecule of THCa converted to THC. Because THC has a lower molecular mass, the theoretical conversion factor is 314.46 / 358.47, or approximately 0.87723. Enter the starting THCa mass above to estimate the THC-equivalent mass and CO2 released at complete conversion.</p>
         </div>
         <div className="workbench-explainer-grid">
           <div>
             <h3>Understanding the 0.877 conversion factor</h3>
-            <p>For 10 g of pure THCa, the theoretical output is approximately 8.772 g THC and 1.228 g CO2. The factor represents stoichiometric mass balance, not reaction efficiency, cannabinoid recovery or a guaranteed laboratory result. <Link to={GUIDE_PATH}>See the conversion formula and derivation</Link>.</p>
+            <p>For 10 g of pure THCa, the theoretical output is approximately 8.772 g THC and 1.228 g CO2. The factor represents stoichiometric mass balance, not reaction efficiency, cannabinoid recovery or a guaranteed laboratory result. <Link to={FAQ_PATH}>See the conversion formula and derivation</Link>.</p>
           </div>
           <div>
             <h3>Choosing the right decarboxylation tool</h3>
@@ -59,7 +50,7 @@ function HomePage() {
       </section>
       <div className="workbench-methods">
         <Info size={14} aria-hidden="true"/>
-        <span>Calculated yields are theoretical. <Link to={GUIDE_PATH}>Review assumptions <ChevronRight size={13}/></Link> · <Link to={FAQ_PATH}>FAQ</Link></span>
+        <span>Calculated yields are theoretical. <Link to={FAQ_PATH}>FAQ &amp; scientific assumptions <ChevronRight size={13}/></Link></span>
       </div>
       <div className="workbench-attribution">Created by <a href={CREATOR_URL} target="_blank" rel="noopener noreferrer">{CREATOR_NAME}</a>
         <span aria-hidden="true"> · </span><a href={CREATOR_URL} target="_blank" rel="noopener noreferrer">TheDabCorner</a>

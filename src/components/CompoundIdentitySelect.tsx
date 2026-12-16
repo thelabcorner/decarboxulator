@@ -1,4 +1,5 @@
 import { CompactSelect } from './CompactSelect';
+import { compoundColor } from '../lib/compoundColors';
 import './CannabinoidSelector.css';
 import { cannabinoidChemistry, isAcidCannabinoid } from '../lib/cannabinoids';
 
@@ -15,7 +16,7 @@ function detail(value:string) {
 }
 
 function compactDetail(value:string) {
-  if(isAcidCannabinoid(value)) return 'Acidic precursor · '+cannabinoidChemistry(value).neutral+' potential';
+  if(isAcidCannabinoid(value)) return 'Acidic precursor · '+cannabinoidChemistry(value).neutral;
   if(NEUTRAL.includes(value)) return 'Neutral cannabinoid';
   return value==='Terpenes'?'Terpene fraction':'Other material';
 }
@@ -29,8 +30,8 @@ export function CompoundIdentitySelect<T extends string>({
 }) {
   return <div className="studio-compound-identity" data-compound={value}>
     <CompactSelect id={id} label={label} value={value} onChange={onChange}
-      hideLabel={compact} compactOptions={compact}
-      options={types.map(type=>({value:type,label:type,description:compact?compactDetail(type):detail(type),color:colors?.[type]}))}/>
+      hideLabel={compact} compactOptions
+      options={types.map(type=>({value:type,label:type,description:compact?compactDetail(type):detail(type),color:colors?.[type] ?? compoundColor(type)}))}/>
     <span className="studio-compound-kind" title={detail(value)}>{compact?compactDetail(value):detail(value)}</span>
   </div>;
 }

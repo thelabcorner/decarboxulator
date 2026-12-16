@@ -231,3 +231,135 @@
   .pressure-scale {font-size:7px;}
 }
 @media(prefers-reduced-motion:reduce) {.pressure-map-cell {transition:none;}}
+
+/* V4 compact pressure workspace, scoped to the actual content width. */
+.pressure-workbench{container:pressure-workspace / inline-size;gap:8px}
+.pressure-workspace-grid{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:9px}
+.pressure-kpi-primary{padding:9px 12px}
+.pressure-kpi-primary>span{letter-spacing:0}
+.pressure-kpi-secondary>div{padding:9px 11px;gap:4px}
+.pressure-kpi-secondary strong{white-space:normal;overflow-wrap:anywhere}
+.pressure-workbench>.pressure-controls-caution{display:flex;align-items:center;gap:8px;padding:7px 10px;min-width:0}
+.pressure-workbench>.pressure-controls-caution>span{flex:1;min-width:0}
+.pressure-workbench>.pressure-controls-caution a{display:inline-flex;align-items:center;gap:4px;flex:none;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.pressure-controls{container:pressure-inspector / inline-size}
+.pressure-controls-header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;min-height:41px}
+.pressure-controls-header h2{margin:0;font-size:12px}
+.pressure-controls-header .workspace-actions{width:auto;margin-left:auto;padding:0;border:0}
+.pressure-controls-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:10px}
+.pressure-input-group{display:grid;gap:8px;min-width:0;padding:0 0 9px}
+.pressure-input-group+.pressure-input-group{border-top:1px solid var(--border-subtle);padding:9px 0}
+.pressure-input-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+.pressure-controls :is(.field-heading,.temperature-unit-field legend,.selector-field>label,.studio-field-caption){min-height:15px;margin-bottom:4px;line-height:1.4;font-size:10.5px}
+.pressure-controls :is(.number-input,.studio-compact-trigger,.temperature-unit-radio,.segmented-control){height:35px;min-height:35px;box-sizing:border-box}
+.pressure-controls .number-input input{min-width:0;font-size:15px;font-variant-numeric:tabular-nums}
+.pressure-controls .field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pressure-controls .studio-chemical-identity-grid{gap:8px}
+.pressure-controls .studio-chemical-hint{margin:0;font-size:10px;line-height:1.4}
+.pressure-headspace-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);font-weight:600}
+.pressure-controls .headspace-editor,.pressure-controls .advanced-fields,.pressure-controls .pressure-starting{border:0;background:transparent;border-radius:0;overflow:visible}
+.pressure-controls .headspace-editor-fields{padding:0;gap:8px}
+.pressure-controls .headspace-editor-toggle button{min-height:24px;padding:3px 8px}
+.pressure-advanced-group{border-top:1px solid var(--border-subtle);min-width:0}
+.pressure-controls .advanced-fields>summary{padding:6px 0;min-height:34px}
+.pressure-controls .advanced-fields-body{padding:9px 0;gap:10px}
+.pressure-controls .pressure-starting{padding:0;gap:8px}
+.pressure-advanced-assumptions{display:grid;gap:5px;padding-top:8px;border-top:1px solid var(--border-subtle)}
+.pressure-controls .studio-dissolution{border-top:1px solid var(--border-subtle)}
+.pressure-assumption-status{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 0 0;border-top:1px solid var(--border-subtle);color:var(--muted);font-size:10px;line-height:1.4}
+.pressure-assumption-status>span{min-width:0;overflow-wrap:anywhere}
+.pressure-assumption-status strong{font-weight:620;color:var(--ink)}
+.pressure-field-top{padding:9px 12px}
+.pressure-field-heading h2{font-size:16px;margin:3px 0}
+.pressure-field-heading p{font-size:10px}
+.pressure-field-axis-label{padding:5px 8px}
+.pressure-grid-col-head{min-height:30px}
+.pressure-map-cell{min-height:clamp(42px,5.2cqw,67px);padding:5px 2px;gap:2px}
+.pressure-map-cell span{font-size:clamp(11px,1.35cqw,16px)}
+.pressure-map-cell small{font-size:9px}
+.pressure-scale{padding:6px 10px}
+.pressure-inspector{padding:8px 10px;gap:8px}
+.pressure-inspector-value strong{font-size:22px;overflow-wrap:anywhere}
+.pressure-field-foot{padding:8px 10px;font-size:10px}
+.pressure-analysis-strip{display:block;padding:0}
+.pressure-analysis-title{display:flex;align-items:center;gap:7px;min-height:40px;padding:8px 12px;cursor:pointer;list-style:none;color:var(--muted)}
+.pressure-analysis-title::-webkit-details-marker{display:none}
+.pressure-analysis-title h2{margin:0;flex:1;min-width:0}
+.pressure-analysis-title>span{font-size:10px}
+.pressure-analysis-strip[open]>.pressure-analysis-title>svg:last-child{transform:rotate(180deg)}
+.pressure-analysis-content{padding:10px;border-top:1px solid var(--border-subtle)}
+@container pressure-workspace (max-width:850px){
+ .pressure-workspace-grid{grid-template-columns:minmax(0,1fr)}
+ .pressure-controls{grid-row:2}
+ .pressure-controls-body{grid-template-columns:minmax(0,1fr)}
+ .pressure-field-context{display:none}
+ .pressure-mobile-edit,.pressure-mobile-map{display:inline-flex;align-items:center;gap:5px;color:var(--accent-ink);background:transparent;border:0;font-size:10px;padding:5px}
+}
+@container pressure-inspector (max-width:240px){
+ .pressure-input-pair{grid-template-columns:minmax(0,1fr)}
+ .pressure-controls .advanced-fields-title{flex:0 1 auto}
+}
+@container pressure-workspace (max-width:360px){
+ .pressure-workbench>.pressure-controls-caution{align-items:flex-start;flex-wrap:wrap}
+ .pressure-workbench>.pressure-controls-caution a{margin-left:23px}
+ .pressure-analysis-title>span{display:none}
+}
+@media(pointer:coarse){
+ .pressure-controls :is(.number-input,.studio-compact-trigger,.temperature-unit-radio,.segmented-control){height:44px;min-height:44px}
+ .pressure-controls .headspace-editor-toggle button,.pressure-controls .advanced-fields>summary,.pressure-analysis-title{min-height:40px}
+ .pressure-map-cell{min-height:48px}
+ .pressure-controls .workspace-actions .text-button{min-width:36px;min-height:36px;width:36px;height:36px}
+}
+/* Shared inspector rhythm; align all input/derived fields on the same baseline. */
+.pressure-controls .studio-compact-select>.studio-field-caption,.pressure-controls .studio-chemical-product>.studio-field-caption{display:block}
+.pressure-controls .selector-heading{min-height:15px;margin:0 0 4px;align-items:center}
+.pressure-controls .selector-heading>.studio-field-caption{margin:0;min-height:0}
+.pressure-controls .studio-chemical-product-value{height:35px;min-height:35px;box-sizing:border-box}
+.pressure-controls .field-heading:has(.field-help-trigger){justify-content:flex-start;gap:5px}
+.pressure-controls .field-heading .field-aside{margin-left:auto}
+.pressure-controls .headspace-editor[data-compact=true] .field-heading:has(.headspace-editor-toggle){min-height:28px;flex-wrap:wrap;align-items:center}
+.pressure-controls .headspace-editor[data-compact=true] .headspace-editor-top{padding:0 0 7px;border:0}
+.pressure-controls .headspace-editor-fields .field-grid{align-items:start}
+.pressure-controls .headspace-editor-fields .field-grid .field-heading,.pressure-controls .headspace-editor-fields .field-grid .selector-field>label{min-height:30px}
+.pressure-controls .pressure-starting .field-grid{align-items:start}
+.pressure-controls .pressure-starting .field-heading{min-height:28px;align-items:flex-end}
+.pressure-controls .pressure-advanced-assumptions .field-heading{min-height:28px;align-items:flex-end}
+.pressure-controls .pressure-reset-assumptions{margin-top:0}
+.pressure-field-identity{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pressure-field-identity h2{margin:0;font-size:13px;letter-spacing:-.2px}
+.pressure-field-heading p{margin-top:3px}
+.pressure-field-top{min-height:41px;padding:7px 10px}
+.pressure-field-context{font-size:10px;gap:5px}
+.pressure-map-cell{min-height:44px;padding:4px 2px}
+.pressure-field-axis-label{letter-spacing:.15px}
+.pressure-inspector-kicker{letter-spacing:0;font-weight:650}
+.pressure-inspector-value span{white-space:nowrap}
+.pressure-inspector{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
+.pressure-field-foot{display:flex;align-items:baseline;gap:7px}
+.pressure-field-foot strong{font-size:10px}
+.pressure-field-empty{min-height:220px}
+.pressure-analysis-title:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;border-radius:5px}
+.pressure-analysis-title:hover{background:var(--hover)}
+@container pressure-workspace (min-width:851px){
+ .pressure-workspace-grid{grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr)}
+}
+@container pressure-workspace (max-width:680px){
+ .pressure-inspector{grid-template-columns:minmax(0,1fr) auto}
+ .pressure-inspector-delta{grid-column:1/-1;grid-row:2}
+ .pressure-apply-button{grid-column:2;grid-row:1}
+ .pressure-field-foot{flex-wrap:wrap;gap:3px}
+ .pressure-controls-header .workspace-actions{margin-left:auto}
+}
+@container pressure-inspector (max-width:305px){
+ .pressure-controls-header{gap:5px}
+ .pressure-controls-header h2{font-size:11px}
+ .pressure-controls-header .workspace-actions .text-button{width:27px;min-width:27px}
+ .pressure-mobile-map{font-size:0;margin:0;padding:4px}
+ .pressure-mobile-map svg{width:15px;height:15px}
+}
+@media(pointer:coarse){
+ .pressure-controls .studio-chemical-product-value{height:44px;min-height:44px}
+ .pressure-controls .headspace-editor[data-compact=true] .field-heading:has(.headspace-editor-toggle){min-height:40px}
+ .pressure-map-cell{min-height:48px}
+ .pressure-controls-header .workspace-actions .text-button{min-width:36px;min-height:36px}
+}

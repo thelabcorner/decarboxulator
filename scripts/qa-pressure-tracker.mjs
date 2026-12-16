@@ -20,6 +20,9 @@ try{
           const panel=page.locator('.pressure-tracker-workbench');
           await panel.waitFor();
           await page.waitForTimeout(200);
+          check(await panel.getByRole('tab',{name:'Dashboard'}).getAttribute('aria-selected')==='true',tag+' dashboard default');
+          const layout=await panel.locator('.pressure-tracker-columns').evaluate(e=>{const model=e.querySelector('.tracker-dashboard-model').getBoundingClientRect(),entry=e.querySelector('.tracker-dashboard-entry').getBoundingClientRect();return {modelLeft:model.left,modelTop:model.top,entryLeft:entry.left,entryTop:entry.top,columns:getComputedStyle(e).gridTemplateColumns.split(' ').length};});
+          check(layout.columns===2?layout.modelLeft<layout.entryLeft:layout.entryTop<layout.modelTop,tag+' shared tracker layout',layout);
           const initial=await panel.locator('.pressure-tracker-primary output').innerText();
           check(/0\.0|^0%?$/.test(initial.trim().replace(/\s/g,'')),tag+' zero baseline',initial);
           const basis=panel.getByRole('group',{name:'Pressure reading reference'});
@@ -36,12 +39,18 @@ try{
           check((await panel.locator('.pressure-tracker-chart-wrap circle').count())===1,
             tag+' adds series point');
           check(await panel.getByLabel('Initial pressure').isDisabled(),tag+' locks initial calibration');
+          await panel.getByRole('tab',{name:'Readings'}).click();
+          check(await panel.locator('.pressure-tracker-history').isVisible(),tag+' readings view');
+          await panel.getByRole('tab',{name:'Analysis'}).click();
+          check(await panel.locator('.pressure-tracker-chart-wrap').isVisible(),tag+' analysis view');
           await page.reload({waitUntil:'networkidle'});
           await page.waitForTimeout(200);
           check((await panel.locator('.pressure-tracker-history [role="listitem"]').count())===1,
             tag+' restores local history across reload');
           page.once('dialog',dialog=>dialog.accept());
+          await panel.getByRole('tab',{name:'Readings'}).click();
           await panel.getByRole('button',{name:'Clear snapshots'}).click();
+          await panel.getByRole('tab',{name:'Dashboard'}).click();
           check(await panel.getByLabel('Initial pressure').isEnabled(),tag+' unlocks baseline after clearing');
           await panel.getByRole('group',{name:'Accounting mode'}).getByRole('button',{name:'Vent',exact:true}).click();
           await panel.getByRole('group',{name:'Vent accounting'}).getByRole('button',{name:'Measured event log'}).click();
