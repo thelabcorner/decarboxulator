@@ -36,7 +36,7 @@ try {
     const compound = page.locator('#edible-type-0');
     await compound.click();
     let menu = await visibleMenu(page,'Compound');
-    await menu.getByRole('menuitemradio',{name:'CBD',exact:true}).click();
+    await menu.getByRole('menuitemradio',{name:/^CBD\b/}).click();
     if (!(await compound.innerText()).includes('CBD')) throw new Error('Edible compound choice not persisted');
     checks++;
     await compound.focus();
@@ -72,22 +72,22 @@ try {
     const cart = page.locator('#cart-type-0');
     await cart.click();
     menu = await visibleMenu(page,'Compound');
-    await menu.getByRole('menuitemradio',{name:'THCa',exact:true}).click();
+    await menu.getByRole('menuitemradio',{name:/^THCa\b/}).click();
     if (!(await cart.innerText()).includes('THCa')) throw new Error('Cartridge compound did not commit');
     checks++;
 
     await page.goto(base+'/tools/batch-yield',{waitUntil:'networkidle'});
-    await page.getByRole('button',{name:'Saved calculations'}).first().click();
-    const library = page.getByRole('dialog',{name:'Saved calculations'});
+    await page.getByRole('button',{name:'Saved library'}).first().click();
+    const library = page.getByRole('dialog',{name:'Saved library'});
     await library.waitFor({state:'visible'});
-    const sort = library.getByRole('button',{name:'Sort calculations'});
+    const sort = library.getByRole('button',{name:'Sort saved records'});
     await sort.click();
-    menu = await visibleMenu(page,'Sort calculations');
+    menu = await visibleMenu(page,'Sort saved records');
     await menu.getByRole('menuitemradio',{name:'Oldest'}).click();
     if (!(await sort.innerText()).includes('Oldest')) throw new Error('Saved library sort was not committed');
     checks++;
     await sort.click();
-    menu = await visibleMenu(page,'Sort calculations');
+    menu = await visibleMenu(page,'Sort saved records');
     await page.keyboard.press('Escape');
     if (!await library.isVisible()) throw new Error('Escape closed parent library instead of select menu');
     checks++;
@@ -117,7 +117,7 @@ try {
     const target=page.locator('#edible-type-0');
     await target.tap();
     const popup=await visibleMenu(page,'Compound');
-    await popup.getByRole('menuitemradio',{name:'CBG',exact:true}).tap();
+    await popup.getByRole('menuitemradio',{name:/^CBG\b/}).tap();
     if (!(await target.innerText()).includes('CBG')) throw new Error('WebKit touch selection failed');
     await target.tap();
     await visibleMenu(page,'Compound');

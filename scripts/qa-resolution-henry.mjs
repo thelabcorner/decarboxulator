@@ -1,6 +1,7 @@
 import { chromium, webkit } from '@playwright/test';
 import { startQASnapshot } from './qa-snapshot-server.mjs';
-const snapshot=await startQASnapshot({snapshotName:'qa-resolution-henry-'+process.pid});
+const snapshot=process.env.SMOKE_URL?null:await startQASnapshot({snapshotName:'qa-resolution-henry-'+process.pid});
+const base=process.env.SMOKE_URL||snapshot.base;
 let checks=0;
 function assert(ok,label,details=''){
   if(!ok)throw new Error(label+(details?' '+JSON.stringify(details):''));
@@ -14,12 +15,14 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  for(const width of [320,390,1440]){
   const page=await browser.newPage({viewport:{width,height:850},colorScheme:'dark',serviceWorkers:'block'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const go=async path=>{await page.goto(snapshot.base+path,{waitUntil:'networkidle'});
+   const go=async path=>{await page.goto(base+path,{waitUntil:'networkidle'});
     await page.waitForTimeout(80);
     const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,limit:innerWidth}));
     assert(dims.actual<=dims.limit+1,engineName+' '+width+' '+path+' overflow',dims);
-    assert(await page.locator('nav[aria-label="Calculator directory"] a').count()===10,
-      engineName+' '+width+' '+path+' other calculator links');
+     // The preview adds four calculators, so the directory now exposes
+     // eleven alternate tools beside the current route.
+     assert(await page.locator('nav[aria-label="Calculator directory"] a').count()===11,
+       engineName+' '+width+' '+path+' other calculator links');
   };
   await go('/tools/scale-resolution/');
   assert((await page.locator('h1').first().innerText()).includes('Scale resolution'),'scale route');
@@ -67,4 +70,4 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  }finally{await browser.close();}
 }
 console.log('Resolution, Henry and calculator directory browser QA: '+checks+' checks passed.');
-}finally{await snapshot.close();}
+}finally{await snapshot?.close();}

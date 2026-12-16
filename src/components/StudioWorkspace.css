@@ -130,6 +130,18 @@
 .content-main .studio-home { margin-inline: auto; max-width: 1120px; }
 .content-main .calculator-route-shell { margin-inline: auto; max-width: 1120px; }
 .content-main .tracker-route-shell { margin-inline: auto; max-width: 1260px; }
+/* Calculator discovery is deliberately quieter than the active workbench. */
+.content-main .calculator-directory { max-width: 1120px; margin-inline: auto; }
+.calculator-directory .workbench-section-heading { align-items: center; }
+.calculator-directory .workbench-tool-row { height: 42px; gap: 10px; padding-inline: 10px; }
+.calculator-directory .workbench-tool-icon { width: 25px; height: 25px; flex-basis: 25px; background: transparent; border: 0; color: var(--muted); }
+.calculator-directory .workbench-tool-name { flex: 1 1 auto; }
+.calculator-directory .workbench-tool-name strong { font-size: 12px; font-weight: 550; }
+.calculator-directory .workbench-tool-row > svg { flex: 0 0 14px; }
+.calculator-directory .workbench-tool-row:focus-visible { outline-offset: -2px; }
+@media (max-width: 760px) {
+  .calculator-directory .workbench-tool-directory { grid-template-columns: minmax(0, 1fr); }
+}
 /* Home is a calculation environment; directories belong below the live tool. */
 .studio-home .workbench-heading { margin-bottom: 12px; }
 .studio-home .workbench-tools { margin-top: 28px; }

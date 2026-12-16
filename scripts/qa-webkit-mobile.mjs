@@ -100,7 +100,11 @@ try {
         assert(keyboard.fits && keyboard.resultsScrollable,width+': command palette fits reduced keyboard viewport',keyboard);
       }
       await search.getByRole('searchbox').fill('pressure');
-      assert(await search.locator('.tool-search-result').count()===1,width+': filtering');
+      const matched=await search.locator('.tool-search-result').allTextContents();
+      assert(matched.length>=2 && matched.every(text=>text.toLowerCase().includes('pressure')) &&
+        matched.some(text=>text.includes('Pressure tracker')) &&
+        matched.some(text=>text.includes('Vessel pressure')),
+        width+': filtering across both pressure tools',matched);
       await search.getByRole('searchbox').press('ArrowDown');
       assert(await page.evaluate(() => document.activeElement?.classList.contains('tool-search-result')),
         width+': keyboard navigation');

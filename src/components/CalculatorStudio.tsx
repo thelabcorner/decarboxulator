@@ -59,7 +59,7 @@ export function CalculatorStudio({
           </div>
         </div>
         <span className="calculator-app-status" data-valid={value !== null}>
-          <span aria-hidden="true" />{value === null ? 'Input required' : 'Live calculation'}
+          <span aria-hidden="true" />{value === null ? 'Input required' : 'Live'}
         </span>
       </header>
       <nav className="calculator-app-tabs" role="tablist" aria-label={name + ' workbench sections'} ref={navigation}>
@@ -92,7 +92,7 @@ export function CalculatorStudio({
           </dl>}
           {overviewExtra}
           <button type="button" className="calculator-app-breakdown" onClick={() => setTab('results')}>
-            <BarChart3 size={13} aria-hidden="true" /> View full calculation breakdown <ChevronRight size={14} aria-hidden="true" />
+            <BarChart3 size={13} aria-hidden="true" /> View breakdown <ChevronRight size={14} aria-hidden="true" />
           </button>
         </aside>
         <div className="calculator-app-input">{input}</div>
@@ -100,18 +100,18 @@ export function CalculatorStudio({
       {tab === 'results' && <div className="calculator-app-details" role="tabpanel" id={id + '-panel-results'}
         aria-labelledby={id + '-tab-results'}>
         <div className="calculator-app-details-caption"><Info size={13} aria-hidden="true" />
-          Live values update from the current calculator inputs. No changes are made to your saved calculations.
+          Live results · Saved records unchanged
         </div>
         {output}
         <button type="button" className="calculator-app-return" onClick={() => setTab('calculate')}>
-          <Activity size={13} aria-hidden="true" /> Return to calculator <ChevronRight size={13} aria-hidden="true" />
+          <Activity size={13} aria-hidden="true" /> Back to calculator <ChevronRight size={13} aria-hidden="true" />
         </button>
       </div>}
       {tab === 'comparison' && comparison && <div className="calculator-app-details" role="tabpanel"
         id={id + '-panel-comparison'} aria-labelledby={id + '-tab-comparison'}>
         {comparison}
         <button type="button" className="calculator-app-return" onClick={() => setTab('calculate')}>
-          <Activity size={13} aria-hidden="true" /> Return to calculator <ChevronRight size={13} aria-hidden="true" />
+          <Activity size={13} aria-hidden="true" /> Back to calculator <ChevronRight size={13} aria-hidden="true" />
         </button>
       </div>}
     </section>

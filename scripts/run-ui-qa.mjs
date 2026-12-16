@@ -22,6 +22,13 @@ function run(script) {
 }
 
 try {
+  const requested = process.argv.slice(2);
+  if (requested.length) {
+    for (const script of requested) {
+      if (!/^qa-[a-z0-9-]+\.mjs$|^smoke-ui\.mjs$/.test(script)) throw new Error('Invalid QA script: ' + script);
+      await run('scripts/' + script);
+    }
+  } else {
   await run('scripts/smoke-ui.mjs');
   await run('scripts/qa-command-install.mjs');
   await run('scripts/qa-mobile-viewport.mjs');
@@ -32,7 +39,8 @@ try {
   await run('scripts/qa-calculator-studio.mjs');
   await run('scripts/qa-tracker-backup.mjs');
   await run('scripts/qa-tracker-studio.mjs');
-  console.log('Production-snapshot Chromium/WebKit responsive, command, installation, mobile, and scrolling QA passed.');
+  }
+  console.log('Production-snapshot UI QA passed.');
 } finally {
   await snapshot?.close();
 }

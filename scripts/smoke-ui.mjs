@@ -166,6 +166,7 @@ for (const viewport of sizes) {
        await page.locator('.saved-library-inspector').getByRole('button',{name:'Edit'}).click();
        await page.locator('#library-record-name').fill('Mobile QA batch');
        await page.getByRole('button',{name:'Save changes'}).click();
+       await page.waitForFunction(()=>document.querySelector('.saved-library-record-heading h3')?.textContent==='Mobile QA batch',null,{timeout:8000}).catch(()=>{});
        const renamed = await page.locator('.saved-library-record-heading h3').textContent();
        if (renamed !== 'Mobile QA batch') {failed++;console.error('FAIL saved calculation rename',renamed);}
        else console.log('PASS saved calculation rename');

@@ -43,7 +43,7 @@ try{
           page.once('dialog',dialog=>dialog.accept());
           await panel.getByRole('button',{name:'Clear snapshots'}).click();
           check(await panel.getByLabel('Initial pressure').isEnabled(),tag+' unlocks baseline after clearing');
-          await panel.getByRole('group',{name:'Method'}).getByRole('button',{name:'Vent · measured releases'}).click();
+          await panel.getByRole('group',{name:'Accounting mode'}).getByRole('button',{name:'Vent',exact:true}).click();
           await panel.getByRole('group',{name:'Vent accounting'}).getByRole('button',{name:'Measured event log'}).click();
           await panel.getByLabel('Immediately before vent').fill('2');
           await panel.getByLabel('Immediately after vent').fill('0');
@@ -56,10 +56,9 @@ try{
           // Separate starting vacuum input added to existing pressure heatmap.
           await page.goto(base+'/tools/max-pressure/',{waitUntil:'networkidle',timeout:30000});
           await page.waitForTimeout(200);
-          const details=page.locator('.pressure-assumptions');
-          await details.locator('summary').click();
-          const reference=details.getByRole('group',{name:'Initial pressure reference'});
-          await reference.getByRole('button',{name:'Gauge / vacuum'}).click();
+           const reference=page.locator('.pressure-starting')
+             .getByRole('group',{name:'Initial pressure units'});
+           await reference.getByRole('button',{name:'Gauge / vacuum · PSIG'}).click();
           await page.locator('#pressure-start-pressure').fill('-10');
           check((await page.locator('#pressure-start-pressure').inputValue())==='-10',
             tag+' heatmap accepts vacuum baseline');

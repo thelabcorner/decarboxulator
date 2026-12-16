@@ -2,8 +2,8 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronRight, Info } from 'lucide-react';
 import { ConversionCalculator } from '../components/Calculators';
 import { CONVERSION_RATIO } from '../lib/decarb';
-import { APP_MAJOR_VERSION, CREATOR_NAME, CREATOR_URL, FAQ_PATH, GUIDE_PATH, HOME, SOURCE_URL, TOOLS, pageHead } from '../lib/site';
-import { VersionBadge } from '../components/VersionBadge';
+import { CREATOR_NAME, CREATOR_URL, FAQ_PATH, GUIDE_PATH, HOME, SOURCE_URL, pageHead } from '../lib/site';
+import { CalculatorDirectory } from '../components/CalculatorDirectory';
 import { ARTICLES } from '../lib/articles';
 
 export const Route = createFileRoute('/')({
@@ -25,26 +25,10 @@ function HomePage() {
         </div>
       </div>
       <ConversionCalculator/>
-      <section className="workbench-tools" aria-labelledby="tool-directory-heading">
-        <div className="workbench-section-heading">
-          <div><h2 id="tool-directory-heading">Calculators</h2><p>Open a calculator</p></div>
-          <span className="section-count">{String(TOOLS.length).padStart(2, '0')} tools</span>
-        </div>
-        <nav className="workbench-tool-directory" aria-label="Calculator directory">
-          {TOOLS.map((tool, index) => (
-            <Link to={tool.path} className="workbench-tool-row" key={tool.id}>
-              <span className="workbench-tool-ordinal">{String(index + 1).padStart(2, '0')}</span>
-              <span className="workbench-tool-icon"><tool.icon size={16} strokeWidth={1.75}/></span>
-               <span className="workbench-tool-name"><strong>{tool.name}</strong><small>{tool.eyebrow}</small></span>
-               <VersionBadge version={APP_MAJOR_VERSION}/>
-               <ArrowUpRight size={14} aria-hidden="true"/>
-            </Link>
-          ))}
-        </nav>
-      </section>
+      <CalculatorDirectory/>
       <section className="workbench-tools" aria-labelledby="research-directory-heading">
         <div className="workbench-section-heading">
-          <div><h2 id="research-directory-heading">Methods and explanations</h2><p>Scientific notes with working calculators</p></div>
+          <h2 id="research-directory-heading">Research &amp; methods</h2>
           <span className="section-count">{String(ARTICLES.length).padStart(2, '0')} articles</span>
         </div>
         <nav className="workbench-tool-directory" aria-label="Scientific articles">

@@ -57,8 +57,11 @@ try {
       check.resultRoutes.includes('/'),
       `${viewport.width}: search results scroll independently with unique tool routes`, check);
     await search.getByRole('searchbox').fill('pressure');
-    assert(await search.locator('.tool-search-result').count() === 1,
-      `${viewport.width}: result filtering`);
+    const filtered=await search.locator('.tool-search-result').allTextContents();
+    assert(filtered.length >= 2 && filtered.every(text=>text.toLowerCase().includes('pressure')) &&
+      filtered.some(text=>text.includes('Vessel pressure')) &&
+      filtered.some(text=>text.includes('Pressure tracker')),
+      `${viewport.width}: result filtering includes both pressure tools`,filtered);
     await search.getByRole('searchbox').fill('');
     await search.getByRole('searchbox').press('ArrowDown');
     const active = await page.evaluate(() => document.activeElement?.classList.contains('tool-search-result'));

@@ -15,7 +15,7 @@ export function ToolReference({ children }: { children: ReactNode }) {
     <details className="workbench-reference" id="tool-reference">
       <summary className="workbench-reference-trigger">
         <span className="workbench-reference-icon"><BookOpenText size={16} strokeWidth={1.8} /></span>
-        <span className="workbench-reference-title">Calculation method <small>Equation, inputs and limitations</small></span>
+        <span className="workbench-reference-title">Method &amp; limitations</span>
         <ChevronDown className="workbench-reference-chevron" size={16} strokeWidth={1.7} />
       </summary>
       <div className="workbench-reference-body">
