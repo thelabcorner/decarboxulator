@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium, webkit } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,9 @@ const names=['hero','hero-mobile','hero-still','hero-mobile-still'];
 const svg=Object.fromEntries(names.map(n=>[n,readFileSync(resolve(dir,n+'.svg'),'utf8')]));
 const url=n=>'data:image/svg+xml;base64,'+Buffer.from(svg[n]).toString('base64');
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const all=[];
+for (const [engine,driver] of [['chromium',chromium],['webkit',webkit]]) {
+const browser=await driver.launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
 const page=await browser.newPage({viewport:{width:1200,height:800},deviceScaleFactor:1});
 try {
  for(const n of names){
@@ -25,6 +27,16 @@ try {
    assert.equal(details.external,0,n);assert.equal(details.unsafe,0,n);
    assert.equal(details.animation>0,!n.endsWith('still'),n);
    assert.equal(details.viewBox,n.includes('mobile')?'0 0 640 760':'0 0 1200 428');
+   assert.ok(Buffer.byteLength(svg[n])<=600000,n+' byte budget');
+   assert.ok(!/font-family[^>]*(?:monospace|SFMono|Consolas)/i.test(svg[n]),n+' sans-only typography');
+   assert.ok(!/CAUSTIC FIELD \/ DCXR|ILLUSTRATIVE MOTION/.test(svg[n]),n+' no editorial overlay');
+   assert.ok(svg[n].includes('id="veil"')&&svg[n].includes('mask="url(#art-mask)"'),n+' preserved vignette');
+   assert.equal((svg[n].match(/class="split-metadata-badge"/g)||[]).length,2,n+' segmented metadata badges');
+   assert.ok(svg[n].includes('>Cannabis Decarboxylation</text>')&&svg[n].includes('>Toolkit</text>'),n+' toolkit badge labels');
+   assert.ok(!svg[n].includes('Scientific software</text>'),n+' no stale metadata label');
+   assert.ok(svg[n].includes('class="wordmark-trademark"')&&!svg[n].includes('baseline-shift="super"'),n+' explicit trademark alignment');
+
+
    console.log(n,JSON.stringify(details));
  }
  const outcomes=[];
@@ -35,13 +47,19 @@ try {
    const image=page.locator('img');await image.evaluate(e=>e.decode());
    const geometry=await image.evaluate(e=>({src:e.currentSrc,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
    assert.equal(geometry.src,url(expected));assert.equal(geometry.width,width);
-   const first=await image.screenshot({path:resolve(artifacts,expected+'-a.png')});
+   const first=await image.screenshot({path:resolve(artifacts,engine+'-'+expected+'-a.png')});
+   const clip=width<=600?{x:0,y:Math.floor(geometry.height*.65),width,height:Math.floor(geometry.height*.30)}:{x:Math.floor(width*.66),y:15,width:Math.floor(width*.30),height:Math.floor(geometry.height*.70)};
+   const artA=await page.screenshot({clip});
    await page.waitForTimeout(900);
-   const second=await image.screenshot({path:resolve(artifacts,expected+'-b.png')});
+   const artB=await page.screenshot({clip});
+   assert.equal(hash(artA)!==hash(artB),reduced==='no-preference',expected+' SIEVE field playback');
+   const second=await image.screenshot({path:resolve(artifacts,engine+'-'+expected+'-b.png')});
    const changes=hash(first)!==hash(second);
    assert.equal(changes,reduced==='no-preference',expected+' image-mode playback');
-   outcomes.push({expected,width,height:geometry.height,reduced,changes});
+   outcomes.push({engine,expected,width,height:geometry.height,reduced,changes,fieldChanges:hash(artA)!==hash(artB)});
  }
  console.log(JSON.stringify(outcomes));
- writeFileSync(resolve(artifacts,'verification.json'),JSON.stringify(outcomes,null,2)+'\n');
+ all.push(...outcomes);
 }finally{await browser.close();}
+}
+writeFileSync(resolve(artifacts,'verification.json'),JSON.stringify(all,null,2)+'\n');

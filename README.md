@@ -4,7 +4,7 @@
       <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/readme/hero-mobile-still.svg">
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/hero-still.svg">
       <source media="(max-width: 600px)" srcset="docs/readme/hero-mobile.svg">
-      <img src="docs/readme/hero.svg" width="100%" alt="Decarboxulator V4 — chemistry, made calculable. Original DCXR mark, animated thermal cleavage and rising carbon dioxide bubbles.">
+      <img src="docs/readme/hero.svg" width="100%" alt="Decarboxulator V4 — chemistry, made calculable. Original DCXR mark and animated lime-on-zinc pixel-dithered caustics inspired by the research paper banner.">
     </picture>
   </a>
 </p>

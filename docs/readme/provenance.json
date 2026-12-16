@@ -1,5 +1,6 @@
 {
-  "design": "Illustrative gas evolution; not a physical or kinetic model",
+  "design": "ScienceCaustics research CTA-inspired periodic domain-warped field; decorative, not a physical simulation",
+  "reference": "src/components/ScienceCaustics.tsx",
   "logo": "public/brand/SVG/dcxr-dark.svg",
   "phasorCommit": "00c45d604b15c9178000f2b9d264e4b5a2deba2d",
   "sieveCommit": "15ce4ab6d9b5021e63f156a1c1683f36158a179f",
@@ -8,387 +9,92 @@
     "guarantee": "structural-under-preconditions-not-browser-certified",
     "effects": [
       {
-        "target": "b0",
+        "target": "status-pulse",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "accent-trace",
         "property": "transform",
         "lowering": "native-smil-transform",
         "rule": "structural-equivalence-candidate",
         "browserVerification": "not-run"
       },
       {
-        "target": "b0",
+        "target": "accent-trace",
         "property": "opacity",
         "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b1",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b1",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b2",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b2",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b3",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b3",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b4",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b4",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b5",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b5",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b6",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b6",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b7",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b7",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b8",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b8",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b9",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b9",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b10",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b10",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b11",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b11",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b12",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b12",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b13",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b13",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b14",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b14",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b15",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b15",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b16",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b16",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b17",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "b17",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "thermal",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "neutral",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "bond",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "fragment",
-        "property": "transform",
-        "lowering": "native-smil-transform",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "fragment",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "released",
-        "property": "opacity",
-        "lowering": "native-smil-scalar",
-        "rule": "structural-equivalence-candidate",
-        "browserVerification": "not-run"
-      },
-      {
-        "target": "released",
-        "property": "transform",
-        "lowering": "native-smil-transform",
         "rule": "structural-equivalence-candidate",
         "browserVerification": "not-run"
       }
     ],
-    "bytes": 22049
+    "bytes": 985
   },
   "sieve": {
-    "strategy": "dyadic",
-    "objective": "playback",
-    "width": 480,
-    "height": 172,
-    "columns": 80,
-    "rows": 28,
-    "cells": 2240,
-    "intervals": 100,
-    "sampleCount": 226240,
-    "durationMs": 10000,
-    "fps": 10,
-    "bytes": 182841,
-    "staticCells": 1721,
-    "dynamicCells": 519,
-    "changedCells": 1211,
+    "strategy": "hybrid",
+    "objective": "balanced",
+    "width": 720,
+    "height": 432,
+    "columns": 90,
+    "rows": 54,
+    "cells": 4860,
+    "intervals": 40,
+    "sampleCount": 199260,
+    "durationMs": 5000,
+    "fps": 8,
+    "bytes": 516775,
+    "staticCells": 600,
+    "dynamicCells": 4260,
+    "changedCells": 33148,
     "loopSeamCells": 0,
-    "cohorts": 489,
-    "tracks": 197,
-    "paths": 385,
-    "geometryCopies": 4026,
-    "selectionScore": 989753,
+    "cohorts": 4120,
+    "tracks": 220,
+    "paths": 836,
+    "geometryCopies": 35779,
+    "selectionScore": 742055,
     "candidateBytes": {
-      "cohorts": 190373,
-      "intervals": 177238,
-      "dyadic": 182841,
-      "hybrid": 182841
+      "intervals": 542845,
+      "hybrid": 516775
     },
     "candidateMetrics": {
-      "cohorts": {
-        "bytes": 190373,
-        "tracks": 685,
-        "paths": 687,
-        "geometryCopies": 716,
-        "score": 2996133
-      },
       "intervals": {
-        "bytes": 177238,
-        "tracks": 576,
-        "paths": 678,
-        "geometryCopies": 1114,
-        "score": 2536534,
-        "peakVisibleTracks": 233
-      },
-      "dyadic": {
-        "bytes": 182841,
-        "tracks": 197,
-        "paths": 385,
-        "geometryCopies": 4026,
-        "score": 989753,
-        "peakVisibleTracks": 7
+        "bytes": 542845,
+        "tracks": 665,
+        "paths": 1806,
+        "geometryCopies": 28604,
+        "score": 1223805,
+        "peakVisibleTracks": 266
       },
       "hybrid": {
-        "bytes": 182841,
-        "tracks": 197,
-        "paths": 385,
-        "geometryCopies": 4026,
-        "score": 989753,
-        "peakVisibleTracks": 7
+        "bytes": 516775,
+        "tracks": 220,
+        "paths": 836,
+        "geometryCopies": 35779,
+        "score": 742055,
+        "peakVisibleTracks": 35
       }
     },
     "skippedCandidates": [
       "frames",
       "cohorts",
-      "intervals"
+      "intervals",
+      "dyadic"
     ],
     "skipReasons": {
       "frames": "byte lower bound",
-      "cohorts": "track budget",
-      "intervals": "track budget"
+      "cohorts": "byte lower bound",
+      "intervals": "track budget",
+      "dyadic": "byte lower bound"
     },
     "frameError": "zero at sampled grid states",
     "continuousError": "not certified"
   },
   "files": {
-    "hero": 212482,
-    "hero-still": 44451,
-    "hero-mobile": 212491,
-    "hero-mobile-still": 44460
+    "hero": 523579,
+    "hero-still": 29694,
+    "hero-mobile": 523577,
+    "hero-mobile-still": 29692
   }
 }
