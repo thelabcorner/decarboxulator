@@ -1,5 +1,5 @@
 /* Pressure tracking as an instrument panel: compact, zinc, tabular, stable at phone widths. */
-.pressure-tracker-workbench{display:grid;gap:9px;min-width:0}
+.pressure-tracker-workbench{display:grid;gap:9px;min-width:0;container:pressure-workbench / inline-size}
 .pressure-tracker-workbench :is(output,strong,input){font-variant-numeric:tabular-nums}
 .pressure-tracker-header{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);min-width:0}
 .pressure-tracker-toolbar-heading{display:grid;gap:3px;min-width:0;margin-right:auto}
@@ -84,13 +84,12 @@
 .pressure-tracker-chart-wrap svg{display:block;width:100%;max-height:235px;overflow:visible;color:var(--muted)}
 .pressure-tracker-chart-legend{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .pressure-tracker-chart-key{display:inline-block;width:12px;height:2px;background:var(--accent-ink)}
-@media(max-width:990px){
+@container pressure-workbench (max-width: 990px) {
   .pressure-tracker-header{flex-wrap:wrap}
   .pressure-tracker-method{min-width:210px;flex:1}
   .pressure-tracker-overview{grid-template-columns:minmax(185px,.9fr) minmax(0,1.6fr)}
 }
-@media(max-width:760px){
-  .pressure-tracker-workbench{gap:8px}
+@container pressure-workbench (max-width: 760px) {
   .pressure-tracker-header{padding:9px}
   .pressure-tracker-toolbar-heading{flex:1 1 100%;margin:0}
   .pressure-tracker-method{flex:1 1 100%;min-width:0}
@@ -107,7 +106,7 @@
   .pressure-tracker-workbench .studio-panel .panel-content{padding:10px}
   .pressure-tracker-workbench .number-input input{font-size:16px}
 }
-@media(max-width:360px){
+@container pressure-workbench (max-width: 360px) {
   .pressure-tracker-workbench .field-grid{gap:6px}
   .pressure-tracker-workbench .segmented-control button{font-size:10px}
   .pressure-tracker-columns>.studio-panel:last-child .panel-content>.field-grid:first-child,
