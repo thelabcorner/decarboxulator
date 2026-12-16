@@ -18,4 +18,4 @@ node scripts/verify-readme-hero.mjs
 
 The generator defaults to adjacent Phasor and SIEVE checkouts. Set PHASOR_DIR and SIEVE_DIR to point to other built checkouts. The exact checkout revisions and compiler reports are recorded in provenance.json. The verification script uses installed Chrome and Playwright WebKit and tests XML integrity, image-mode playback, mobile source selection and reduced-motion stillness. Preview screenshots are written to the ignored artifacts/readme-hero directory.
 
-No third-party GitHub image proxy or Safari playback guarantee is implied by the local browser checks.
+Generated hero files use content-addressed names from assets.json; the publisher updates all four README picture references whenever artwork changes, preventing stale image cache keys. No third-party GitHub image proxy or Safari playback guarantee is implied by the local browser checks.

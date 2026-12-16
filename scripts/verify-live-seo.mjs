@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+const base=new URL(process.env.LIVE_SITE_URL||'https://dcxr.thedabcorner.site/');
+const read=async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,String(url));return r.text()};
+const sitemap=await read(new URL('sitemap.xml',base));
+const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+assert.equal(new Set(urls).size,urls.length);
+assert.ok(urls.length>=22,'Missing expected V4 routes');
+assert.ok(!urls.some(u=>new URL(u).pathname==='/faq/'),'Retired FAQ in sitemap');
+for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(async url=>{
+ const h=await read(url);
+ const canonical=[...h.matchAll(/<link\b[^>]+rel="canonical"[^>]+href="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(canonical,[url],url+' canonical');
+ assert.equal((h.match(/<h1\b/g)||[]).length,1,url+' H1');
+ assert.ok(url.startsWith(base.href),url+' origin');
+ console.log('PASS',url);
+}));
+const faq=await read(new URL('faq/',base));
+assert.ok(faq.includes(new URL('learn/decarboxylation-math/',base).href)&&faq.includes('http-equiv="refresh"'),'FAQ redirect');
+const robots=await read(new URL('robots.txt',base));assert.ok(robots.includes(new URL('sitemap.xml',base).href),'robots sitemap');
+await read(new URL('google9a2be23ba0487521.html',base));
+await read(new URL('sw.js',base));
+const old=await fetch('https://thelabcorner.github.io/decarboxulator/',{redirect:'manual',signal:AbortSignal.timeout(20000)});
+console.log('Legacy origin:',old.status,old.headers.get('location'));
+console.log('Live SEO verified:',urls.length,'canonical URLs, FAQ redirect, robots, verification and service worker');

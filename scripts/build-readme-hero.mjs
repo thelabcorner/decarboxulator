@@ -98,3 +98,5 @@ for(const [name,motion,mobile] of [['hero',true,false],['hero-still',false,false
 const rev=dir=>execFileSync('git',['-C',dir,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 writeFileSync(resolve(out,'provenance.json'),JSON.stringify({design:'ScienceCaustics research CTA-inspired periodic domain-warped field; decorative, not a physical simulation',reference:'src/components/ScienceCaustics.tsx',logo:'public/brand/SVG/dcxr-dark.svg',phasorCommit:rev(phasorDir),sieveCommit:rev(sieveDir),phasor:animated.report,sieve:field.report,files},null,2)+'\n');
 console.log(JSON.stringify({files,phasorEffects:animated.report.effects.length,sieveTracks:field.report.tracks,seam:field.report.loopSeamCells}));
+
+await import('./publish-readme-hero.mjs');

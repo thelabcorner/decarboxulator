@@ -9,9 +9,12 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const dir=resolve(root,'docs/readme'), artifacts=resolve(root,'artifacts/readme-hero');
 mkdirSync(artifacts,{recursive:true});
 const names=['hero','hero-mobile','hero-still','hero-mobile-still'];
-const svg=Object.fromEntries(names.map(n=>[n,readFileSync(resolve(dir,n+'.svg'),'utf8')]));
+const manifest=JSON.parse(readFileSync(resolve(dir,'assets.json'),'utf8'));
+const readme=readFileSync(resolve(root,'README.md'),'utf8');
+const svg=Object.fromEntries(names.map(n=>[n,readFileSync(resolve(dir,manifest[n]),'utf8')]));
 const url=n=>'data:image/svg+xml;base64,'+Buffer.from(svg[n]).toString('base64');
 const hash=b=>createHash('sha256').update(b).digest('hex');
+for(const n of names){assert.equal(manifest[n],n+'-'+hash(svg[n]).slice(0,16)+'.svg');assert.ok(readme.includes('docs/readme/'+manifest[n]),n+' README reference');}
 const all=[];
 for (const [engine,driver] of [['chromium',chromium],['webkit',webkit]]) {
 const browser=await driver.launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
