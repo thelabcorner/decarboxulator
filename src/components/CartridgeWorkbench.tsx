@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type CSSProperties } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { NumberField } from './NumberField';
 import { CompoundIdentitySelect } from './CompoundIdentitySelect';
@@ -13,6 +13,7 @@ import { calculateCartridge, calculateCartridgeFromInput, consolidateCompounds,
   COMPOUND_TYPES, type CompoundType, type AcidTreatment, type CompoundRow } from '../lib/cartridge';
 import { parseCompoundRows, MAX_COMPOUND_ROWS } from '../lib/workspacePayload';
 import './MoreCalculators.css';
+import './CompoundCards.css';
 
 const PROFILES: Record<string,CompoundRow[]> = {
   'THC / terpenes':[{type:'THC',parts:90},{type:'Terpenes',parts:10}],
@@ -174,33 +175,35 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
         <NumberField id="cart-transfer-loss" label="Transfer loss" value={transferLoss}
           onChange={v=>ws.setField('transferLoss',v)} suffix="%" min={0} max={99.99}
           error={loss.error} hint="Uniform finished-blend handling loss after decarb and terpene addition. Default 0%."/>
-        <div className="studio-builder-title"><span className="small-label">Starting blend · per-compound parts</span>
+        <div className="studio-builder-title"><span className="small-label">Starting blend</span>
           <span className="small-label">{formatNumber(partsTotal,2)} parts</span></div>
-        <div className="preset-section"><span className="small-label">Start with a recipe</span>
+        <div className="preset-section"><span className="small-label">Recipe presets</span>
           <div className="preset-row">{Object.entries(PROFILES).map(([name,recipe])=>
             <button type="button" className="preset" key={name} onClick={()=>setRows(recipe)}>{name}</button>)}</div>
         </div>
-        <div className="studio-builder-list">
-          {rows.map((row,i)=><div className="studio-builder-row" key={i}>
-            <div className="studio-builder-row-heading">
-              <span className="small-label">Compound {String(i+1).padStart(2,'0')}</span>
-              <button type="button" className="text-button" disabled={rows.length<=1}
-                aria-label={`Remove compound ${i+1}`} onClick={()=>setRows(rows.filter((_,j)=>i!==j))}>
-                <Trash2 size={14}/> Remove</button>
-            </div>
-            <div className="studio-builder-fields">
-              <div className="studio-builder-select-field">
-<CompoundIdentitySelect id={`cart-type-${i}`} label="Starting compound" value={row.type}
-                   onChange={type=>setRows(rows.map((r,j)=>i===j?{...r,type}:r))} types={COMPOUND_TYPES}/>
+        <div className="compound-editor">
+          <div className="compound-editor-head" aria-hidden="true"><span>Compound</span><span>Parts</span><span/></div>
+          <div className="studio-builder-list compound-editor-list">
+          {rows.map((row,i)=><div className="studio-builder-row compound-card" key={i}
+            style={{'--compound-color':COLORS[row.type]} as CSSProperties}>
+            <div className="compound-card-fields">
+              <CompoundIdentitySelect id={`cart-type-${i}`} label="Starting compound" value={row.type}
+                compact colors={COLORS} onChange={type=>setRows(rows.map((r,j)=>i===j?{...r,type}:r))} types={COMPOUND_TYPES}/>
+              <div className="compound-card-parts">
+                <NumberField id={`cart-parts-${i}`} label="Parts" suffix="pts" value={String(row.parts)}
+                  onChange={v=>setRows(rows.map((r,j)=>i===j?{...r,parts:Number(v)||0}:r))}/>
               </div>
-              <NumberField id={`cart-parts-${i}`} label="Parts" suffix="pts" value={String(row.parts)}
-                onChange={v=>setRows(rows.map((r,j)=>i===j?{...r,parts:Number(v)||0}:r))}/>
+              <button type="button" className="compound-card-remove" disabled={rows.length<=1}
+                title={`Remove ${row.type}`} aria-label={`Remove compound ${i+1}`}
+                onClick={()=>setRows(rows.filter((_,j)=>i!==j))}>
+                <Trash2 size={14} aria-hidden="true"/></button>
             </div>
           </div>)}
+          </div>
         </div>
         <button type="button" className="action-button action-button-secondary" disabled={rows.length>=MAX_COMPOUND_ROWS}
           onClick={()=>setRows([...rows,{type:'THCa',parts:0}])}><Plus size={14}/> Add compound</button>
-        <Notice>Parts specify relative starting blend masses; they need not total 100. Repeated compound types are consolidated in the output.</Notice>
+        <p className="compound-editor-hint">Relative mass parts; no need to total 100.</p>
       </div>
     </Panel>}
     output={<Panel title="Production output" detail="Beginning-to-final mass balance">

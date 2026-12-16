@@ -1,9 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
+import { ScrollView } from './ScrollView';
 import './CompactSelect.css';
 
-export type CompactOption<T extends string> = { value: T; label: string; description?: string };
+export type CompactOption<T extends string> = { value: T; label: string; description?: string; color?: string };
 type Props<T extends string> = {
   id?: string;
   label?: string;
@@ -14,6 +15,8 @@ type Props<T extends string> = {
   disabled?: boolean;
   className?: string;
   title?: string;
+  compactOptions?: boolean;
+  hideLabel?: boolean;
 };
 type MenuPosition = { top: number; left: number; width: number; maxHeight: number };
 
@@ -23,7 +26,7 @@ type MenuPosition = { top: number; left: number; width: number; maxHeight: numbe
  * No global listeners while closed; one menu is mounted per opened control.
  */
 export function CompactSelect<T extends string>({
-  id, label, ariaLabel, value, options, onChange, disabled = false, className = '', title,
+  id, label, ariaLabel, value, options, onChange, disabled = false, className = '', title, compactOptions = false, hideLabel = false,
 }: Props<T>) {
   const generated = useId();
   const triggerId = id ?? generated;
@@ -48,7 +51,14 @@ export function CompactSelect<T extends string>({
   }
   function focusAt(index: number) {
     const buttons = menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]');
-    buttons?.[Math.max(0, Math.min(buttons.length - 1, index))]?.focus({preventScroll: true});
+    const item = buttons?.[Math.max(0, Math.min(buttons.length - 1, index))];
+    if (!item) return;
+    item.focus({preventScroll: true});
+    const viewport = menu.current?.querySelector<HTMLDivElement>('.scroll-view__viewport');
+    if (!viewport) return;
+    const outer = viewport.getBoundingClientRect(), inner = item.getBoundingClientRect();
+    if (inner.top < outer.top) viewport.scrollTop += inner.top - outer.top;
+    else if (inner.bottom > outer.bottom) viewport.scrollTop += inner.bottom - outer.bottom;
   }
   function measure() {
     const button = trigger.current, popup = menu.current;
@@ -63,7 +73,8 @@ export function CompactSelect<T extends string>({
     const bottom = viewportTop + viewportHeight - 8;
     const width = Math.min(Math.max(196, rect.width), Math.max(80, viewportWidth - 16));
     const maxHeight = Math.max(60, Math.min(370, viewportHeight - 16));
-    const naturalHeight = Math.min(popup.scrollHeight, maxHeight);
+    const list = popup.querySelector('.scroll-view__content');
+    const naturalHeight = Math.min((list?.scrollHeight ?? popup.scrollHeight) + 6, maxHeight);
     const below = bottom - rect.bottom - 4;
     const above = rect.top - viewportTop - 12;
     const placeAbove = below < Math.min(naturalHeight, 150) && above > below;
@@ -170,7 +181,7 @@ export function CompactSelect<T extends string>({
   }
 
   return <div className={`studio-compact-select ${className}`}>
-    {label && <label className="studio-field-caption" htmlFor={triggerId}>{label}</label>}
+    {label && !hideLabel && <label className="studio-field-caption" htmlFor={triggerId}>{label}</label>}
     <button id={triggerId} ref={trigger} type="button"
       className="studio-compact-trigger" title={title ?? name} aria-label={name}
       aria-haspopup="menu" aria-controls={open ? menuId : undefined}
@@ -181,27 +192,32 @@ export function CompactSelect<T extends string>({
           event.preventDefault(); setPosition(null); setOpen(true);
         }
       }}>
+      {selected?.color && <span className="studio-compact-swatch" style={{background:selected.color}} aria-hidden="true"/>}
       <span className="studio-compact-value">{selected?.label ?? 'Choose…'}</span>
       <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true"/>
     </button>
     {open && typeof document !== 'undefined' && createPortal(
       <div id={menuId} ref={menu} className="studio-compact-menu" role="menu" aria-label={name}
-        data-positioned={Boolean(position)}
+        data-positioned={Boolean(position)} data-compact-options={compactOptions}
         style={{top:position?.top??0, left:position?.left??0,
           width:position?.width??Math.max(196, trigger.current?.offsetWidth??196),
           maxHeight:position?.maxHeight??370}}
         onKeyDown={onMenuKey}
         onContextMenu={event=>event.preventDefault()}>
-        {options.map(option => <button type="button" key={option.value} role="menuitemradio"
+        <ScrollView className="studio-compact-scroll" viewportLabel={name + ' choices'} viewportTabIndex={-1}>
+        {options.map(option => <button type="button" key={option.value} role="menuitemradio" tabIndex={-1}
           aria-checked={value === option.value} className="studio-compact-item"
+          style={option.color?{'--option-color':option.color} as CSSProperties:undefined}
           onClick={()=>choose(option)}>
           <span className="studio-compact-check" aria-hidden="true">
             {value===option.value && <Check size={13} strokeWidth={2}/>}
           </span>
-          <span className="studio-compact-choice">{option.label}
+          {option.color && <span className="studio-compact-swatch" style={{background:option.color}} aria-hidden="true"/>}
+          <span className="studio-compact-choice"><span>{option.label}</span>
             {option.description && <small>{option.description}</small>}
           </span>
         </button>)}
+        </ScrollView>
       </div>, document.body)}
   </div>;
 }

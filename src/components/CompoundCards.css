@@ -1,0 +1,25 @@
+/* A compact ingredient ledger, shared by both formulation routes. */
+.compound-editor {display:grid;gap:6px;min-width:0}
+.compound-editor-head,.compound-card-fields {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) 32px;gap:8px;align-items:start}
+.compound-editor-head {padding:0 9px 0 12px;color:var(--muted);font-size:10px;font-weight:620}
+.compound-editor-list {gap:5px}
+.calculator-studio .compound-editor .compound-card {padding:7px 8px 7px 10px;gap:0;border-radius:6px;border-left:3px solid var(--compound-color);background:color-mix(in srgb,var(--panel-inset) 95%,var(--compound-color))}
+.compound-card-fields>* {min-width:0}
+.compound-card .studio-compound-identity {gap:4px}
+.compound-card .studio-compact-trigger {height:34px;background:var(--panel);padding-inline:8px}
+.compound-card .studio-compact-value {font-weight:650}
+.compound-card .studio-compound-kind {font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.compound-card-parts .field-heading {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.calculator-studio .compound-card-parts .number-input {height:34px;background:var(--panel);padding-inline:8px}
+.calculator-studio .compound-card-parts .number-input input {font-size:15px;font-variant-numeric:tabular-nums}
+.compound-card-remove {display:grid;place-items:center;width:32px;height:34px;border:1px solid transparent;border-radius:5px;color:var(--muted);background:transparent;cursor:pointer}
+.compound-card-remove:hover:not(:disabled) {background:var(--hover);color:var(--strong);border-color:var(--border)}
+.compound-card-remove:focus-visible {outline:2px solid var(--accent-ink);outline-offset:-2px}
+.compound-card-remove:disabled {opacity:.35;cursor:default}
+.compound-editor-hint {margin:0;color:var(--muted);font-size:10.5px;line-height:1.4}
+@media(pointer:coarse) {
+ .compound-editor-head,.compound-card-fields {grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) 42px}
+ .compound-card .studio-compact-trigger,.calculator-studio .compound-card-parts .number-input,.compound-card-remove {height:42px}
+ .compound-card-remove {width:42px}
+ .calculator-studio .compound-card-parts .number-input input {font-size:16px}
+}

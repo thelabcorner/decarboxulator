@@ -25,6 +25,8 @@ export interface ScrollViewProps extends HTMLAttributes<HTMLElement> {
   viewportLabel: string;
   viewportRef?: (element: HTMLDivElement | null) => void;
   viewportClassName?: string;
+  /** Embedded composite widgets manage their own keyboard focus. */
+  viewportTabIndex?: number;
   thumbVisibility?: 'hover' | 'scroll';
   /** Restore independent scroll offsets when a persistent viewport changes route. */
   restoreKey?: string;
@@ -37,7 +39,7 @@ export interface ScrollViewProps extends HTMLAttributes<HTMLElement> {
  */
 export function ScrollView({
   as: Tag = 'div', children, orientation = 'vertical', viewportLabel,
-  viewportRef: externalViewportRef, viewportClassName = '',
+  viewportRef: externalViewportRef, viewportClassName = '', viewportTabIndex = 0,
   thumbVisibility = 'hover', restoreKey, className = '', ...rest
 }: ScrollViewProps) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -179,7 +181,7 @@ export function ScrollView({
     <Tag className={`scroll-view ${className}`} data-orientation={orientation}
       onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} {...rest}>
       <div ref={viewport} className={`scroll-view__viewport ${viewportClassName}`}
-        data-scrollable data-orientation={orientation} tabIndex={0}
+        data-scrollable data-orientation={orientation} tabIndex={viewportTabIndex}
         role="region" aria-label={viewportLabel}
          onScroll={() => {
            const key = currentRestoreKey.current;

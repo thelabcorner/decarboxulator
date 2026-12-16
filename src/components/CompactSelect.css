@@ -16,7 +16,7 @@
 .studio-compact-menu {
   position: fixed; z-index: 160;
   display: flex; flex-direction: column; gap: 0;
-  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  overflow: hidden; overscroll-behavior: contain;
   box-sizing: border-box; padding: 2px;
   border: 1px solid var(--border); border-radius: 6px;
   background: var(--panel); color: var(--ink);
@@ -59,4 +59,15 @@
   .studio-compact-trigger { transition: none; }
 }
 
+.studio-compact-scroll{flex:1 1 auto;min-height:0;max-height:100%}
+.studio-compact-scroll>.scroll-view__viewport{outline:none}
+.studio-compact-scroll>.scroll-view__viewport>.scroll-view__content{padding-right:9px;min-height:0}
+.studio-compact-swatch{width:8px;height:8px;border-radius:2px;flex:0 0 8px}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-item{min-height:30px;gap:6px;padding:4px 6px}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-choice{flex-direction:row;align-items:center;gap:8px;justify-content:space-between}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-choice>span{font-weight:620;white-space:nowrap}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-choice small{text-align:right;line-height:1.2}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-check{width:15px;min-width:15px}
+.studio-compact-menu[data-compact-options="true"] .studio-compact-item[aria-checked="true"]{background:var(--selected)}
+@media(pointer:coarse){.studio-compact-menu[data-compact-options="true"] .studio-compact-item{min-height:40px}}
 /* Menu identity is supplied by contextual controls, not chemical reaction arrows. */

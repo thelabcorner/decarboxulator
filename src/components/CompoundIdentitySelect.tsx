@@ -14,15 +14,23 @@ function detail(value:string) {
   return 'Unmodeled component · mass carried unchanged';
 }
 
+function compactDetail(value:string) {
+  if(isAcidCannabinoid(value)) return 'Acidic precursor · '+cannabinoidChemistry(value).neutral+' potential';
+  if(NEUTRAL.includes(value)) return 'Neutral cannabinoid';
+  return value==='Terpenes'?'Terpene fraction':'Other material';
+}
+
 /** Formulations pick an actual ingredient identity, not a reaction direction. */
 export function CompoundIdentitySelect<T extends string>({
-  id, value, onChange, types, label='Ingredient compound',
+  id, value, onChange, types, label='Ingredient compound', compact=false, colors,
 }: {
   id:string; value:T; onChange:(value:T)=>void; types:readonly T[]; label?:string;
+  compact?:boolean; colors?:Partial<Record<T,string>>;
 }) {
   return <div className="studio-compound-identity" data-compound={value}>
     <CompactSelect id={id} label={label} value={value} onChange={onChange}
-      options={types.map(type=>({value:type,label:type,description:detail(type)}))}/>
-    <span className="studio-compound-kind">{detail(value)}</span>
+      hideLabel={compact} compactOptions={compact}
+      options={types.map(type=>({value:type,label:type,description:compact?compactDetail(type):detail(type),color:colors?.[type]}))}/>
+    <span className="studio-compound-kind" title={detail(value)}>{compact?compactDetail(value):detail(value)}</span>
   </div>;
 }
