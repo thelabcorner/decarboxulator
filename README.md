@@ -1,3 +1,32 @@
+<p align="center">
+  <a href="https://dcxr.thedabcorner.site/">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/readme/hero-mobile-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/hero-still.svg">
+      <source media="(max-width: 600px)" srcset="docs/readme/hero-mobile.svg">
+      <img src="docs/readme/hero.svg" width="100%" alt="Decarboxulator V4 — chemistry, made calculable. Original DCXR mark, animated thermal cleavage and rising carbon dioxide bubbles.">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://dcxr.thedabcorner.site/"><img src="https://img.shields.io/badge/OPEN%20STUDIO-AAFF00?style=for-the-badge&amp;labelColor=212121&amp;logoColor=212121" alt="Open Decarboxulator"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-OPEN%20NATURAL-212121?style=for-the-badge&amp;labelColor=303030" alt="Open-Natural License"></a>
+  <img src="https://img.shields.io/badge/RELEASE-V4-212121?style=for-the-badge&amp;labelColor=303030" alt="Version 4">
+</p>
+
+<p align="center"><strong>Scientific software, designed like an instrument.</strong><br>
+A mobile-first calculation and measurement studio with transparent mathematical models.</p>
+
+<p align="center">
+  <a href="https://dcxr.thedabcorner.site/">Live studio</a> ·
+  <a href="#run">Development</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="SCIENTIFIC_VALIDATION.md">Scientific validation</a>
+</p>
+
+---
+
 # Decarboxulator™ v4
 
 A mobile-first cannabinoid **calculator studio** built with React 19, TanStack Start/Router, TypeScript, and Vite. The design adopts the compact, professional zinc/New York vocabulary of Gallery and the Zoomport playground, including the identical green accent (`#aaff00`). No Bootstrap, no default-blue component theme.
