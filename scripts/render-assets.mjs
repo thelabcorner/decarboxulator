@@ -1,173 +1,69 @@
-import satori from 'satori';
+﻿import satori from 'satori';
 import { getOgPages } from './og-registry.mjs';
 import { createElement as h } from 'react';
 import { Resvg } from '@resvg/resvg-js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { generateBrandIcons } from './generate-brand-icons.mjs';
 
-const PAGES = getOgPages();
-const INTER_REGULAR = readFileSync(new URL('./fonts/Inter-Regular.ttf', import.meta.url));
-const INTER_BOLD = readFileSync(new URL('./fonts/Inter-Bold.ttf', import.meta.url));
-const W = 1200;
-const H = 630;
-// Designer-supplied DCXR dark artwork for route-specific OG cards.
-const BRAND_SVG = readFileSync(new URL('../public/brand/SVG/dcxr-dark.svg', import.meta.url), 'utf8');
-const BRAND_DATA_URI = 'data:image/svg+xml;base64,' + Buffer.from(BRAND_SVG).toString('base64');
+const root = new URL('../', import.meta.url);
+const pages = getOgPages();
+const assets = JSON.parse(readFileSync(new URL('docs/readme/assets.json', root), 'utf8'));
+const hero = readFileSync(new URL('docs/readme/' + assets['hero-still'], root), 'utf8');
+// Reuse the exact SIEVE frame and vignette from the published README artwork.
+// Static PNGs are deliberate: social crawlers generally don't play SVG animation.
+const defs = hero.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+const field = hero.match(/<g clip-path="url\(#frame\)">[\s\S]*?(?=<g transform="translate\(44 37\)" font-family=)/)?.[0];
+if (!defs || !field) throw new Error('README still artwork structure changed; update the OG field extraction');
+const backgroundSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">${defs}<rect width="1200" height="630" fill="#161618"/><g transform="scale(1 1.472)">${field}</g></svg>`;
+const background = 'data:image/png;base64,' + Buffer.from(new Resvg(backgroundSvg).render().asPng()).toString('base64');
+const logo = 'data:image/svg+xml;base64,' + readFileSync(new URL('public/brand/SVG/dcxr-dark.svg', root)).toString('base64');
+const fonts = [
+  { name: 'Inter', data: readFileSync(new URL('scripts/fonts/Inter-Regular.ttf', root)), weight: 400, style: 'normal' },
+  { name: 'Inter', data: readFileSync(new URL('scripts/fonts/Inter-Bold.ttf', root)), weight: 700, style: 'normal' },
+];
+const div = (style, ...children) => h('div', { style: { display: 'flex', ...style } }, ...children);
+const text = (value, style = {}) => div({ fontFamily: 'Inter', ...style }, value);
+const badge = (label, accent = false) => div({
+  padding: '8px 14px', borderRadius: 6, alignItems: 'center',
+  backgroundColor: accent ? '#263619' : '#202023',
+  border: '1px solid ' + (accent ? '#526b2c' : '#3b3b3f'),
+}, text(label, { fontSize: 16, fontWeight: 700, color: accent ? '#c1ec73' : '#c4c4c9' }));
 
-const C = Object.freeze({
-  base: '#111113', panel: '#171719', inset: '#202023',
-  line: '#303034', weakLine: '#242427',
-  text: '#f5f5f5', muted: '#a1a1aa', subtle: '#777781',
-  accent: '#aaff00', accentText: '#192700',
-});
-
-const div = (style, ...children) => h('div', {style: {display: 'flex', ...style}}, ...children);
-const txt = (value, style = {}) => div({fontFamily: 'Inter', ...style}, value);
-
-const bordered = (style = {}) => ({
-  backgroundColor: C.panel,
-  borderWidth: 1, borderStyle: 'solid', borderColor: C.line, ...style,
-});
-
-function filename(path) {
-  return path === '/' ? 'og-image.png' : 'og/' + path.split('/').filter(Boolean).join('-') + '.png';
-}
-
-function railButton(active) {
+function card(page) {
+  const home = page.path === '/';
+  const heading = home ? 'Decarboxulator' : page.title.join(' ');
+  const size = heading.length > 39 ? 43 : heading.length > 28 ? 50 : heading.length > 20 ? 57 : 67;
+  const category = home ? 'Toolkit' : page.path.startsWith('/tools/') ? 'Calculator' : 'Reference';
   return div({
-    height: 31, width: 31, borderRadius: 6, justifyContent: 'center', alignItems: 'center',
-    backgroundColor: active ? '#aaff00' : C.inset,
-    borderWidth: 1, borderStyle: 'solid', borderColor: active ? C.accent : C.line,
-  }, div({
-    height: active ? 13 : 12, width: active ? 13 : 12, borderRadius: 3,
-    borderWidth: 2, borderStyle: 'solid', borderColor: active ? C.accentText : C.muted,
-  }));
-}
-
-function previewPanel(label, value) {
-  return div({...bordered({backgroundColor: C.inset, borderRadius: 6}),
-    minHeight: 73, flexDirection: 'column', padding: '13px 14px', gap: 7},
-  txt(label, {color: C.muted, fontSize: 12, fontWeight: 600, letterSpacing: '.8px'}),
-  txt(value, {color: C.text, fontSize: 19, fontWeight: 620, lineHeight: 1.15}));
-}
-
-/**
- * The OG composition is deliberately an application workbench instead of
- * promotional art: dense navigation rail, precise type, semantic result
- * inspector, solid zinc, and the identical #aaff00 studio accent.
- */
-function renderPage(page, number) {
-  const longest = Math.max(...page.title.map(line => line.length));
-  const headingSize = longest > 20 ? 52 : longest > 15 ? 59 : 68;
-  const numberText = String(number).padStart(2, '0');
-
-  return div({
-    width: W, height: H, flexDirection: 'column', backgroundColor: C.base,
-    color: C.text, fontFamily: 'Inter',
+    width: 1200, height: 630, position: 'relative', backgroundColor: '#161618',
+    color: '#f7f7f4', fontFamily: 'Inter', overflow: 'hidden',
   },
-    // Compact macOS-style top chrome, not a marketing navbar.
-    div({
-      height: 68, flexShrink: 0, alignItems: 'center',
-      padding: '0 28px', gap: 13, backgroundColor: C.panel,
-      borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: C.line,
-    },
-       div({width: 34, height: 34,
-         justifyContent: 'center', alignItems: 'center'},
-         h('img', {src: BRAND_DATA_URI, width: 34, height: 34,
-           style: {width: 34, height: 34}})),
-      txt('Decarboxulator', {fontSize: 20, fontWeight: 740, letterSpacing: '-.5px'}),
-      div({height: 23, width: 1, backgroundColor: C.line, marginLeft: 5, marginRight: 2}),
-      txt('Studio', {fontSize: 16, fontWeight: 550, color: C.muted}),
-      div({flex: 1}),
-      div({...bordered({borderRadius: 5, backgroundColor: C.inset}), height: 27,
-        padding: '0 10px', alignItems: 'center'},
-        txt('WORKSPACE', {fontSize: 11, fontWeight: 650, letterSpacing: '.8px', color: C.muted})),
-      div({height: 8, width: 8, backgroundColor: C.accent, borderRadius: 10}),
-    ),
-    div({flex: 1, minHeight: 0, flexDirection: 'row'},
-      // Persistent narrow rail, mirroring the V4 mobile app.
-      div({width: 67, flexShrink: 0, alignItems: 'center', flexDirection: 'column',
-        borderRightWidth: 1, borderRightStyle: 'solid', borderRightColor: C.line,
-        paddingTop: 24, gap: 14, backgroundColor: '#141416'},
-        railButton(true), railButton(false), railButton(false),
-        div({flex: 1}),
-        railButton(false),
-        div({height: 19}),
-      ),
-      // Calculator workbench
-      div({width: 768, padding: '45px 49px 28px 49px', flexDirection: 'column', minWidth: 0},
-        div({gap: 12, alignItems: 'center'},
-          div({width: 7, height: 7, backgroundColor: C.accent, borderRadius: 2}),
-          txt(page.section, {fontSize: 13, fontWeight: 700, color: C.muted, letterSpacing: '1.25px'}),
-        ),
-        div({height: 24}),
-        div({flexDirection: 'column', gap: 0},
-          ...page.title.map(line =>
-            txt(line, {fontSize: headingSize, letterSpacing: '-2.8px',
-              fontWeight: 760, lineHeight: 1.10, color: C.text}))),
-        div({width: 58, height: 4, borderRadius: 2, marginTop: 25, backgroundColor: C.accent}),
-        txt(page.description, {fontSize: 21, lineHeight: 1.55, fontWeight: 430,
-          color: C.muted, marginTop: 23, maxWidth: 625}),
-        div({flex: 1}),
-        div({gap: 10, alignItems: 'center'},
-          div({...bordered({borderRadius: 5, backgroundColor: C.inset}),
-            padding: '8px 11px', alignItems: 'center', gap: 7},
-            div({width: 6, height: 6, borderRadius: 2, backgroundColor: C.accent}),
-            txt('CALCULATION REFERENCE', {fontSize: 11, fontWeight: 660, letterSpacing: '.5px', color: C.muted})),
-          txt(page.detail, {fontSize: 11, fontWeight: 580, letterSpacing: '.5px', color: C.subtle}),
+    h('img', { src: background, width: 1200, height: 630, style: { position: 'absolute', left: 0, top: 0 } }),
+    div({ position: 'absolute', left: 66, top: 68, width: 700, height: 492, flexDirection: 'column' },
+      div({ alignItems: 'center', gap: 20 },
+        h('img', { src: logo, width: 76, height: 76, style: { width: 76, height: 76 } }),
+        div({ flexDirection: 'column', gap: 8 },
+          text('Decarboxulator', { fontSize: 23, fontWeight: 700, letterSpacing: '-.5px' }),
+          text('Cannabis decarboxylation', { fontSize: 15, color: '#a1a1aa' }),
         ),
       ),
-      // Output inspector: one component, route-aware content.
-      div({width: 365, padding: '28px 24px', flexDirection: 'column',
-        borderLeftWidth: 1, borderLeftStyle: 'solid', borderLeftColor: C.line,
-        backgroundColor: C.panel},
-        div({justifyContent: 'space-between', alignItems: 'center'},
-          txt('OUTPUT INSPECTOR', {fontSize: 12, fontWeight: 700,
-            letterSpacing: '1.05px', color: C.muted}),
-          txt(numberText, {fontSize: 12, fontWeight: 660, color: C.subtle})),
-        div({height: 1, backgroundColor: C.line, marginTop: 18}),
-        div({height: 30}),
-        txt(page.value, {fontSize: page.value.length > 8 ? 47 : 61,
-          fontWeight: 745, letterSpacing: '-2.4px', color: C.accent, lineHeight: 1.1}),
-        txt(page.valueLabel, {fontSize: 12, fontWeight: 660, letterSpacing: '.8px',
-          color: C.muted, marginTop: 7, lineHeight: 1.4}),
-        div({height: 26}),
-        div({backgroundColor: C.line, height: 6, borderRadius: 3, overflow: 'hidden'},
-          div({width: 180, height: 6, borderRadius: 3, backgroundColor: C.accent})),
-        div({height: 26}),
-        previewPanel('INPUT', page.input),
-        div({height: 8}),
-        previewPanel('OUTPUT', page.output),
-        div({flex: 1}),
-        txt('MODEL / REFERENCE  •  ' + String(number + 1).padStart(2, '0'),
-          {fontSize: 11, fontWeight: 610, color: C.subtle, letterSpacing: '.5px'}),
-      ),
-    ),
-    div({height: 47, flexShrink: 0, alignItems: 'center', justifyContent: 'space-between',
-      padding: '0 27px', backgroundColor: C.panel, borderTopWidth: 1,
-      borderTopStyle: 'solid', borderTopColor: C.line},
-      txt('Created by Jackson Cummings  ·  thedabcorner.site', {
-        fontSize: 12, fontWeight: 620, color: C.muted}),
-      txt('github.com/thelabcorner/decarboxulator  ·  ' + numberText,
-        {fontSize: 11, fontWeight: 540, color: C.subtle}),
+      div({ flex: 1 }),
+      text(heading, { fontSize: size, fontWeight: 700, lineHeight: 1.12, letterSpacing: '-2px', maxWidth: 675 }),
+      div({ width: 72, height: 4, backgroundColor: '#aaff00', marginTop: 24, marginBottom: 25 }),
+      ...(home ? [text('Chemistry, made calculable.', { fontSize: 25, color: '#d4d4d8' })] : []),
+      div({ height: home ? 26 : 0 }),
+      div({ gap: 10 }, badge(category, true), badge(home ? 'DCXR V4' : 'DCXR')),
+      div({ height: 24 }),
     ),
   );
 }
 
-mkdirSync(new URL('../public/og/', import.meta.url), {recursive: true});
-for (const [index, page] of PAGES.entries()) {
-  const svg = await satori(renderPage(page, index), {
-    width: W, height: H, embedFont: true,
-    fonts: [
-      {name: 'Inter', data: INTER_REGULAR, weight: 400, style: 'normal'},
-      {name: 'Inter', data: INTER_BOLD, weight: 700, style: 'normal'},
-    ],
-  });
-  const path = filename(page.path);
-  writeFileSync(new URL('../public/' + path, import.meta.url),
-    new Resvg(svg, {fitTo: {mode: 'width', value: W}}).render().asPng());
+mkdirSync(new URL('public/og/', root), { recursive: true });
+for (const page of pages) {
+  const svg = await satori(card(page), { width: 1200, height: 630, embedFont: true, fonts });
+  const path = page.path === '/' ? 'og-image.png' : 'og/' + page.path.split('/').filter(Boolean).join('-') + '.png';
+  writeFileSync(new URL('public/' + path, root), new Resvg(svg).render().asPng());
   console.log('OG', path);
 }
-
 generateBrandIcons();
-console.log('Satori: generated ' + PAGES.length + ' discovered route OG images and DCXR v4 app icons.');
+console.log('Generated ' + pages.length + ' route-specific social cards.');
