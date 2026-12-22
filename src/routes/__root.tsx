@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Link, createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { StudioLayout } from '../components/StudioLayout';
 import { GoogleAnalytics } from '../components/GoogleAnalytics';
+import { AgentApiInstaller } from '../components/AgentApiInstaller';
+import { AGENT_API_VERSION } from '../lib/agent/contract';
 import '../index.css';
 import '../components/workbench.css';
 import '../components/StudioWorkspace.css';
@@ -14,6 +16,8 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
        { name: 'theme-color', content: '#aaff00' },
+       // Machine-readable discovery for browser agents: window.DecarboxulatorAgent is installed on the client.
+       { name: 'decarboxulator-agent-api', content: AGENT_API_VERSION },
     ],
     links: [
        { rel:'icon', href: `${import.meta.env.BASE_URL}favicon.ico?v=dcxr-v4-2`, sizes: 'any' },
@@ -35,5 +39,5 @@ function Root() {
 }
 
 function RootDocument({children}: {children:ReactNode}) {
-  return <html lang="en"><head><HeadContent/></head><body>{children}<GoogleAnalytics/><Scripts/></body></html>;
+  return <html lang="en"><head><HeadContent/></head><body>{children}<GoogleAnalytics/><AgentApiInstaller/><Scripts/></body></html>;
 }

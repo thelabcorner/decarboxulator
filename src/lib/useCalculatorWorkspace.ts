@@ -5,10 +5,11 @@ import { rescaleMassInput } from './massUnits';
 import { migrateLegacyWorkspace, validWorkspaceValue } from './workspacePayload';
 import { buildShareUrl, readSharedState } from './share';
 import { useRecordPreview } from './recordPreview';
+import { WORKSPACE_STORAGE_PREFIX, publishAgentWorkspace } from './agent/workspaceRegistry';
 
 type Fields = Record<string, string>;
 type FieldKey<T extends Fields> = Extract<keyof T, string>;
-const STORAGE_PREFIX = 'decarboxulator-v4:workspace:';
+const STORAGE_PREFIX = WORKSPACE_STORAGE_PREFIX;
 const NO_ENTRY_FIELDS: readonly never[] = [];
 
 /**
@@ -59,6 +60,12 @@ export function useCalculatorWorkspace<T extends Fields & {unit: UnitKey}>(
     try { window.localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(values)); }
     catch { /* The calculator stays usable in private/restricted storage modes. */ }
   }, [id, ready, values, preview]);
+
+  // Read-only mirror for the browser agent API. Archive previews are not the open workspace.
+  useEffect(() => {
+    if (preview) return;
+    return publishAgentWorkspace(id, { values, ready });
+  }, [id, values, ready, preview]);
 
   const setField = useCallback(<K extends FieldKey<T>>(field: K, value: T[K]) => {
     if(preview)return;

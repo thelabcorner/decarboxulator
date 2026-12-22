@@ -2,7 +2,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   BookOpenText, ChevronRight, Command, Download,
-  History, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun,
+  History, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun,
 } from 'lucide-react';
 import { APP_MAJOR_VERSION, CREATOR_NAME, CREATOR_URL, FAQ_PATH, NAV_ITEMS, SOURCE_URL, TOOLS, TOOL_NAV_GROUPS } from '../lib/site';
 const ToolSearch = lazy(() => import('./ToolSearch').then(module => ({default:module.ToolSearch})));
@@ -14,6 +14,7 @@ import { StudioFooter } from './StudioFooter';
 import { DcxrMark } from './DcxrMark';
 import { ScrollView } from './ScrollView';
 import { InstallAppDialog } from './InstallAppDialog';
+import { AgentSettingsDialog } from './AgentSettingsDialog';
 import { VersionBadge } from './VersionBadge';
 import { DockedLibrary } from './DockedLibrary';
 
@@ -67,6 +68,7 @@ export function StudioLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [libraryRecordId, setLibraryRecordId] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -258,6 +260,7 @@ export function StudioLayout() {
             <RailButton label="Search calculators" onClick={openSearch}><Search size={18} strokeWidth={1.75}/></RailButton>
             <RailButton label="Saved library" onClick={toggleLibrary} active={historyOpen}><History size={18} strokeWidth={1.75}/></RailButton>
             <RailButton label="Install Decarboxulator app" onClick={openInstall} active={installOpen}><Download size={18} strokeWidth={1.75}/></RailButton>
+            <RailButton label="Settings" onClick={() => setSettingsOpen(true)} active={settingsOpen}><Settings size={18} strokeWidth={1.75}/></RailButton>
             <RailButton label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
               {theme === 'dark' ? <Sun size={18} strokeWidth={1.75}/> : <Moon size={18} strokeWidth={1.75}/>}
             </RailButton>
@@ -334,6 +337,7 @@ export function StudioLayout() {
         </footer>
         {searchOpen ? <Suspense fallback={null}><ToolSearch open onClose={() => setSearchOpen(false)}/></Suspense> : null}
          <InstallAppDialog open={installOpen} onClose={() => setInstallOpen(false)}/>
+         {settingsOpen ? <AgentSettingsDialog onClose={() => setSettingsOpen(false)}/> : null}
        </div>
        {historyOpen ? <DockedLibrary><Suspense fallback={<div className="saved-library-loading" role="status">Loading library…</div>}><HistoryDrawer open requestedId={libraryRecordId} onClose={closeLibrary}/></Suspense></DockedLibrary> : null}
        </div>
