@@ -8,6 +8,7 @@ import type { TrackerReading } from './workspacePayload';
 import { decodeTrackerBackup, mergeTrackerBackup } from './trackerBackup';
 import { readLibraryCounts } from './recordLibrary';
 import { checkpointTrackerRecovery, clearTrackerRecovery, readTrackerRecovery, restoreTrackerRecovery } from './trackerRecoveryJournal';
+import type { TrackerHandoffPayload } from './trackerHandoff';
 
 // A quick return to this route must not race the previous instance's queued writes.
 let trackerCloseQueue:Promise<void>=Promise.resolve();
@@ -207,6 +208,19 @@ export function useTrackerSessions() {
       return {activeId:s.id,sessions:[s,...sessions]};
     });
   },[calculationCount,mutateCollection]);
+  /** Fresh unstarted draft from a formulation handoff. Tare and readings stay blank for the user. */
+  const createHandoffDraft = useCallback((handoff: TrackerHandoffPayload) => {
+    mutateCollection(prev=>{
+      if (!canCreateTrackerSession(prev.sessions.length,calculationCount)) return prev;
+      const s=newTrackerSession();
+      s.fields={...s.fields,trackerMode:'manual',tare:'',thca:String(handoff.thcaG),other:String(handoff.otherG),
+        cannabinoid:handoff.cannabinoid,current:'',measurementNote:'',measurementTempC:''};
+      s.notes=handoff.note.slice(0,4000);
+      const sessions=prev.sessions.map(old=>old.id===prev.activeId && old.status==='running'?
+        {...old,status:'paused' as TrackerStatus,updatedAt:Date.now()}:old);
+      return {activeId:s.id,sessions:[s,...sessions]};
+    });
+  },[calculationCount,mutateCollection]);
   const selectSession = useCallback((id:string) => {
     mutateCollection(prev=>{
       if (prev.activeId===id || !prev.sessions.some(s=>s.id===id)) return prev;
@@ -318,7 +332,7 @@ export function useTrackerSessions() {
   },[]);
   return {
     active,sessions:collection.sessions,activeId:collection.activeId,ready,saveState,error,conflict,recovering,calculationCount,
-    updateActive,setField,updateFields,newSession,selectSession,removeSession,cloneSession,
+    updateActive,setField,updateFields,newSession,selectSession,removeSession,cloneSession,createHandoffDraft,
     start,pause,complete,reopen,markSessionComplete,reopenSession,addReading,removeReading,retrySave,recoverSave,importBackup,
   };
 }

@@ -15,6 +15,8 @@ import { calculateCartridge, calculateCartridgeFromInput, consolidateCompounds,
   consolidateStartingCompounds, summarizeCartridgeStages, type CartridgeStageMasses,
   COMPOUND_TYPES, type CompoundType, type AcidTreatment, type CompoundRow } from '../lib/cartridge';
 import { parseCompoundRows, MAX_COMPOUND_ROWS } from '../lib/workspacePayload';
+import { buildCartridgeTrackerHandoff } from '../lib/trackerHandoff';
+import { OpenInTrackerButton } from './OpenInTrackerButton';
 import './MoreCalculators.css';
 import './CompoundCards.css';
 
@@ -114,6 +116,7 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
   const startingIngredients=useMemo(()=>result?
     [...consolidateStartingCompounds(result.compounds)]:[],[result]);
   const stages=useMemo(()=>result?summarizeCartridgeStages(result.compounds):null,[result]);
+  const trackerHandoff=useMemo(()=>result?buildCartridgeTrackerHandoff(result,acidTreatment,extract?'extract':'cartridge'):null,[result,acidTreatment,extract]);
   const types=consolidated?[...consolidated].filter(([,d])=>d.pct>0):[];
   const partsTotal=rows.reduce((s,r)=>s+r.parts,0);
   const co2Loss=stages?.co2ReleasedG??0;
@@ -133,9 +136,9 @@ export function CartridgeWorkbench({formulationMode='cartridge'}: {formulationMo
       {label:'Transfer loss',value:result?formatNumber(result.transferLossG,3):'-',unit:'g'},
       {label:'Recoverable blend',value:result?formatNumber(result.recoverableWeightG,3):'-',unit:'g'},
     ]}
-    overviewExtra={stages&&<StartingBatchBreakdown items={startingIngredients}
+    overviewExtra={stages&&<><StartingBatchBreakdown items={startingIngredients}
       stages={stages} acidTreatment={acidTreatment} transferLossG={result!.transferLossG}
-      recoverableWeightG={result!.recoverableWeightG} transferLossPercent={result!.transferLossPercent} compact/>}
+      recoverableWeightG={result!.recoverableWeightG} transferLossPercent={result!.transferLossPercent} compact/>{trackerHandoff&&<OpenInTrackerButton handoff={trackerHandoff}/>}</>}
     input={<Panel title="Batch configuration" detail="Choose a finished fill target or an available starting mass"
       action={<WorkspaceActions onReset={ws.reset} shareUrl={ws.shareUrl} tool={extract?'Extract formulation':'Cartridge formulation'}
         result={result?`${formatNumber(result.recoverableWeightG,3)} g recoverable`:null}/>}>

@@ -17,7 +17,7 @@ try{
     const first=Date.UTC(2025,10,1,23,55,11,285);
     await page.evaluate(async({mass,mins,first})=>{
       const db=await new Promise((resolve,reject)=>{
-        const req=indexedDB.open('decarboxulator-v4-tracker',1);
+        const req=indexedDB.open('decarboxulator-v4-tracker');
         req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
       });
       await new Promise((resolve,reject)=>{
@@ -49,7 +49,8 @@ try{
     const w=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,
       chart:document.querySelector('.tracker-analysis-view .kinetic-chart-svg')?.getBoundingClientRect().width}));
     verify(w.scroll<=width+1,width+' no horizontal overflow',w);
-    verify(await page.locator('.kinetic-fit-stats').isVisible(),width+' detailed fit statistics shown');
+    verify(await page.locator('.kinetic-fit-summary').isVisible(),width+' modeled milestone forecasts always visible');
+    verify(await page.locator('.tracker-fit-details .kinetic-fit-stats').isHidden(),width+' detailed fit statistics collapsed by default');
     if(width===390)await page.screenshot({path:'artifacts/tracker-kinetics-analysis-mobile.png',fullPage:true});
     await page.locator('.tracker-analysis-view .kinetic-chart-svg').focus();
     await page.keyboard.press('End');

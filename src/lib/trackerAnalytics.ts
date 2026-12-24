@@ -39,14 +39,59 @@ export function restoreTrackerPoints(readings: TrackerReading[], cfg: TrackerCon
     return snapshot ? [{...p,snapshot}] : [];
   });
 }
+export interface TrackerIntervalRate {
+  startTimestamp: number;
+  endTimestamp: number;
+  /** Average THC formation over the interval; the interval has no measured rate before it starts. */
+  rateGph: number;
+}/** One measured average rate per adjacent pair. No synthetic value is invented for the first reading. */
+export function trackerIntervalRates(points: TrackerPoint[]): TrackerIntervalRate[] {
+  const rates: TrackerIntervalRate[] = [];
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1], cur = points[i];
+    const spanHours = (cur.timestamp - prev.timestamp) / 3600000;
+    if (!(spanHours > 0) || !Number.isFinite(spanHours)) continue;
+    rates.push({ startTimestamp: prev.timestamp, endTimestamp: cur.timestamp,
+      rateGph: (cur.snapshot.convertedThcG - prev.snapshot.convertedThcG) / spanHours });
+  }
+  return rates;
+}
+/** Trailing mean of measured interval rates, placed at the end of the latest interval in each window. Descriptive only. */
+export function trailingRateTrend(intervals: TrackerIntervalRate[], windowSize = 3): Array<{ timestamp: number; rateGph: number }> {
+  const size = Math.max(1, Math.floor(windowSize));
+  return intervals.map((interval, i) => {
+    const window = intervals.slice(Math.max(0, i - size + 1), i + 1);
+    return { timestamp: interval.endTimestamp,
+      rateGph: window.reduce((sum, item) => sum + item.rateGph, 0) / window.length };
+  });
+}
+export interface TrackerWindowRate {
+  targetMinutes: number;
+  spanHours: number | null;
+  rateGph: number | null;
+}
+export interface TrackerMilestone { percent: number; timestamp: number }
+export interface TrackerEtaPoint { timestamp: number; remainingHours: number }
 export interface TrackerAnalysis {
   elapsedHours: number | null;
   avgThcRateGph: number | null;
   intervalThcRateGph: number | null;
+  previousIntervalThcRateGph: number | null;
+  intervalRateChangeGph: number | null;
   intervalLossRateGph: number | null;
   estimatedRemainingHours: number | null;
   lastIntervalHours: number | null;
   massRebound: boolean;
+  /** Descriptive rates over real lookback windows ending at the latest reading. Spans use actual timestamps. */
+  windowRates: TrackerWindowRate[];
+  sinceFirstRateGph: number | null;
+  sinceFirstSpanHours: number | null;
+  peakIntervalRateGph: number | null;
+  peakIntervalEndTimestamp: number | null;
+  milestones: TrackerMilestone[];
+  /** Latest-interval linear ETA recomputed at each reading where it was defined. */
+  linearEtaHistory: TrackerEtaPoint[];
+  recentLinearEtaRange: { count: number; minHours: number; maxHours: number } | null;
 }
 export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig, startedAt: number): TrackerAnalysis {
   const setup = trackerSetup(cfg);
@@ -69,9 +114,51 @@ export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig,
   const estimatedRemainingHours = last && intervalThcRateGph !== null &&
     Number.isFinite(intervalThcRateGph) && intervalThcRateGph > 0 && last.snapshot.completion < 100
     ? (setup.expectedFinalThcG - last.snapshot.convertedThcG)/intervalThcRateGph : null;
-  return { elapsedHours,avgThcRateGph,intervalThcRateGph,intervalLossRateGph,
+  const intervals = trackerIntervalRates(points);
+  const latestInterval = intervals.at(-1) ?? null;
+  const previousInterval = intervals.at(-2) ?? null;
+  const previousIntervalThcRateGph = previousInterval?.rateGph ?? null;
+  const intervalRateChangeGph = latestInterval && previousInterval
+    ? latestInterval.rateGph - previousInterval.rateGph : null;
+  const peak = intervals.reduce<TrackerIntervalRate | null>((best, item) =>
+    best && best.rateGph >= item.rateGph ? best : item, null);
+  const windowRates = [15, 30].map(targetMinutes => {
+    if (!last) return { targetMinutes, spanHours: null, rateGph: null };
+    const anchor = last.timestamp - targetMinutes * 60000;
+    const from = points.find(p => p.timestamp >= anchor) ?? null;
+    if (!from || from.timestamp === last.timestamp) return { targetMinutes, spanHours: null, rateGph: null };
+    const spanHours = (last.timestamp - from.timestamp) / 3600000;
+    return { targetMinutes, spanHours,
+      rateGph: (last.snapshot.convertedThcG - from.snapshot.convertedThcG) / spanHours };
+  });
+  const firstPoint = points[0];
+  const sinceFirstSpanHours = firstPoint && last && last.timestamp > firstPoint.timestamp
+    ? (last.timestamp - firstPoint.timestamp) / 3600000 : null;
+  const sinceFirstRateGph = firstPoint && last && sinceFirstSpanHours && sinceFirstSpanHours > 0
+    ? (last.snapshot.convertedThcG - firstPoint.snapshot.convertedThcG) / sinceFirstSpanHours : null;
+  const milestones = [25, 50, 75].flatMap(percent => {
+    const hit = points.find(p => p.snapshot.completion >= percent);
+    return hit ? [{ percent, timestamp: hit.timestamp }] : [];
+  });
+  const linearEtaHistory = intervals.flatMap(interval => {
+    const at = points.find(p => p.timestamp === interval.endTimestamp);
+    if (!at || !(interval.rateGph > 0) || at.snapshot.completion >= 100) return [];
+    const remainingHours = (setup.expectedFinalThcG - at.snapshot.convertedThcG) / interval.rateGph;
+    return Number.isFinite(remainingHours) && remainingHours >= 0
+      ? [{ timestamp: interval.endTimestamp, remainingHours }] : [];
+  });
+  const recent = linearEtaHistory.slice(-5);
+  const recentLinearEtaRange = recent.length ? {
+    count: recent.length,
+    minHours: Math.min(...recent.map(item => item.remainingHours)),
+    maxHours: Math.max(...recent.map(item => item.remainingHours)),
+  } : null;
+  return { elapsedHours,avgThcRateGph,intervalThcRateGph,previousIntervalThcRateGph,intervalRateChangeGph,intervalLossRateGph,
     estimatedRemainingHours,lastIntervalHours,
-    massRebound: Boolean(last && prev && last.weightG > prev.weightG) };
+    massRebound: Boolean(last && prev && last.weightG > prev.weightG),
+    windowRates, sinceFirstRateGph, sinceFirstSpanHours,
+    peakIntervalRateGph: peak?.rateGph ?? null, peakIntervalEndTimestamp: peak?.endTimestamp ?? null,
+    milestones, linearEtaHistory, recentLinearEtaRange };
 }
 export function trackerCSV(points: TrackerPoint[]): string {
   const header = 'index,timestamp_utc,vessel_mass_g,loss_g,completion_percent,remaining_thca_g,converted_thc_g,thca_percent,thc_percent,measured_temperature_c,technician_note';

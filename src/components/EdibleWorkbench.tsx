@@ -16,6 +16,8 @@ import { isAcidCannabinoid, cannabinoidChemistry } from '../lib/cannabinoids';
 import { calculateEdibleFormula, DEFAULT_EDIBLE_ROWS, EDIBLE_COMPOUNDS, EDIBLE_UNITS,
   edibleRow, MAX_EDIBLE_ROWS, parseEdibleRows, type EdibleMode, type EdibleRow, type EdibleUnit,
 } from '../lib/edibleFormula';
+import { buildEdibleTrackerHandoff } from '../lib/trackerHandoff';
+import { OpenInTrackerButton } from './OpenInTrackerButton';
 import './MoreCalculators.css';
 import './CompoundCards.css';
 
@@ -46,6 +48,7 @@ export function EdibleWorkbench() {
       ? calculateEdibleFormula(mode, rows, count.value, conversion.value, downstream.value) : null,
     [mode,rows,count.value,conversion.value,downstream.value]);
   const valid = result !== null;
+  const trackerHandoff = useMemo(() => result ? buildEdibleTrackerHandoff(mode, result) : null, [mode, result]);
   const byCompound = result ? EDIBLE_COMPOUNDS.filter(type => result.totals[type] > 0) : [];
   const singleType = rows.length === 1 ? rows[0].type : null;
   const primaryNeutral = singleType && isAcidCannabinoid(singleType)
@@ -66,6 +69,7 @@ export function EdibleWorkbench() {
       {label:'Total THC / batch',value:result?formatNumber(result.totalThcMg,2):'-',unit:'mg'},
       {label:'Portions',value:result?String(result.servings):'-'},
     ]}
+    overviewExtra={trackerHandoff&&<OpenInTrackerButton handoff={trackerHandoff}/>}
     input={<Panel title="Ingredients & servings"
       action={<WorkspaceActions onReset={ws.reset} shareUrl={ws.shareUrl} tool="Edible formulation"
         result={primaryMg!==null ? `${formatNumber(primaryMg,2)} mg ${primaryNeutral} / serving` : null}/>}>
