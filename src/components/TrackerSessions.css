@@ -370,5 +370,6 @@
 @media (prefers-reduced-motion:reduce) {
   .kinetic-fitted-path {animation:none;stroke-dasharray:none;}
 }
+html[data-pause-motion="true"] .kinetic-fitted-path {animation:none;stroke-dasharray:none;}
 
 .tracker-save-recovery{display:grid;gap:6px;min-width:0}.tracker-save-recovery>strong{font-size:12px}.tracker-save-recovery-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
