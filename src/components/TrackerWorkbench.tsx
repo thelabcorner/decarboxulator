@@ -118,6 +118,7 @@ export function TrackerWorkbench() {
   const startedAt=session?.startedAt??0;
   const [libraryOpen,setLibraryOpen]=useState(false);
   const [handoffBlocked,setHandoffBlocked]=useState(false);
+  const [handoffPausedTitle,setHandoffPausedTitle]=useState<string|null>(null);
   const lastLinkedRun=useRef<string|null>(null);
   const handoffHandled=useRef(false);
 
@@ -128,6 +129,9 @@ export function TrackerWorkbench() {
     if(!canCreateTrackerSession(ws.sessions.length,ws.calculationCount)){setHandoffBlocked(true);return;}
     handoffHandled.current=true;
     clearTrackerHandoff();
+    // Switching the active run pauses a recording run (existing semantics in
+    // newSession/selectSession/cloneSession). Surface it instead of doing it silently.
+    if(ws.active?.status==='running')setHandoffPausedTitle(ws.active.title);
     ws.createHandoffDraft(handoff);
     setTab('dashboard');
   },[ws.ready,ws.sessions,ws.calculationCount,ws.createHandoffDraft]);
@@ -294,6 +298,10 @@ export function TrackerWorkbench() {
       No existing run was changed. Free space in the library, then open the formulation action again.
       <button type="button" className="tracker-mini-button" onClick={()=>{clearTrackerHandoff();setHandoffBlocked(false);handoffHandled.current=true;}}>Dismiss</button>
     </Notice></div>}
+    {handoffPausedTitle&&<div className="tracker-warning-compact"><Notice>
+      Fresh tracker draft created from the formulation. The previously recording run "{handoffPausedTitle}" was paused, as when switching runs. Its readings are preserved; reopen it from Sessions to resume.
+      <button type="button" className="tracker-mini-button" onClick={()=>setHandoffPausedTitle(null)}>Dismiss</button>
+    </Notice></div>}
     {ws.error&&<div className="tracker-warning-compact"><Notice variant="warning">
       <div className="tracker-save-recovery" role="alert">
         <strong>{ws.conflict?'Saved run changed elsewhere':'Local autosave needs attention'}</strong>
@@ -373,7 +381,11 @@ export function TrackerWorkbench() {
           <Metric label="Latest interval rate" value={analytics?.intervalThcRateGph==null?'–':formatNumber(analytics.intervalThcRateGph,4)} suffix="g/h"/>
           <Metric label="Latest interval" value={smallTime(analytics?.lastIntervalHours??null)}/>
           <Metric label="Linear ETA from latest interval (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}
-            note={analytics?.recentLinearEtaRange?`Recent range ${smallTime(analytics.recentLinearEtaRange.minHours)} to ${smallTime(analytics.recentLinearEtaRange.maxHours)} across the last ${analytics.recentLinearEtaRange.count} estimates.`:undefined}/>
+            note={analytics?.recentLinearEtaRange?`Latest-interval ETA range ${smallTime(analytics.recentLinearEtaRange.minHours)} to ${smallTime(analytics.recentLinearEtaRange.maxHours)} over the last ${analytics.recentLinearEtaRange.count} readings (diagnostic only; it moves with each single interval).`:undefined}/>
+          <Metric label="Smoothed ETA, trailing 3 intervals (descriptive only)" value={smallTime(analytics?.smoothedEstimatedRemainingHours??null)}
+            note={analytics?.smoothedThcRateGph!=null&&analytics?.smoothedSpanHours?
+              `Duration-weighted average rate ${formatNumber(analytics.smoothedThcRateGph,4)} g/h over the actual ${smallTime(analytics.smoothedSpanHours)} of the last 3 intervals. Separate from the latest-interval ETA above and from modeled milestones; not a kinetic prediction.`:
+              storedReadings.length>=4?'No smoothed estimate: the trailing 3-interval average is not positive over a span of at least 5 minutes.':'Needs at least 3 recorded intervals spanning 5 minutes.'}/>
           <Metric label="Peak interval rate" value={analytics?.peakIntervalRateGph==null?'–':formatNumber(analytics.peakIntervalRateGph,4)} suffix="g/h"
             note={analytics?.peakIntervalEndTimestamp?`Observed interval ending ${elapsedAt(analytics.peakIntervalEndTimestamp)}`:undefined}/>
           <Metric label="15-minute window rate" value={analytics?.windowRates[0]?.rateGph==null?'–':formatNumber(analytics.windowRates[0].rateGph,4)} suffix="g/h"
@@ -386,7 +398,7 @@ export function TrackerWorkbench() {
         </Metrics>
         {rateChange!==null&&<p className="tracker-rate-badge-line">
           <span className="tracker-rate-badge" data-direction={rateChangeDirection}>{rateChange>0?'+':rateChange<0?'−':''}{formatNumber(Math.abs(rateChange),4)} g/h</span>
-          <span>vs previous interval (rate {rateChangeDirection==='up'?'up':rateChangeDirection==='down'?'down':'unchanged'}, descriptive only)</span>
+          <span>latest interval rate change vs previous interval (rate {rateChangeDirection==='up'?'up':rateChangeDirection==='down'?'down':'unchanged'}; descriptive only, not inherently good or bad)</span>
         </p>}
         </BreakdownCard>{showPostRunMassLoss&&<BreakdownCard title="Mass-loss estimate (post-run)" kind="model">
           {postRunMassLoss&&cfg?<>
@@ -408,7 +420,7 @@ export function TrackerWorkbench() {
             supplies a lower noise floor; it does not cover systematic instrument errors.
             Estimated k is empirical for this run, not a temperature-normalized Arrhenius rate constant.
             Variable temperature, volatile loss, heat-up lag, and scale uncertainty may invalidate extrapolation.
-            Linear ETA above is a separate naive comparison, not a kinetic prediction. Window rates are descriptive averages over their actual timestamp spans, not smoothing. The peak is the highest measured interval average. Milestones mark the first reading at or above each threshold. The recent linear ETA range shows how much the single-interval extrapolation moved between readings.</Notice></details>
+            Linear ETA above is a separate naive comparison, not a kinetic prediction. Window rates are descriptive averages over their actual timestamp spans. The smoothed ETA is a separate descriptive extrapolation from the duration-weighted average rate over the trailing three intervals; it is not derived from the window rates and not a kinetic prediction. The peak is the highest measured interval average. Milestones mark the first reading at or above each threshold. The latest-interval ETA range shows how much the single-interval extrapolation moved between readings.</Notice></details>
       </BreakdownNotes></BreakdownGrid>
     </Panel>
 

@@ -92,6 +92,14 @@ export interface TrackerAnalysis {
   /** Latest-interval linear ETA recomputed at each reading where it was defined. */
   linearEtaHistory: TrackerEtaPoint[];
   recentLinearEtaRange: { count: number; minHours: number; maxHours: number } | null;
+  /** Duration-weighted average THC rate over the trailing 3 intervals. Null unless that window
+   * spans at least 5 minutes and nets a positive change (near-zero spans would annualize
+   * scale rounding into spurious rates, as with the run average above). */
+  smoothedThcRateGph: number | null;
+  smoothedSpanHours: number | null;
+  /** Descriptive extrapolation from the smoothed rate. Distinct from the latest-interval ETA
+   * and from the nonlinear modeled milestones; null whenever the smoothed rate is unavailable. */
+  smoothedEstimatedRemainingHours: number | null;
 }
 export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig, startedAt: number): TrackerAnalysis {
   const setup = trackerSetup(cfg);
@@ -147,6 +155,18 @@ export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig,
     return Number.isFinite(remainingHours) && remainingHours >= 0
       ? [{ timestamp: interval.endTimestamp, remainingHours }] : [];
   });
+  // Smoothed rate: duration-weighted mean of the last 3 intervals, i.e. net converted change
+  // from the reading 3 intervals back to the latest reading over their actual timestamp span.
+  // Longer intervals therefore carry proportionally more weight; no literature rate is imposed.
+  const smoothedFrom = intervals.length >= 3 ? points[points.length - 4] : undefined;
+  const smoothedSpanHours = smoothedFrom && last && last.timestamp > smoothedFrom.timestamp
+    ? (last.timestamp - smoothedFrom.timestamp) / 3600000 : null;
+  const smoothedThcRateGph = smoothedFrom && last && smoothedSpanHours !== null &&
+    smoothedSpanHours >= 5 / 60
+    ? (last.snapshot.convertedThcG - smoothedFrom.snapshot.convertedThcG) / smoothedSpanHours : null;
+  const smoothedEstimatedRemainingHours = last && smoothedThcRateGph !== null &&
+    Number.isFinite(smoothedThcRateGph) && smoothedThcRateGph > 0 && last.snapshot.completion < 100
+    ? (setup.expectedFinalThcG - last.snapshot.convertedThcG) / smoothedThcRateGph : null;
   const recent = linearEtaHistory.slice(-5);
   const recentLinearEtaRange = recent.length ? {
     count: recent.length,
@@ -158,7 +178,9 @@ export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig,
     massRebound: Boolean(last && prev && last.weightG > prev.weightG),
     windowRates, sinceFirstRateGph, sinceFirstSpanHours,
     peakIntervalRateGph: peak?.rateGph ?? null, peakIntervalEndTimestamp: peak?.endTimestamp ?? null,
-    milestones, linearEtaHistory, recentLinearEtaRange };
+    milestones, linearEtaHistory, recentLinearEtaRange,
+    smoothedThcRateGph: smoothedThcRateGph !== null && smoothedThcRateGph > 0 ? smoothedThcRateGph : null,
+    smoothedSpanHours, smoothedEstimatedRemainingHours };
 }
 export function trackerCSV(points: TrackerPoint[]): string {
   const header = 'index,timestamp_utc,vessel_mass_g,loss_g,completion_percent,remaining_thca_g,converted_thc_g,thca_percent,thc_percent,measured_temperature_c,technician_note';

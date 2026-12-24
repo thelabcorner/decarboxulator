@@ -18,6 +18,6 @@ export function OpenInTrackerButton({ handoff }: { handoff: TrackerHandoffResult
     <a className="action-button action-button-secondary" href={trackerPath}
       onClick={() => { storeTrackerHandoff(handoff.payload); }}>
       <ArrowUpRight size={15} aria-hidden="true"/> Open in Progress Tracker</a>
-    <p className="fine-print">Creates a fresh, unstarted tracker draft with the starting acid and other starting mass filled in. Enter the vessel tare and readings in the tracker. Existing runs are not changed.</p>
+    <p className="fine-print">Creates a fresh, unstarted tracker draft with the starting acid and other starting mass filled in. Enter the vessel tare and readings in the tracker. Existing runs are not overwritten; if another run is recording, switching to the new draft pauses it with its readings preserved, as when switching runs in the tracker.</p>
   </div>;
 }

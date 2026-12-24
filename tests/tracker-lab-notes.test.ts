@@ -4,7 +4,7 @@ import { analyzeTrackerSeries, restoreTrackerPoints, trackerIntervalRates, trail
 import { buildCartridgeTrackerHandoff, buildEdibleTrackerHandoff, parseTrackerHandoff } from '../src/lib/trackerHandoff';
 import { calculateCartridgeFromInput } from '../src/lib/cartridge';
 import { calculateEdibleFormula, type EdibleRow } from '../src/lib/edibleFormula';
-import type { TrackerConfig } from '../src/lib/decarb';
+import { trackerSetup, type TrackerConfig } from '../src/lib/decarb';
 
 // Synthetic anonymized series with the shapes from real lab use: irregular
 // gaps, a repeated displayed mass, and one slight rebound.
@@ -67,6 +67,41 @@ describe('tracker interval analytics', () => {
     expect(analysis.recentLinearEtaRange!.count).toBeLessThanOrEqual(5);
     expect(analysis.recentLinearEtaRange!.maxHours).toBeGreaterThanOrEqual(
       analysis.recentLinearEtaRange!.minHours);
+
+    // Smoothed ETA: duration-weighted rate over the trailing 3 intervals (points index 3 to 6,
+    // a 40-minute actual span here), extrapolated from the remaining modeled THC.
+    const smoothedFrom = series[series.length - 4];
+    const expectedSmoothedRate = (series.at(-1)!.snapshot.convertedThcG - smoothedFrom.snapshot.convertedThcG) /
+      ((series.at(-1)!.timestamp - smoothedFrom.timestamp) / 3600000);
+    expect(analysis.smoothedThcRateGph).toBeCloseTo(expectedSmoothedRate, 12);
+    expect(analysis.smoothedSpanHours).toBeCloseTo(40 / 60, 12);
+    expect(analysis.smoothedEstimatedRemainingHours).toBeCloseTo(
+      (trackerSetup(CFG).expectedFinalThcG - series.at(-1)!.snapshot.convertedThcG) / expectedSmoothedRate, 12);
+    // Distinct from the latest-interval ETA, which uses only the final 15-minute interval.
+    expect(analysis.smoothedEstimatedRemainingHours).not.toBeCloseTo(analysis.estimatedRemainingHours!, 6);
+  });
+
+  it('leaves the smoothed ETA unavailable without a defensible trailing signal', () => {
+    const mk = (rows: Array<[number, number]>) => restoreTrackerPoints(
+      rows.map(([minutes, weightG]) => ({ timestamp: T0 + minutes * MIN, weightG })), CFG);
+    // Fewer than 3 intervals.
+    const two = analyzeTrackerSeries(mk([[5, 54.9], [10, 54.8]]), CFG, T0);
+    expect(two.smoothedThcRateGph).toBeNull();
+    expect(two.smoothedEstimatedRemainingHours).toBeNull();
+    // Trailing 3 intervals net negative (rebound across the whole window).
+    const rebound = analyzeTrackerSeries(mk([[5, 54.9], [10, 54.85], [15, 54.9], [20, 54.95]]), CFG, T0);
+    expect(rebound.smoothedSpanHours).toBeCloseTo(15 / 60, 12);
+    expect(rebound.smoothedThcRateGph).toBeNull();
+    expect(rebound.smoothedEstimatedRemainingHours).toBeNull();
+    // Positive change but the trailing span is under 5 minutes (annualizing rounding noise).
+    const rapid = analyzeTrackerSeries(mk([[5, 54.9], [6, 54.85], [7, 54.8], [8, 54.75]]), CFG, T0);
+    expect(rapid.smoothedThcRateGph).toBeNull();
+    expect(rapid.smoothedEstimatedRemainingHours).toBeNull();
+    // Modeled endpoint reached: rate exists, but there is nothing remaining to estimate.
+    const finalWeight = 55 - trackerSetup(CFG).expectedCo2LossG;
+    const done = analyzeTrackerSeries(mk([[5, 54.9], [15, 54.7], [25, (54.7 + finalWeight) / 2], [35, finalWeight]]), CFG, T0);
+    expect(done.smoothedThcRateGph).toBeGreaterThan(0);
+    expect(done.smoothedEstimatedRemainingHours).toBeNull();
   });
 
   it('returns empty descriptive outputs for a single reading', () => {
@@ -78,6 +113,8 @@ describe('tracker interval analytics', () => {
     expect(analysis.windowRates.every(w => w.rateGph === null)).toBe(true);
     expect(analysis.linearEtaHistory).toEqual([]);
     expect(analysis.recentLinearEtaRange).toBeNull();
+    expect(analysis.smoothedThcRateGph).toBeNull();
+    expect(analysis.smoothedEstimatedRemainingHours).toBeNull();
   });
 
   it('computes a trailing descriptive trend from measured intervals only', () => {
