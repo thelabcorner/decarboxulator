@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CREATOR_NAME, CREATOR_URL, FAQ, GUIDE, HOME, PUBLISHER_NAME, PUBLISHER_URL, SOURCE_URL, TOOLS, canonical, pageHead } from '../src/lib/site';
 import { SCIENCE_FAQ } from '../src/lib/scienceFaq';
 import { TOOL_QUESTIONS } from '../src/lib/toolFaq';
-import { ARTICLES } from '../src/lib/articles';
+import { ARTICLES, articleParagraphText } from '../src/lib/articles';
 
 type OgPage = {
   path: string;
@@ -54,7 +54,7 @@ describe('scientific editorial and search copy', () => {
       HOME.title, HOME.description, GUIDE.title, GUIDE.description,
       ...TOOLS.flatMap(tool => [tool.title, tool.heading, tool.summary, tool.description]),
       ...ARTICLES.flatMap(article => [article.title, article.description, article.dek,
-        ...article.intro, ...article.sections.flatMap(section => [section.heading, ...section.paragraphs]),
+        ...article.intro, ...article.sections.flatMap(section => [section.heading, ...section.paragraphs.map(articleParagraphText)]),
         ...article.questions.flatMap(question => [question.question, question.answer])]),
       ...SCIENCE_FAQ.flatMap(faq => [faq.question, faq.answer]),
       ...Object.values(TOOL_QUESTIONS).flatMap(items => items.flatMap(item => [item.question, item.answer])),

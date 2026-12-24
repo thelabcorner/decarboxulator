@@ -12,7 +12,7 @@ const required = [
   'tools/pressure-tracker/', 'tools/scale-resolution/', 'tools/gauge-resolution/', 'tools/terpene-boiling-points/', 'tools/multi-cannabinoid-tracker/',
   'learn/decarboxylation-math/',
   'learn/thca-mass-loss/', 'learn/total-thc-formula/',
-  'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/',
+  'learn/decarb-vessel-pressure/', 'learn/decarb-progress-by-weight/', 'learn/scale-resolution/',
 ];
 function assert(condition, message) { if (!condition) throw new Error(message); }
 function collect(directory, items = []) {
@@ -133,6 +133,7 @@ for(const file of files) {
       'learn/thca-mass-loss/': ['analyzer-start', 'analyzer-final'],
       'learn/total-thc-formula/': ['article-thca', 'article-thc'],
       'learn/decarb-vessel-pressure/': ['pressure-temp', 'pressure-vol'],
+      'learn/scale-resolution/': ['scale-resolution-sample', 'scale-resolution-increment'],
     }[route];
     if (articleInputs) {
       assert(html.includes('id="calculator"'), `${route}: embedded calculator section missing`);

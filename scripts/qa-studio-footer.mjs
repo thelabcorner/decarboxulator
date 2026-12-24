@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from '@playwright/test';
 const origin=process.env.SMOKE_URL||'http://127.0.0.1:4317';
-const routes=['/','/faq','/learn/decarboxylation-math','/learn/decarb-progress-by-weight','/learn/decarb-vessel-pressure','/learn/thca-mass-loss','/learn/total-thc-formula',...['thca-to-thc','thc-to-thca','batch-yield','thca-percentage','edible-dosage','max-pressure','decarb-tracker','pressure-tracker','scale-resolution','gauge-resolution','cartridge-formulation','extract-formulation','terpene-boiling-points'].map(x=>'/tools/'+x)];
+const routes=['/','/faq','/learn/decarboxylation-math','/learn/decarb-progress-by-weight','/learn/decarb-vessel-pressure','/learn/thca-mass-loss','/learn/total-thc-formula','/learn/scale-resolution',...['thca-to-thc','thc-to-thca','batch-yield','thca-percentage','edible-dosage','max-pressure','decarb-tracker','pressure-tracker','scale-resolution','gauge-resolution','cartridge-formulation','extract-formulation','terpene-boiling-points'].map(x=>'/tools/'+x)];
 let passed=0;
 for(const engine of [chromium,webkit]){
  const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{});
