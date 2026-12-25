@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { usePauseMotion } from '../lib/motionPreference';
 
 /** Decorative domain-warped caustics with ordered 4x4 Bayer quantization.
  * No scientific data or physical simulation is represented by this animation.
  * One small pixel buffer, no frame-by-frame React state or DOM allocations.
+ * Plays continuously while visible; the global Settings "Pause motion"
+ * choice and prefers-reduced-motion both hold it on a still frame.
  */
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5] as const;
 const PALETTE=[[14,14,16],[32,41,22],[79,110,36],[193,236,115],[170,255,0]] as const;
@@ -15,7 +17,9 @@ const EDGE_DOMAIN_STEP=.12;
 export function ScienceCaustics({variant='hero'}:{variant?:'hero'|'footer'|'header'|'edge'}){
  const decorative=variant==='header'||variant==='edge';
  const canvas=useRef<HTMLCanvasElement>(null);
- const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false);
+ const pauseMotion=usePauseMotion();
+ const [reduced,setReduced]=useState(false);
+ const paused=pauseMotion||reduced;
  const time=useRef(0);
  useEffect(()=>{
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,7 +29,7 @@ export function ScienceCaustics({variant='hero'}:{variant?:'hero'|'footer'|'head
  useEffect(()=>{
   const el=canvas.current,ctx=el?.getContext('2d',{alpha:false});
   if(!el||!ctx)return;
-  let width=1,height=1,buffer=ctx.createImageData(1,1),visible=false,raf=0,last=0,drawn=false,elapsed=0;
+  let width=1,height=1,buffer=ctx.createImageData(1,1),visible=false,raf=0,last=0,drawn=false;
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
   const interval=1000/(variant==='edge'?12:variant==='header'?20:24);
   let xs=new Float32Array(1),ys=new Float32Array(1);
@@ -64,27 +68,26 @@ const q=intensity*(palette.length-1),floor=Math.floor(q),threshold=(BAYER[(y&3)*
   };
   const animate=(now:number)=>{
    raf=0;
-   if(!visible||document.hidden||paused||reduced||media.matches||(decorative&&elapsed>=4.6)){last=0;return;}
+   if(!visible||document.hidden||paused||reduced||media.matches){last=0;return;}
    if(!last||now-last>=interval){
     const dt=last?Math.min(now-last,150)/1000:0;
-    elapsed+=dt;time.current+=dt;last=now;render();
+    time.current+=dt;last=now;render();
    }
    raf=requestAnimationFrame(animate);
   };
   const update=()=>{
    if(raf){cancelAnimationFrame(raf);raf=0;}last=0;
    if(!drawn)render();
-   if(visible&&!document.hidden&&!paused&&!reduced&&!media.matches&&(!decorative||elapsed<4.6))raf=requestAnimationFrame(animate);
+   if(visible&&!document.hidden&&!paused&&!reduced&&!media.matches)raf=requestAnimationFrame(animate);
   };
   const ro=new ResizeObserver(resize);ro.observe(variant==='edge'?el.parentElement??el:el);resize();
-  const io=new IntersectionObserver(entries=>{const next=entries[0]?.isIntersecting??false;if(next&&!visible&&decorative)elapsed=0;visible=next;update();});io.observe(el);
+  const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;update();});io.observe(el);
 const themeObserver=variant==='edge'?new MutationObserver(render):null;
    themeObserver?.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
    document.addEventListener('visibilitychange',update);update();
    return()=>{if(raf)cancelAnimationFrame(raf);ro.disconnect();io.disconnect();themeObserver?.disconnect();document.removeEventListener('visibilitychange',update);};
  },[paused,reduced,variant,decorative]);
- return <div className={variant==='edge'?'studio-closing-art':variant==='header'?'calculator-heading-art':variant==='footer'?'research-footer-art':'science-caustics'} aria-hidden={decorative?true:undefined}>
+ return <div className={variant==='edge'?'studio-closing-art':variant==='header'?'calculator-heading-art':variant==='footer'?'research-footer-art':'science-caustics'} aria-hidden="true">
   <canvas ref={canvas} aria-hidden="true" width={variant==='edge'?96:variant==='header'?144:160} height={variant==='edge'?4:variant==='header'?28:80}/>
-  {!decorative&&!reduced&&<button className={variant==='footer'?'research-footer-motion':'science-art-control'} type="button" onClick={()=>setPaused(v=>!v)} aria-label={variant==='footer'?(paused?'Play research artwork':'Pause research artwork'):(paused?'Play caustic animation':'Pause caustic animation')} title={paused?'Play animation':'Pause animation'}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}
  </div>;
 }

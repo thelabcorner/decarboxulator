@@ -364,6 +364,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   .tool-tile { min-height: 195px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+/* Global Settings "Pause motion": hold CSS animation surfaces still. Canvas
+   artwork reads the same preference in ScienceCaustics. */
+html[data-pause-motion="true"] *, html[data-pause-motion="true"] *::before, html[data-pause-motion="true"] *::after { animation-play-state: paused !important; }
 
 /* Application workspace: Gallery-inspired rail, tool pane and native-density toolbar. */
 :root {

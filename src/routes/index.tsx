@@ -33,7 +33,6 @@ function HomePage() {
       </section>
       <section className="workbench-explainer" aria-labelledby="decarb-explainer-heading">
         <div className="workbench-explainer-intro">
-          <div className="workbench-eyebrow metadata-badge-group"><span className="metadata-badge">Scientific basis</span><span className="metadata-badge">THCa conversion</span></div>
           <h2 id="decarb-explainer-heading">How the THCa to THC calculator works</h2>
           <p>Decarboxylation releases one molecule of CO2 for every molecule of THCa converted to THC. Because THC has a lower molecular mass, the theoretical conversion factor is 314.46 / 358.47, or approximately 0.87723. Enter the starting THCa mass above to estimate the THC-equivalent mass and CO2 released at complete conversion.</p>
         </div>
