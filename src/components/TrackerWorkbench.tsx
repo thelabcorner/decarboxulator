@@ -17,7 +17,7 @@ import { MAX_TRACKER_READINGS, type TrackerReading } from '../lib/workspacePaylo
 import { useTrackerKinetics } from '../lib/useTrackerKinetics';
 import { KineticChart } from './KineticChart';
 import { analyzeTrackerSeries, restoreTrackerPoints, trackerConfigFromPercent, trackerConfigFromScale, trackerRawCSV,
-  trackerIntervalRates, trailingRateTrend,
+  smoothedEtaUnavailableReason, trackerIntervalRates, trailingRateTrend,
   validatedTrackerConfig, type TrackerGraph, type TrackerPoint } from '../lib/trackerAnalytics';
 import './MoreCalculators.css';
 import './TrackerSessions.css';
@@ -383,9 +383,11 @@ export function TrackerWorkbench() {
           <Metric label="Linear ETA from latest interval (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}
             note={analytics?.recentLinearEtaRange?`Latest-interval ETA range ${smallTime(analytics.recentLinearEtaRange.minHours)} to ${smallTime(analytics.recentLinearEtaRange.maxHours)} over the last ${analytics.recentLinearEtaRange.count} readings (diagnostic only; it moves with each single interval).`:undefined}/>
           <Metric label="Smoothed ETA, trailing 3 intervals (descriptive only)" value={smallTime(analytics?.smoothedEstimatedRemainingHours??null)}
-            note={analytics?.smoothedThcRateGph!=null&&analytics?.smoothedSpanHours?
+            note={analytics?.smoothedEstimatedRemainingHours!=null&&analytics.smoothedThcRateGph!=null&&analytics.smoothedSpanHours!=null?
               `Duration-weighted average rate ${formatNumber(analytics.smoothedThcRateGph,4)} g/h over the actual ${smallTime(analytics.smoothedSpanHours)} of the last 3 intervals. Separate from the latest-interval ETA above and from modeled milestones; not a kinetic prediction.`:
-              storedReadings.length>=4?'No smoothed estimate: the trailing 3-interval average is not positive over a span of at least 5 minutes.':'Needs at least 3 recorded intervals spanning 5 minutes.'}/>
+              smoothedEtaUnavailableReason({intervalCount:trackerIntervalRates(points).length,
+                spanHours:analytics?.smoothedSpanHours??null,rateGph:analytics?.smoothedThcRateGph??null,
+                completionPercent:last?.snapshot.completion??null})}/>
           <Metric label="Peak interval rate" value={analytics?.peakIntervalRateGph==null?'–':formatNumber(analytics.peakIntervalRateGph,4)} suffix="g/h"
             note={analytics?.peakIntervalEndTimestamp?`Observed interval ending ${elapsedAt(analytics.peakIntervalEndTimestamp)}`:undefined}/>
           <Metric label="15-minute window rate" value={analytics?.windowRates[0]?.rateGph==null?'–':formatNumber(analytics.windowRates[0].rateGph,4)} suffix="g/h"

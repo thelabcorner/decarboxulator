@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeTrackerSeries, restoreTrackerPoints, trackerIntervalRates, trailingRateTrend,
+import { analyzeTrackerSeries, restoreTrackerPoints, smoothedEtaUnavailableReason, trackerIntervalRates, trailingRateTrend,
   type TrackerPoint } from '../src/lib/trackerAnalytics';
-import { buildCartridgeTrackerHandoff, buildEdibleTrackerHandoff, parseTrackerHandoff } from '../src/lib/trackerHandoff';
+import { buildCartridgeTrackerHandoff, buildEdibleTrackerHandoff, parseTrackerHandoff, storeTrackerHandoff } from '../src/lib/trackerHandoff';
 import { calculateCartridgeFromInput } from '../src/lib/cartridge';
 import { calculateEdibleFormula, type EdibleRow } from '../src/lib/edibleFormula';
 import { trackerSetup, type TrackerConfig } from '../src/lib/decarb';
@@ -104,6 +104,17 @@ describe('tracker interval analytics', () => {
     expect(done.smoothedEstimatedRemainingHours).toBeNull();
   });
 
+  it('gives the specific reason when a smoothed ETA is unavailable', () => {
+    expect(smoothedEtaUnavailableReason({ intervalCount: 2, spanHours: null, rateGph: null, completionPercent: 50 }))
+      .toContain('at least 3 recorded intervals');
+    expect(smoothedEtaUnavailableReason({ intervalCount: 3, spanHours: 4 / 60, rateGph: null, completionPercent: 50 }))
+      .toContain('less than 5 minutes');
+    expect(smoothedEtaUnavailableReason({ intervalCount: 3, spanHours: 15 / 60, rateGph: 0, completionPercent: 50 }))
+      .toContain('no positive net change');
+    expect(smoothedEtaUnavailableReason({ intervalCount: 3, spanHours: 15 / 60, rateGph: 0.2, completionPercent: 100 }))
+      .toContain('modeled endpoint is reached');
+  });
+
   it('returns empty descriptive outputs for a single reading', () => {
     const single = restoreTrackerPoints([{ timestamp: T0 + MIN, weightG: 54.9 }], CFG);
     const analysis = analyzeTrackerSeries(single, CFG, T0);
@@ -202,5 +213,17 @@ describe('formulation to tracker handoff', () => {
     expect(parseTrackerHandoff(JSON.stringify({ ...payload, source: 'unknown' }))).toBeNull();
     expect(parseTrackerHandoff('not json')).toBeNull();
     expect(parseTrackerHandoff(null)).toBeNull();
+  });
+
+  it('reports unavailable session storage instead of claiming a handoff was stored', () => {
+    const payload = { version: 1, source: 'edible', thcaG: 0.63, otherG: 3.87, cannabinoid: 'THCa', note: 'test' } as const;
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    try {
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get: () => { throw new Error('blocked'); } });
+      expect(storeTrackerHandoff(payload)).toBe(false);
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
+      else Reflect.deleteProperty(globalThis, 'sessionStorage');
+    }
   });
 });

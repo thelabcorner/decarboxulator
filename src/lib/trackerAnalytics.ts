@@ -101,6 +101,21 @@ export interface TrackerAnalysis {
    * and from the nonlinear modeled milestones; null whenever the smoothed rate is unavailable. */
   smoothedEstimatedRemainingHours: number | null;
 }
+export function smoothedEtaUnavailableReason(input: {
+  intervalCount: number;
+  spanHours: number | null;
+  rateGph: number | null;
+  completionPercent: number | null;
+}): string {
+  if (input.intervalCount < 3) return 'Needs at least 3 recorded intervals.';
+  if (input.spanHours === null) return 'No smoothed estimate: a valid trailing time span is unavailable.';
+  if (input.spanHours < 5 / 60) return 'No smoothed estimate: the trailing 3 intervals span less than 5 minutes.';
+  if (input.rateGph === null || input.rateGph <= 0)
+    return 'No smoothed estimate: the trailing 3 intervals show no positive net change.';
+  if (input.completionPercent !== null && input.completionPercent >= 100)
+    return 'No smoothed ETA: the modeled endpoint is reached, so no remaining amount is available to extrapolate.';
+  return 'No smoothed ETA is available for this reading set.';
+}
 export function analyzeTrackerSeries(points: TrackerPoint[], cfg: TrackerConfig, startedAt: number): TrackerAnalysis {
   const setup = trackerSetup(cfg);
   const last = points.at(-1);
