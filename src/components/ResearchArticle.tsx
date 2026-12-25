@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight, BookOpenText } from 'lucide-react';
 import { ARTICLES, type ArticleEntry } from '../lib/articles';
@@ -29,7 +29,12 @@ export function ResearchArticle({ entry, tool }: { entry: ArticleEntry; tool: Re
               <section className="research-section" id={section.id}>
                 <span className="research-section-index metadata-badge">{String(index + 1).padStart(2, '0')}</span>
                 <h2>{section.heading}</h2>
-                {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {section.paragraphs.map((paragraph, paragraphIndex) => (
+                  <p key={paragraphIndex}>{typeof paragraph === 'string' ? paragraph : paragraph.map((segment, segmentIndex) =>
+                    typeof segment === 'string'
+                      ? <Fragment key={segmentIndex}>{segment}</Fragment>
+                      : <Link key={segmentIndex} to={segment.path}>{segment.text}</Link>)}</p>
+                ))}
               </section>
               {index === 1 && <section className="research-embedded" id="calculator">
                 <div className="research-embedded-head">
