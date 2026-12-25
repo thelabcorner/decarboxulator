@@ -18,9 +18,9 @@ for(const engine of [chromium,webkit]){
      await page.waitForFunction(theme=>document.documentElement.classList.contains('dark')===(theme==='dark'),theme);
      await page.waitForLoadState('networkidle');
      assert.equal(await footer.count(),1);
-     assert.equal(await footer.locator('nav a').count(),16);
+     assert.equal(await footer.locator('nav a').count(),18);
      const geo=await footer.evaluate(e=>({height:e.offsetHeight,width:e.clientWidth,overflow:e.scrollWidth-e.clientWidth,order:e.previousElementSibling?.classList.contains('research-footer'),nav:getComputedStyle(e.querySelector('nav')).gridTemplateColumns,mask:getComputedStyle(e.querySelector('.studio-closing-art')).maskImage!=='none',icons:e.querySelectorAll('nav a svg').length,edgePixels:e.querySelector('.studio-closing-art canvas').width*e.querySelector('.studio-closing-art canvas').height,edgeSquare:(()=>{const c=e.querySelector('.studio-closing-art canvas');const b=c.getBoundingClientRect();return Math.abs(b.width/c.width-6)<.01&&Math.abs(b.height/c.height-6)<.01})()}));
-     assert.ok(geo.overflow<=1&&geo.order&&geo.mask&&geo.icons===16&&geo.edgePixels<=748&&geo.edgeSquare,JSON.stringify(geo));
+     assert.ok(geo.overflow<=1&&geo.order&&geo.mask&&geo.icons===18&&geo.edgePixels<=748&&geo.edgeSquare,JSON.stringify(geo));
      assert.deepEqual(errors,[]);
      page.off('pageerror',listener);passed++;
      if(route==='/faq'){
