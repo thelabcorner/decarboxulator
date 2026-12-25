@@ -14,6 +14,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as LearnDecarbProgressByWeightRouteImport } from './routes/learn/decarb-progress-by-weight'
 import { Route as LearnDecarbVesselPressureRouteImport } from './routes/learn/decarb-vessel-pressure'
 import { Route as LearnDecarboxylationMathRouteImport } from './routes/learn/decarboxylation-math'
+import { Route as LearnScaleResolutionRouteImport } from './routes/learn/scale-resolution'
 import { Route as LearnThcaMassLossRouteImport } from './routes/learn/thca-mass-loss'
 import { Route as LearnTotalThcFormulaRouteImport } from './routes/learn/total-thc-formula'
 import { Route as ToolsBatchYieldRouteImport } from './routes/tools/batch-yield'
@@ -61,6 +62,11 @@ const LearnDecarboxylationMathRoute =
     path: '/learn/decarboxylation-math',
     getParentRoute: () => rootRouteImport,
   } as any)
+const LearnScaleResolutionRoute = LearnScaleResolutionRouteImport.update({
+  id: '/learn/scale-resolution',
+  path: '/learn/scale-resolution',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnThcaMassLossRoute = LearnThcaMassLossRouteImport.update({
   id: '/learn/thca-mass-loss',
   path: '/learn/thca-mass-loss',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
+  '/learn/scale-resolution': typeof LearnScaleResolutionRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
   '/learn/total-thc-formula': typeof LearnTotalThcFormulaRoute
   '/tools/batch-yield': typeof ToolsBatchYieldRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
+  '/learn/scale-resolution': typeof LearnScaleResolutionRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
   '/learn/total-thc-formula': typeof LearnTotalThcFormulaRoute
   '/tools/batch-yield': typeof ToolsBatchYieldRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/learn/decarb-progress-by-weight': typeof LearnDecarbProgressByWeightRoute
   '/learn/decarb-vessel-pressure': typeof LearnDecarbVesselPressureRoute
   '/learn/decarboxylation-math': typeof LearnDecarboxylationMathRoute
+  '/learn/scale-resolution': typeof LearnScaleResolutionRoute
   '/learn/thca-mass-loss': typeof LearnThcaMassLossRoute
   '/learn/total-thc-formula': typeof LearnTotalThcFormulaRoute
   '/tools/batch-yield': typeof ToolsBatchYieldRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
+    | '/learn/scale-resolution'
     | '/learn/thca-mass-loss'
     | '/learn/total-thc-formula'
     | '/tools/batch-yield'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
+    | '/learn/scale-resolution'
     | '/learn/thca-mass-loss'
     | '/learn/total-thc-formula'
     | '/tools/batch-yield'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/learn/decarb-progress-by-weight'
     | '/learn/decarb-vessel-pressure'
     | '/learn/decarboxylation-math'
+    | '/learn/scale-resolution'
     | '/learn/thca-mass-loss'
     | '/learn/total-thc-formula'
     | '/tools/batch-yield'
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   LearnDecarbProgressByWeightRoute: typeof LearnDecarbProgressByWeightRoute
   LearnDecarbVesselPressureRoute: typeof LearnDecarbVesselPressureRoute
   LearnDecarboxylationMathRoute: typeof LearnDecarboxylationMathRoute
+  LearnScaleResolutionRoute: typeof LearnScaleResolutionRoute
   LearnThcaMassLossRoute: typeof LearnThcaMassLossRoute
   LearnTotalThcFormulaRoute: typeof LearnTotalThcFormulaRoute
   ToolsBatchYieldRoute: typeof ToolsBatchYieldRoute
@@ -370,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/learn/decarboxylation-math'
       fullPath: '/learn/decarboxylation-math'
       preLoaderRoute: typeof LearnDecarboxylationMathRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/scale-resolution': {
+      id: '/learn/scale-resolution'
+      path: '/learn/scale-resolution'
+      fullPath: '/learn/scale-resolution'
+      preLoaderRoute: typeof LearnScaleResolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/thca-mass-loss': {
@@ -507,6 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearnDecarbProgressByWeightRoute: LearnDecarbProgressByWeightRoute,
   LearnDecarbVesselPressureRoute: LearnDecarbVesselPressureRoute,
   LearnDecarboxylationMathRoute: LearnDecarboxylationMathRoute,
+  LearnScaleResolutionRoute: LearnScaleResolutionRoute,
   LearnThcaMassLossRoute: LearnThcaMassLossRoute,
   LearnTotalThcFormulaRoute: LearnTotalThcFormulaRoute,
   ToolsBatchYieldRoute: ToolsBatchYieldRoute,

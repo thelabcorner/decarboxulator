@@ -76,7 +76,7 @@ for (const width of widths) {
 }
 const home = await browser.newPage({viewport:{width:1440,height:900}});
 await home.goto(origin+'/',{waitUntil:'domcontentloaded'});
-check(await home.getByText('04 articles').isVisible(),'overview dynamically shows four articles');
+check(await home.getByText('05 articles').isVisible(),'overview dynamically shows five articles');
 const articleLink=home.getByRole('link',{name:/Track THCa Decarb Progress by Weight/}).first();
 check(await articleLink.count() > 0,'overview fourth article link exists');
 if (await articleLink.count()>0) {

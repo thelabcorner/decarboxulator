@@ -10,11 +10,14 @@ import { FRESH_TRACKER_FIELDS, canCreateTrackerSession } from '../lib/trackerSes
 import { cannabinoidChemistry, DEFAULT_ACID_CANNABINOID, isAcidCannabinoid, type AcidCannabinoid } from '../lib/cannabinoids';
 import { encodeTrackerArchive } from '../lib/trackerBackup';
 import { TrackerSessionLibrary } from './TrackerSessionLibrary';
-import { formatNumber, parseAmount, trackerSetup, trackerSnapshot, type TrackerConfig } from '../lib/decarb';
+import { analyzeMassLoss, formatNumber, parseAmount, trackerSetup, trackerSnapshot, type TrackerConfig } from '../lib/decarb';
+import { clearTrackerHandoff, readTrackerHandoff } from '../lib/trackerHandoff';
+import { getTool } from '../lib/site';
 import { MAX_TRACKER_READINGS, type TrackerReading } from '../lib/workspacePayload';
 import { useTrackerKinetics } from '../lib/useTrackerKinetics';
 import { KineticChart } from './KineticChart';
 import { analyzeTrackerSeries, restoreTrackerPoints, trackerConfigFromPercent, trackerConfigFromScale, trackerRawCSV,
+  smoothedEtaUnavailableReason, trackerIntervalRates, trailingRateTrend,
   validatedTrackerConfig, type TrackerGraph, type TrackerPoint } from '../lib/trackerAnalytics';
 import './MoreCalculators.css';
 import './TrackerSessions.css';
@@ -37,11 +40,45 @@ function SeriesChart({points, mode, expectedLoss, acidLabel, neutralLabel}: {poi
     mode === 'loss'
     ? [{label:'CO2-only inferred loss (g)',color:'var(--accent)',values:points.map(p=>p.snapshot.weightLossG)},
        {label:'Expected maximum (g)',color:'#a18e5a',values:points.map(()=>expectedLoss)}] :
-    [{label:'THC rate (g/h)',color:'var(--accent)',values:points.map((p,i)=>{
-      if (!i || p.timestamp <= points[i-1].timestamp) return 0;
-      return (p.snapshot.convertedThcG-points[i-1].snapshot.convertedThcG) /
-        ((p.timestamp-points[i-1].timestamp)/3600000);
-    })}];
+    []; // Rate mode is rendered from measured intervals below; there is no first-reading value.
+  if (mode==='rate') {
+    const intervals=trackerIntervalRates(points);
+    const trend=trailingRateTrend(intervals,3);
+    if (!intervals.length) return <Unavailable>Record another measurement to show measured interval rates.</Unavailable>;
+    const values=[...intervals.map(i=>i.rateGph),...trend.map(t=>t.rateGph)];
+    const rymax=Math.max(1,...values.filter(Number.isFinite)), rymin=Math.min(0,...values.filter(Number.isFinite));
+    const rden=Math.max(1e-10,rymax-rymin);
+    const xAt=(t:number)=>end===first?300:48+(t-first)/(end-first)*504;
+    const yAt=(v:number)=>168-(v-rymin)/rden*138;
+    const mid=(i:number)=>(intervals[i].startTimestamp+intervals[i].endTimestamp)/2;
+    const spanLabel=(i:number)=>formatNumber((intervals[i].endTimestamp-intervals[i].startTimestamp)/60000,1)+' min interval';
+    return <div className="tracker-chart-wrap">
+      <div className="tracker-chart-legend">
+        <span><i style={{background:'var(--accent)'}}/>Interval rate (measured average)</span>
+        <span><i className="tracker-chart-legend-trend"/>3-interval trend (descriptive)</span>
+      </div>
+      <svg className="tracker-chart" viewBox="0 0 600 204" role="img"
+        aria-label={`Measured interval rate chart for ${intervals.length} intervals`} preserveAspectRatio="xMidYMid meet">
+        {[0,.25,.5,.75,1].map(t=><g key={t}>
+          <line x1="48" x2="552" y1={168-t*138} y2={168-t*138} stroke="currentColor" strokeOpacity=".12"/>
+          <text x="40" y={172-t*138} fill="currentColor" fontSize="11" textAnchor="end">{formatNumber(rymin+t*rden,1)}</text>
+        </g>)}
+        <line x1="48" x2="552" y1={yAt(0)} y2={yAt(0)} stroke="currentColor" strokeOpacity=".28"/>
+        {trend.length>1&&<polyline fill="none" stroke="currentColor" strokeOpacity=".45" strokeWidth="2" strokeDasharray="5 4"
+          strokeLinejoin="round" strokeLinecap="round"
+          points={trend.map((n,i)=>`${xAt(mid(i))},${yAt(n.rateGph)}`).join(' ')}/>}
+        {intervals.length>1&&<polyline fill="none" stroke="var(--accent)" strokeWidth="2"
+          strokeLinejoin="round" strokeLinecap="round"
+          points={intervals.map((n,i)=>`${xAt(mid(i))},${yAt(n.rateGph)}`).join(' ')}/>}
+        {intervals.map((n,i)=><circle key={i} cx={xAt(mid(i))} cy={yAt(n.rateGph)} r="3.3" fill="var(--accent)">
+          <title>{spanLabel(i)} ending {new Date(n.endTimestamp).toLocaleString()}: {formatNumber(n.rateGph,4)} g/h average</title>
+        </circle>)}
+        <text x="48" y="191" fontSize="11" fill="currentColor">{new Date(first).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</text>
+        <text x="552" y="191" fontSize="11" textAnchor="end" fill="currentColor">{new Date(end).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</text>
+      </svg>
+      <p className="kinetic-secondary-note">Each point is the measured average rate over its interval, plotted at the interval midpoint. The dashed line is a trailing 3-interval descriptive trend, not a measurement.</p>
+    </div>;
+  }
   const all = columns.flatMap(s=>s.values.filter(Number.isFinite));
   const ymax = Math.max(1,...all), ymin = Math.min(0,...all);
   const den = Math.max(1e-10,ymax-ymin);
@@ -80,7 +117,24 @@ export function TrackerWorkbench() {
   const chem=cannabinoidChemistry(validCannabinoid);
   const startedAt=session?.startedAt??0;
   const [libraryOpen,setLibraryOpen]=useState(false);
+  const [handoffBlocked,setHandoffBlocked]=useState(false);
+  const [handoffPausedTitle,setHandoffPausedTitle]=useState<string|null>(null);
   const lastLinkedRun=useRef<string|null>(null);
+  const handoffHandled=useRef(false);
+
+  useEffect(()=>{
+    if(!ws.ready||handoffHandled.current)return;
+    const handoff=readTrackerHandoff();
+    if(!handoff)return;
+    if(!canCreateTrackerSession(ws.sessions.length,ws.calculationCount)){setHandoffBlocked(true);return;}
+    handoffHandled.current=true;
+    clearTrackerHandoff();
+    // Switching the active run pauses a recording run (existing semantics in
+    // newSession/selectSession/cloneSession). Surface it instead of doing it silently.
+    if(ws.active?.status==='running')setHandoffPausedTitle(ws.active.title);
+    ws.createHandoffDraft(handoff);
+    setTab('dashboard');
+  },[ws.ready,ws.sessions,ws.calculationCount,ws.createHandoffDraft]);
 
   useEffect(()=>{
     if(!ws.ready || typeof window==='undefined')return;
@@ -156,6 +210,17 @@ export function TrackerWorkbench() {
     storedReadings,setup?.initialTotalG);
   const durationH = startedAt>0 && (isTracking?clock:(last?.timestamp??0))>startedAt
     ? ((isTracking?clock:last!.timestamp)-startedAt)/3600000 : null;
+  const rateChange = analytics?.intervalRateChangeGph ?? null;
+  const rateChangeDirection = rateChange===null||rateChange===0?'flat':rateChange>0?'up':'down';
+  const elapsedAt = (timestamp:number) => startedAt>0 && timestamp>=startedAt
+    ? smallTime((timestamp-startedAt)/3600000) : new Date(timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const milestoneValue = analytics?.milestones.length ? analytics.milestones.map(m=>`${m.percent}%`).join(' · ') : 'None yet';
+  const milestoneNote = analytics?.milestones.length
+    ? analytics.milestones.map(m=>`${m.percent}% at ${elapsedAt(m.timestamp)}`).join(' · ')
+    : '25%, 50% and 75% apparent completion crossings appear here when observed.';
+  const showPostRunMassLoss = session?.status==='completed' && Boolean(cfg) && mode!=='baseline' && storedReadings.length>=2;
+  const postRunMassLoss = showPostRunMassLoss && cfg ? analyzeMassLoss(
+    cfg.thcaG+cfg.otherG, (storedReadings.at(-1)?.weightG??Number.NaN)-cfg.tareG, validCannabinoid) : null;
   function startSession(){
     if(!cfg||!setup||!ws.ready||session?.status!=='draft') return;
     ws.start();
@@ -228,6 +293,15 @@ export function TrackerWorkbench() {
           {key==='records'&&storedReadings.length>0&&<small>{storedReadings.length}</small>}
         </button>)}
     </nav>
+    {handoffBlocked&&<div className="tracker-warning-compact"><Notice variant="warning">
+      The formulation handoff could not create a new tracker draft because the local run library is full.
+      No existing run was changed. Free space in the library, then open the formulation action again.
+      <button type="button" className="tracker-mini-button" onClick={()=>{clearTrackerHandoff();setHandoffBlocked(false);handoffHandled.current=true;}}>Dismiss</button>
+    </Notice></div>}
+    {handoffPausedTitle&&<div className="tracker-warning-compact"><Notice>
+      Fresh tracker draft created from the formulation. The previously recording run "{handoffPausedTitle}" was paused, as when switching runs. Its readings are preserved; reopen it from Sessions to resume.
+      <button type="button" className="tracker-mini-button" onClick={()=>setHandoffPausedTitle(null)}>Dismiss</button>
+    </Notice></div>}
     {ws.error&&<div className="tracker-warning-compact"><Notice variant="warning">
       <div className="tracker-save-recovery" role="alert">
         <strong>{ws.conflict?'Saved run changed elsewhere':'Local autosave needs attention'}</strong>
@@ -255,25 +329,32 @@ export function TrackerWorkbench() {
     <Panel title="Kinetic modeling" detail="Robust nonlinear fitting · empirical mass-loss kinetics, not cannabinoid assay" className="panel-full"
        action={<button type="button" className="text-button" disabled={!storedReadings.length} onClick={exportCSV}>
         <Download size={14}/> Export CSV</button>}>
-      <BreakdownGrid><BreakdownCard title="Recorded series" kind="chart" wide>
-        {session?.startedAt&&setup&&<KineticChart points={points} startedAt={session.startedAt} fit={kinetics}
+      <BreakdownGrid><BreakdownCard title="Conversion trajectory" detail="Time elapsed, CO2-only apparent conversion" kind="chart" wide>
+        {session?.startedAt&&setup&&<KineticChart points={points} startedAt={session.startedAt} fit={kinetics} showTitle={false}
           flagged={flagged.map(p=>({timestamp:p.timestamp,weight:p.weightG,
             percent:100*(setup.initialTotalG-p.weightG)/setup.expectedCo2LossG}))}/>}
         {(!session?.startedAt||!setup)&&<Unavailable>No recorded series yet.</Unavailable>}</BreakdownCard>
         <BreakdownCard title="Fit diagnostics" kind="model">
-        {kinetics?.status==='fitted'&&<div className="kinetic-fit-stats" aria-label="Kinetic model statistics">
-          <div><span>Best model · AICc <FieldHelp label="Best model · AICc">{H.aicc}</FieldHelp></span><strong>{kinetics.model?.replace(/-/g,' ')} · {formatNumber(kinetics.aicc??0,1)}</strong></div>
-          <div><span>Effective k <FieldHelp label="Effective k">{H.k}</FieldHelp></span><strong>{formatNumber(kinetics.kPerHour??0,3)} <small>h⁻¹</small></strong></div>
-          <div><span>R² / RMSE <FieldHelp label="R² / RMSE">{H.residuals}</FieldHelp></span><strong>{formatNumber(kinetics.rSquared??0,3)} / {formatNumber(kinetics.rmsePercent??0,2)} <small>pp</small></strong></div>
-          <div><span>Latest 20% holdout RMSE <FieldHelp label="Latest 20% holdout RMSE">{H.holdout}</FieldHelp></span><strong>{kinetics.holdoutRmsePercent===null?'Not enough readings':
-            formatNumber(kinetics.holdoutRmsePercent,2)+' pp'}</strong></div>
-          <div><span>Shape β / induction <FieldHelp label="Shape β / induction">{H.shape}</FieldHelp></span><strong>{formatNumber(kinetics.shape??1,2)} / {smallTime(kinetics.inductionHours??null)}</strong></div>
-          <div><span>Balance rounding σ <FieldHelp label="Balance rounding σ">{H.noise}</FieldHelp></span><strong>{kinetics.balanceNoisePp===null?'Not configured':formatNumber(kinetics.balanceNoisePp,3)+' pp'}</strong></div>
-          <div><span>Modeled 90% <FieldHelp label="Modeled 90%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast90Hours===null?'Not identifiable':smallTime(kinetics.forecast90Hours)}
-            {kinetics.forecast90Range&&<small> 80% model range {smallTime(kinetics.forecast90Range[0])}–{smallTime(kinetics.forecast90Range[1])}</small>}</strong></div>
-          <div><span>Modeled 95% <FieldHelp label="Modeled 95%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast95Hours===null?'Not identifiable':smallTime(kinetics.forecast95Hours)}
-            {kinetics.forecast95Range&&<small> 80% model range {smallTime(kinetics.forecast95Range[0])}–{smallTime(kinetics.forecast95Range[1])}</small>}</strong></div>
-        </div>}
+        {kinetics?.status==='fitted'&&<>
+          <div className="kinetic-fit-stats kinetic-fit-summary" aria-label="Modeled milestone forecasts">
+            <div><span>Modeled 90% <FieldHelp label="Modeled 90%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast90Hours===null?'Not identifiable':smallTime(kinetics.forecast90Hours)}
+              {kinetics.forecast90Range&&<small> 80% model range {smallTime(kinetics.forecast90Range[0])}–{smallTime(kinetics.forecast90Range[1])}</small>}</strong></div>
+            <div><span>Modeled 95% <FieldHelp label="Modeled 95%">{H.forecast}</FieldHelp></span><strong>{kinetics.forecast95Hours===null?'Not identifiable':smallTime(kinetics.forecast95Hours)}
+              {kinetics.forecast95Range&&<small> 80% model range {smallTime(kinetics.forecast95Range[0])}–{smallTime(kinetics.forecast95Range[1])}</small>}</strong></div>
+          </div>
+          <details className="tracker-fit-details">
+            <summary>Detailed diagnostics</summary>
+            <div className="kinetic-fit-stats" aria-label="Kinetic model statistics">
+              <div><span>Best model · AICc <FieldHelp label="Best model · AICc">{H.aicc}</FieldHelp></span><strong>{kinetics.model?.replace(/-/g,' ')} · {formatNumber(kinetics.aicc??0,1)}</strong></div>
+              <div><span>Effective k <FieldHelp label="Effective k">{H.k}</FieldHelp></span><strong>{formatNumber(kinetics.kPerHour??0,3)} <small>h⁻¹</small></strong></div>
+              <div><span>R² / RMSE <FieldHelp label="R² / RMSE">{H.residuals}</FieldHelp></span><strong>{formatNumber(kinetics.rSquared??0,3)} / {formatNumber(kinetics.rmsePercent??0,2)} <small>pp</small></strong></div>
+              <div><span>Latest 20% holdout RMSE <FieldHelp label="Latest 20% holdout RMSE">{H.holdout}</FieldHelp></span><strong>{kinetics.holdoutRmsePercent===null?'Not enough readings':
+                formatNumber(kinetics.holdoutRmsePercent,2)+' pp'}</strong></div>
+              <div><span>Shape β / induction <FieldHelp label="Shape β / induction">{H.shape}</FieldHelp></span><strong>{formatNumber(kinetics.shape??1,2)} / {smallTime(kinetics.inductionHours??null)}</strong></div>
+              <div><span>Balance rounding σ <FieldHelp label="Balance rounding σ">{H.noise}</FieldHelp></span><strong>{kinetics.balanceNoisePp===null?'Not configured':formatNumber(kinetics.balanceNoisePp,3)+' pp'}</strong></div>
+            </div>
+          </details>
+        </>}
         {kinetics&&kinetics.status!=='fitted'&&<Notice>{kinetics.reason} Kinetic forecasts unlock only when multiple
           time-separated observations establish an identifiable trend.</Notice>}
         {kinetics?.warnings.map(w=><Notice variant="warning" key={w}>{w}</Notice>)}
@@ -299,10 +380,40 @@ export function TrackerWorkbench() {
           <Metric label="Average THC formation" value={analytics?.avgThcRateGph==null?'–':formatNumber(analytics.avgThcRateGph,4)} suffix="g/h"/>
           <Metric label="Latest interval rate" value={analytics?.intervalThcRateGph==null?'–':formatNumber(analytics.intervalThcRateGph,4)} suffix="g/h"/>
           <Metric label="Latest interval" value={smallTime(analytics?.lastIntervalHours??null)}/>
-          <Metric label="Linear ETA (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}/>
+          <Metric label="Linear ETA from latest interval (descriptive only)" value={smallTime(analytics?.estimatedRemainingHours??null)}
+            note={analytics?.recentLinearEtaRange?`Latest-interval ETA range ${smallTime(analytics.recentLinearEtaRange.minHours)} to ${smallTime(analytics.recentLinearEtaRange.maxHours)} over the last ${analytics.recentLinearEtaRange.count} readings (diagnostic only; it moves with each single interval).`:undefined}/>
+          <Metric label="Smoothed ETA, trailing 3 intervals (descriptive only)" value={smallTime(analytics?.smoothedEstimatedRemainingHours??null)}
+            note={analytics?.smoothedEstimatedRemainingHours!=null&&analytics.smoothedThcRateGph!=null&&analytics.smoothedSpanHours!=null?
+              `Duration-weighted average rate ${formatNumber(analytics.smoothedThcRateGph,4)} g/h over the actual ${smallTime(analytics.smoothedSpanHours)} of the last 3 intervals. Separate from the latest-interval ETA above and from modeled milestones; not a kinetic prediction.`:
+              smoothedEtaUnavailableReason({intervalCount:trackerIntervalRates(points).length,
+                spanHours:analytics?.smoothedSpanHours??null,rateGph:analytics?.smoothedThcRateGph??null,
+                completionPercent:last?.snapshot.completion??null})}/>
+          <Metric label="Peak interval rate" value={analytics?.peakIntervalRateGph==null?'–':formatNumber(analytics.peakIntervalRateGph,4)} suffix="g/h"
+            note={analytics?.peakIntervalEndTimestamp?`Observed interval ending ${elapsedAt(analytics.peakIntervalEndTimestamp)}`:undefined}/>
+          <Metric label="15-minute window rate" value={analytics?.windowRates[0]?.rateGph==null?'–':formatNumber(analytics.windowRates[0].rateGph,4)} suffix="g/h"
+            note={analytics?.windowRates[0]?.spanHours?`Average over the actual ${smallTime(analytics.windowRates[0].spanHours)} ending at the latest reading.`:undefined}/>
+          <Metric label="30-minute window rate" value={analytics?.windowRates[1]?.rateGph==null?'–':formatNumber(analytics.windowRates[1].rateGph,4)} suffix="g/h"
+            note={analytics?.windowRates[1]?.spanHours?`Average over the actual ${smallTime(analytics.windowRates[1].spanHours)} ending at the latest reading.`:undefined}/>
+          <Metric label="Since first reading" value={analytics?.sinceFirstRateGph==null?'–':formatNumber(analytics.sinceFirstRateGph,4)} suffix="g/h"
+            note={analytics?.sinceFirstSpanHours?`Average over ${smallTime(analytics.sinceFirstSpanHours)} from the first recorded reading.`:undefined}/>
+          <Metric label="Observed milestones" value={milestoneValue} note={milestoneNote}/>
         </Metrics>
-        </BreakdownCard><BreakdownNotes>{analytics?.massRebound?<Notice variant="warning">The newest weight increased. This may be scale variation or a changed setup; the interval rate is negative. Verify the reading before interpreting trends.</Notice>:null}
-          <Notice>Fits compare first-order, stretched exponential, and optional induction models using robust
+        {rateChange!==null&&<p className="tracker-rate-badge-line">
+          <span className="tracker-rate-badge" data-direction={rateChangeDirection}>{rateChange>0?'+':rateChange<0?'−':''}{formatNumber(Math.abs(rateChange),4)} g/h</span>
+          <span>latest interval rate change vs previous interval (rate {rateChangeDirection==='up'?'up':rateChangeDirection==='down'?'down':'unchanged'}; descriptive only, not inherently good or bad)</span>
+        </p>}
+        </BreakdownCard>{showPostRunMassLoss&&<BreakdownCard title="Mass-loss estimate (post-run)" kind="model">
+          {postRunMassLoss&&cfg?<>
+            <Metrics>
+              <Metric label={`Inferred starting ${chem.acid} (if complete)`} value={formatNumber(postRunMassLoss.thcaGrams,4)} suffix="g"/>
+              <Metric label="Inferred acid share of starting content" value={formatNumber(postRunMassLoss.thcaPercent,2)} suffix="%"/>
+              <Metric label="Observed mass loss" value={formatNumber(postRunMassLoss.lossGrams,4)} suffix="g"/>
+              <Metric label={`Assumed starting ${chem.acid} (run setup)`} value={formatNumber(cfg.thcaG,4)} suffix="g"/>
+            </Metrics>
+            <Notice>Conditional estimate only. It assumes this run reached complete conversion and all observed mass loss was CO2 from {chem.acid}. It is not a measured potency and does not change this run's setup or readings. <a href={getTool('analysis').path}>Open the {chem.acid} analyzer</a> for a standalone calculation.</Notice>
+          </>:<Unavailable>{`The recorded mass change cannot be explained by CO2 from ${chem.acid} alone under the starting masses in this run. Other volatile loss or a setup value may be involved.`}</Unavailable>}
+        </BreakdownCard>}<BreakdownNotes>{analytics?.massRebound?<Notice variant="warning">The newest weight increased. This may be scale variation or a changed setup; the interval rate is negative. Verify the reading before interpreting trends.</Notice>:null}
+          <details className="tracker-fit-details"><summary>About these estimates and the kinetic fit</summary><Notice>Fits compare first-order, stretched exponential, and optional induction models using robust
             residual weighting and small-sample AICc. With at least 12 readings, a time-blocked holdout tests
             the fitted family against later measurements before forecasts are enabled.
             The shaded 80% envelope is a conditional residual-resampling
@@ -311,7 +422,7 @@ export function TrackerWorkbench() {
             supplies a lower noise floor; it does not cover systematic instrument errors.
             Estimated k is empirical for this run, not a temperature-normalized Arrhenius rate constant.
             Variable temperature, volatile loss, heat-up lag, and scale uncertainty may invalidate extrapolation.
-            Linear ETA above is a separate naive comparison, not a kinetic prediction.</Notice>
+            Linear ETA above is a separate naive comparison, not a kinetic prediction. Window rates are descriptive averages over their actual timestamp spans. The smoothed ETA is a separate descriptive extrapolation from the duration-weighted average rate over the trailing three intervals; it is not derived from the window rates and not a kinetic prediction. The peak is the highest measured interval average. Milestones mark the first reading at or above each threshold. The latest-interval ETA range shows how much the single-interval extrapolation moved between readings.</Notice></details>
       </BreakdownNotes></BreakdownGrid>
     </Panel>
 

@@ -306,5 +306,19 @@
     "input": "10 g THCa / 0.614 g lost",
     "output": "Apparent conversion",
     "detail": "NOT A CHEMICAL ASSAY"
+  },
+  {
+    "path": "/learn/scale-resolution",
+    "section": "RESEARCH / MEASUREMENT",
+    "title": [
+      "Scale",
+      "resolution"
+    ],
+    "description": "Separate display step, reading scatter, and chemical meaning when interpreting gravimetric progress readings.",
+    "value": "±d",
+    "valueLabel": "TWO-READING ROUNDING BOUND",
+    "input": "Sample mass / display step",
+    "output": "Bound in percentage points",
+    "detail": "READABILITY, NOT ACCURACY"
   }
 ]

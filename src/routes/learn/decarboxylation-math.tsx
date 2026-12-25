@@ -45,8 +45,10 @@ function ScienceGuide(){
     <div className="science-section-heading"><span className="science-section-icon"><Atom size={18}/></span><div><h2>Mass balance</h2><p>One molecule in, two products out.</p></div><span className="science-tag">01 · Fundamentals</span></div>
     <div className="science-balance">
      <div className="science-balance-visual">
-      <div className="science-reaction" aria-label="THCa forms THC and carbon dioxide">
+      <div className="science-reaction" aria-label="THCa plus heat, a reaction condition, forms THC and carbon dioxide">
        <div className="science-molecule"><i/><span>THCa</span><small>Starting acid</small></div>
+       <b aria-hidden="true">+</b>
+       <div className="science-molecule" data-kind="heat"><i/><span>Heat</span><small>Reaction condition</small></div>
        <ArrowRight size={21} aria-hidden="true"/>
        <div className="science-molecule" data-kind="neutral"><i/><span>THC</span><small>Neutral product</small></div>
        <b aria-hidden="true">+</b>
@@ -88,10 +90,12 @@ function ScienceGuide(){
     <div className="science-section-heading"><span className="science-section-icon"><FlaskConical size={18}/></span><div><h2>Research library</h2><p>Methods, examples and original scientific references.</p></div><span className="science-tag">Reference</span></div>
     <div className="science-library-grid">
      <div><h3 className="science-library-title">Methods &amp; examples</h3><div className="science-links">{ARTICLES.map(article=><Link to={article.path} key={article.path}><BookOpenText size={15}/><span>{article.title}</span><ArrowRight size={14}/></Link>)}</div></div>
-     <div><h3 className="science-library-title">Scientific sources</h3><div className="science-sources">{SOURCES.map(([name,detail,url])=><a href={url} key={url} target="_blank" rel="noopener noreferrer"><span><strong>{name}</strong><small>{detail}</small></span><ArrowUpRight size={14}/></a>)}</div></div>
     </div>
    </section>
     <ScienceQuestions/>
+    <section className="science-section" id="science-sources">
+     <div><h3 className="science-library-title">Scientific sources</h3><div className="science-sources">{SOURCES.map(([name,detail,url])=><a href={url} key={url} target="_blank" rel="noopener noreferrer"><span><strong>{name}</strong><small>{detail}</small></span><ArrowUpRight size={14}/></a>)}</div></div>
+    </section>
    <div id="science-calculators"><CalculatorDirectory/></div>
   </div>
  </div>;

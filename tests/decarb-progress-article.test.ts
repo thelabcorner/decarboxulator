@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CO2_RATIO, CONVERSION_RATIO, trackerSetup, trackerSnapshot } from '../src/lib/decarb';
-import { ARTICLES, articleByPath } from '../src/lib/articles';
+import { ARTICLES, articleByPath, articleParagraphText } from '../src/lib/articles';
 
 const path = '/learn/decarb-progress-by-weight';
 
 describe('gravimetric decarb progress article', () => {
   it('is the fourth unique research entry with a real dedicated tracker', () => {
-    expect(ARTICLES).toHaveLength(4);
-    expect(new Set(ARTICLES.map(article => article.path)).size).toBe(4);
+    expect(ARTICLES).toHaveLength(5);
+    expect(new Set(ARTICLES.map(article => article.path)).size).toBe(5);
     expect(ARTICLES[3].path).toBe(path);
     const article = articleByPath(path);
     expect(article.toolPath).toBe('/tools/decarb-tracker');
@@ -48,7 +48,7 @@ describe('gravimetric decarb progress article', () => {
   it('names the physical limitations instead of equating mass loss with assay completion', () => {
     const text = [
       ...articleByPath(path).intro,
-      ...articleByPath(path).sections.flatMap(section => section.paragraphs),
+      ...articleByPath(path).sections.flatMap(section => section.paragraphs.map(articleParagraphText)),
       ...articleByPath(path).questions.map(item => item.answer),
     ].join(' ');
     expect(text).toMatch(/apparent conversion/i);

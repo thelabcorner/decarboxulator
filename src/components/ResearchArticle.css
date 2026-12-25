@@ -38,14 +38,7 @@
 .research-related{display:grid;gap:.4rem;margin:1.3rem 0;}
 .research-related a{display:flex;gap:.6rem;align-items:center;justify-content:space-between;color:var(--ink);text-decoration:none;font-size:.84rem;padding:.7rem .15rem;border-bottom:1px solid var(--border);}
 .research-related a:hover{text-decoration:underline;}
-.total-thc-panel{border:1px solid var(--border);border-radius:7px;background:var(--panel-inset);padding:1rem;display:grid;gap:.8rem;}
-.total-thc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;}
-.total-thc-fields label{display:grid;gap:.35rem;color:var(--muted);font-size:.77rem;font-weight:600;}
-.total-thc-fields input{width:100%;min-width:0;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:.65rem;font:inherit;font-variant-numeric:tabular-nums;}
-.total-thc-fields input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
-.total-thc-result{border-top:1px solid var(--border);padding-top:.85rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .9rem;}
-.total-thc-result strong{font-size:1.8rem;font-variant-numeric:tabular-nums;}
-.total-thc-result small,.total-thc-note{color:var(--muted);font-size:.78rem;line-height:1.5;}
-.total-thc-error{color:var(--danger,#dc2626);font-size:.8rem;}
+.research-section a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;}
+.research-section a:hover{color:var(--strong);}
 @media(max-width:1100px){.research-layout{grid-template-columns:minmax(0,1fr);gap:0;}.research-toc{position:static;order:-1;margin:.75rem 0;flex-direction:row;flex-wrap:wrap;border:0;padding:0;gap:.2rem .9rem}.research-toc strong{width:100%;}.research-toc a{padding:.15rem 0;}}
-@media(max-width:650px){.research-head{padding-top:.3rem;}.research-section p{font-size:.9rem;}.research-intro p{font-size:.95rem;}.research-toc{display:none;}.total-thc-fields{grid-template-columns:1fr;}}
+@media(max-width:650px){.research-head{padding-top:.3rem;}.research-section p{font-size:.9rem;}.research-intro p{font-size:.95rem;}.research-toc{display:none;}}

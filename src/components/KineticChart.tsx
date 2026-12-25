@@ -7,8 +7,8 @@ import { formatNumber } from '../lib/decarb';
  * Motion follows input via requestAnimationFrame, never a setInterval-driven re-render.
  * All numbers are persisted measurements or a clearly separated empirical estimate.
  */
-export function KineticChart({points,startedAt,fit,compact=false,flagged=[]}:{
-  points:TrackerPoint[];startedAt:number;fit:KineticResult|null;compact?:boolean;
+export function KineticChart({points,startedAt,fit,compact=false,flagged=[],showTitle=true}:{
+  points:TrackerPoint[];startedAt:number;fit:KineticResult|null;compact?:boolean;showTitle?:boolean;
   flagged?:Array<{timestamp:number;weight:number;percent:number}>;
 }){
   const svg=useRef<SVGSVGElement>(null);
@@ -66,8 +66,8 @@ export function KineticChart({points,startedAt,fit,compact=false,flagged=[]}:{
   return <section className={'kinetic-chart-shell'+(compact?' kinetic-chart-compact':'')}
     aria-label="Time-resolved apparent conversion graph">
     <div className="kinetic-chart-top">
-      <div className="kinetic-chart-title"><strong>Conversion trajectory</strong>
-        <span>Time elapsed · CO2-only apparent conversion</span></div>
+      {showTitle&&<div className="kinetic-chart-title"><strong>Conversion trajectory</strong>
+        <span>Time elapsed · CO2-only apparent conversion</span></div>}
       <div className="kinetic-chart-legend">
         <span><i className="kinetic-legend-measured"/>Measurements</span>
         {fit?.status==='fitted'&&<span><i className="kinetic-legend-fit"/>Empirical fit</span>}
